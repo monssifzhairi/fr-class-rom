@@ -76,10 +76,10 @@ export function Settings() {
       <Toasts toasts={toasts} />
 
       <div>
-        <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink dark:text-ink-inverse sm:text-3xl">
+        <h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
           {t('settings')}
         </h1>
-        <p className="mt-1 text-sm text-ink-3 dark:text-ink-inverse-2">{t('accountSettings')}</p>
+        <p className="mt-1 text-sm text-muted-foreground">{t('accountSettings')}</p>
       </div>
 
       <div className="grid gap-3 lg:grid-cols-2">
@@ -87,17 +87,17 @@ export function Settings() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <User className="h-4 w-4 text-accent-600 dark:text-accent-400" aria-hidden /> {t('account')}
+              <User className="h-4 w-4 text-primary" aria-hidden /> {t('account')}
             </CardTitle>
           </CardHeader>
           <form onSubmit={handleSaveProfile} className="flex flex-col gap-3 px-5 pb-5">
-            <div className="flex items-center gap-3 rounded-lg bg-base-2 p-3 dark:bg-inverse-3">
+            <div className="flex items-center gap-3 rounded-lg bg-secondary p-3 bg-card">
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-accent-500 via-accent-600 to-violet-600 text-sm font-bold text-white">
                 {(profile?.display_name ?? '?').slice(0, 2).toUpperCase()}
               </div>
               <div className="min-w-0">
-                <p className="font-display text-base font-bold text-ink dark:text-ink-inverse tracking-tight" dir="auto">{profile?.display_name}</p>
-                <p className="text-[11px] text-ink-3 dark:text-ink-inverse-2 uppercase tracking-wider">@{profile?.username} · {t(profile?.role as 'admin' | 'teacher' | 'student')}</p>
+                <p className="font-display text-base font-bold text-foreground tracking-tight" dir="auto">{profile?.display_name}</p>
+                <p className="text-[11px] text-muted-foreground uppercase tracking-wider">@{profile?.username} · {t(profile?.role as 'admin' | 'teacher' | 'student')}</p>
               </div>
             </div>
             <Input label={t('displayName')} value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
@@ -112,7 +112,7 @@ export function Settings() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Lock className="h-4 w-4 text-accent-600 dark:text-accent-400" aria-hidden /> {t('security')}
+              <Lock className="h-4 w-4 text-primary" aria-hidden /> {t('security')}
             </CardTitle>
           </CardHeader>
           <form onSubmit={handleChangePassword} className="flex flex-col gap-3 px-5 pb-5">
@@ -129,7 +129,7 @@ export function Settings() {
               <button
                 type="button"
                 onClick={() => setShow((v) => !v)}
-                className="absolute right-3 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-ink-3 hover:text-ink hover:bg-base-2 dark:hover:bg-inverse-3"
+                className="absolute right-3 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-accent/50 hover:bg-accent/50"
                 aria-label={show ? t('hidePassword') : t('showPassword')}
               >
                 {show ? <EyeOff className="h-4 w-4" aria-hidden /> : <Eye className="h-4 w-4" aria-hidden />}
@@ -144,7 +144,7 @@ export function Settings() {
               autoComplete="new-password"
             />
             {error && (
-              <p className="flex items-center gap-1.5 rounded-lg bg-danger-light p-2.5 text-sm font-medium text-danger dark:bg-danger/20 dark:text-danger/400" role="alert">
+              <p className="flex items-center gap-1.5 rounded-lg bg-destructive/5 p-2.5 text-sm font-medium text-danger bg-destructive/5 text-destructive-foreground" role="alert">
                 <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden /> {error}
               </p>
             )}
@@ -158,12 +158,12 @@ export function Settings() {
         <Card className="lg:col-span-2">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Globe className="h-4 w-4 text-accent-600 dark:text-accent-400" aria-hidden /> {t('preferences')}
+              <Globe className="h-4 w-4 text-primary" aria-hidden /> {t('preferences')}
             </CardTitle>
           </CardHeader>
           <div className="grid gap-4 px-5 pb-5 sm:grid-cols-2">
             <div>
-              <p className="mb-2 text-sm font-semibold text-ink-2 dark:text-ink-inverse-2">{t('theme')}</p>
+              <p className="mb-2 text-sm font-semibold text-foreground">{t('theme')}</p>
               <div className="grid grid-cols-3 gap-2">
                 {themeOptions.map((opt) => (
                   <button
@@ -173,8 +173,8 @@ export function Settings() {
                     className={cn(
                       'flex flex-col items-center gap-1.5 rounded-lg border-2 px-3 py-2.5 text-xs font-semibold transition-colors',
                       theme === opt.value
-                        ? 'border-accent-600 bg-accent-50 text-accent-700 dark:border-accent-400 dark:bg-accent-900/20 dark:text-accent-300'
-                        : 'border-base-line text-ink-3 hover:border-ink-3 dark:border-inverse-3 dark:text-ink-inverse-2 dark:hover:border-inverse-2',
+                        ? 'border-primary bg-primary/10 text-accent-700 border-primary bg-primary/10 dark:text-accent-300'
+                        : 'border-border text-muted-foreground hover:border-border text-muted-foreground ',
                     )}
                   >
                     {opt.icon}
@@ -184,7 +184,7 @@ export function Settings() {
               </div>
             </div>
             <div>
-              <p className="mb-2 text-sm font-semibold text-ink-2 dark:text-ink-inverse-2">{t('language')}</p>
+              <p className="mb-2 text-sm font-semibold text-foreground">{t('language')}</p>
               <div className="grid grid-cols-2 gap-2">
                 <button
                   onClick={() => setLang('fr')}
@@ -192,8 +192,8 @@ export function Settings() {
                   className={cn(
                     'rounded-lg border-2 px-3 py-2.5 text-xs font-semibold transition-colors',
                     lang === 'fr'
-                      ? 'border-accent-600 bg-accent-50 text-accent-700 dark:border-accent-400 dark:bg-accent-900/20 dark:text-accent-300'
-                      : 'border-base-line text-ink-3 hover:border-ink-3 dark:border-inverse-3 dark:text-ink-inverse-2 dark:hover:border-inverse-2',
+                      ? 'border-primary bg-primary/10 text-accent-700 border-primary bg-primary/10 dark:text-accent-300'
+                      : 'border-border text-muted-foreground hover:border-border text-muted-foreground ',
                   )}
                 >
                   Français
@@ -204,14 +204,14 @@ export function Settings() {
                   className={cn(
                     'rounded-lg border-2 px-3 py-2.5 text-xs font-semibold transition-colors',
                     lang === 'ar'
-                      ? 'border-accent-600 bg-accent-50 text-accent-700 dark:border-accent-400 dark:bg-accent-900/20 dark:text-accent-300'
-                      : 'border-base-line text-ink-3 hover:border-ink-3 dark:border-inverse-3 dark:text-ink-inverse-2 dark:hover:border-inverse-2',
+                      ? 'border-primary bg-primary/10 text-accent-700 border-primary bg-primary/10 dark:text-accent-300'
+                      : 'border-border text-muted-foreground hover:border-border text-muted-foreground ',
                   )}
                 >
                   العربية
                 </button>
               </div>
-              <p className="mt-2 text-[10px] text-ink-3 dark:text-ink-inverse-2">
+              <p className="mt-2 text-[10px] text-muted-foreground">
                 {lang === 'ar' ? 'سيتم التبديل إلى الاتجاه من اليمين إلى اليسار (RTL).' : 'L’interface passera en RTL pour l’arabe.'}
               </p>
             </div>

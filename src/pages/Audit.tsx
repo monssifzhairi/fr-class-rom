@@ -45,10 +45,10 @@ export function Audit() {
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink dark:text-ink-inverse sm:text-3xl">
+        <h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
           {t('audit')}
         </h1>
-        <p className="mt-1 text-sm text-ink-3 dark:text-ink-inverse-2">
+        <p className="mt-1 text-sm text-muted-foreground">
           {logs.length} {t('auditAction').toLowerCase()}
         </p>
       </div>
@@ -63,22 +63,22 @@ export function Audit() {
             <div className="overflow-x-auto">
               <table className="w-full text-[11px] text-start">
                 <thead>
-                  <tr className="border-b border-base-line text-[10px] uppercase tracking-wider text-ink-3 dark:border-inverse-line dark:text-ink-inverse-2">
+                  <tr className="border-b border-border text-[10px] uppercase tracking-wider text-muted-foreground border-border text-muted-foreground">
                     <th className="px-4 py-3">{t('auditDate')}</th>
                     <th className="px-4 py-3">{t('auditAction')}</th>
                     <th className="px-4 py-3">{t('auditActor')}</th>
                     <th className="px-4 py-3">{t('auditDetails')}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-base-line dark:divide-inverse-line">
+                <tbody className="divide-y divide-border divide-border">
                   {logs.map((log) => (
-                    <tr key={log.id} className="hover:bg-base-2 dark:hover:bg-inverse-3">
-                      <td className="whitespace-nowrap px-4 py-3 text-ink-3 dark:text-ink-inverse-2">
+                    <tr key={log.id} className="hover:bg-accent/50 hover:bg-accent/50">
+                      <td className="whitespace-nowrap px-4 py-3 text-muted-foreground">
                         {formatDate(log.created_at, true)}
                       </td>
                       <td className="px-4 py-3"><Badge tone="neutral">{log.action}</Badge></td>
-                      <td className="px-4 py-3 font-semibold text-ink dark:text-ink-inverse" dir="auto">{actorName(log.actor_id)}</td>
-                      <td className="max-w-md truncate px-4 py-3 text-[10px] text-ink-3 dark:text-ink-inverse-2">
+                      <td className="px-4 py-3 font-semibold text-foreground" dir="auto">{actorName(log.actor_id)}</td>
+                      <td className="max-w-md truncate px-4 py-3 text-[10px] text-muted-foreground">
                         {log.target_type ?? ''} {log.target_id ?? ''} · {JSON.stringify(log.details)}
                       </td>
                     </tr>
@@ -93,10 +93,10 @@ export function Audit() {
               <Card key={log.id} className="p-3">
                 <div className="flex items-center justify-between gap-2">
                   <Badge tone="neutral">{log.action}</Badge>
-                  <span className="text-[10px] text-ink-3 dark:text-ink-inverse-2">{formatDate(log.created_at, true)}</span>
+                  <span className="text-[10px] text-muted-foreground">{formatDate(log.created_at, true)}</span>
                 </div>
-                <p className="mt-2 text-sm font-semibold text-ink dark:text-ink-inverse" dir="auto">{actorName(log.actor_id)}</p>
-                <p className="mt-1 truncate text-[10px] text-ink-3 dark:text-ink-inverse-2">
+                <p className="mt-2 text-sm font-semibold text-foreground" dir="auto">{actorName(log.actor_id)}</p>
+                <p className="mt-1 truncate text-[10px] text-muted-foreground">
                   {log.target_type ?? ''} {log.target_id ?? ''} · {JSON.stringify(log.details)}
                 </p>
               </Card>

@@ -4,57 +4,65 @@
 
 /* ============================================================================
    DESIGN SYSTEM — MONSSIF CLASSROOM
-   Premium educational platform — refined, minimal, Apple-inspired but unique.
+   Premium minimal educational SaaS — Linear/vercel-inspired.
+   shadcn/ui CSS variable foundation.
    ============================================================================ */
 
 @theme {
   /* ── Typography ── */
-  --font-sans: "Inter", "Noto Kufi Arabic", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-display: "Plus Jakarta Sans", "Noto Kufi Arabic", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "Inter", "Noto Sans Arabic", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: "Inter", "Noto Sans Arabic", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  /* ── Brand / Accent ── */
-  --color-accent-50: #f0f4ff;
-  --color-accent-100: #e3eaff;
-  --color-accent-200: #c7d2fe;
-  --color-accent-300: #a5b4fc;
-  --color-accent-400: #818cf8;
-  --color-accent-500: #6366f1;
-  --color-accent-600: #4f46e5;
-  --color-accent-700: #4338ca;
-  --color-accent-800: #3730a3;
-  --color-accent-900: #312e81;
+  /* ── shadcn/ui core ── */
+  --background: 0 0% 100%;
+  --foreground: 220 13% 11%;
+  --card: 0 0% 100%;
+  --card-foreground: 220 13% 11%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 220 13% 11%;
 
-  /* ── Light surfaces ── */
-  --color-base: #ffffff;
-  --color-base-2: #fafafb;
-  --color-base-3: #f4f5f7;
-  --color-base-line: #e8eaed;
-  --color-base-hover: #f0f1f4;
+  /* Primary — Deep Indigo #4F46E5 */
+  --primary: 240 74% 63%;
+  --primary-foreground: 0 0% 100%;
+  --primary-hover: 240 74% 56%;
 
-  /* ── Dark surfaces ── */
-  --color-inverse: #0a0b10;
-  --color-inverse-2: #11131b;
-  --color-inverse-3: #191c26;
-  --color-inverse-line: #2a2e39;
-  --color-inverse-hover: #222530;
+  --secondary: 220 14% 96%;
+  --secondary-foreground: 220 13% 11%;
 
-  /* ── Text ── */
-  --color-ink: #0f172a;
-  --color-ink-2: #475569;
-  --color-ink-3: #94a3b8;
-  --color-ink-inverse: #f8fafc;
-  --color-ink-inverse-2: #cbd5e1;
+  --muted: 220 14% 96%;
+  --muted-foreground: 220 9% 46%;
 
-  /* ── Semantic ── */
-  --color-success: #059669;
-  --color-success-light: #ecfdf5;
-  --color-warning: #d97706;
-  --color-warning-light: #fffbeb;
-  --color-danger: #dc2626;
-  --color-danger-light: #fef2f2;
-  --color-info: #2563eb;
-  --color-info-light: #eff6ff;
+  --accent: 240 74% 63%;
+  --accent-foreground: 0 0% 100%;
+
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 0 0% 100%;
+
+  --success: 142 71% 45%;
+  --success-foreground: 0 0% 100%;
+
+  --warning: 38 92% 50%;
+  --warning-foreground: 0 0% 100%;
+
+  --border: 220 13% 91%;
+  --input: 220 13% 91%;
+  --ring: 240 74% 63%;
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --radius-full: 9999px;
+
+  /* ── Custom semantic colors ── */
+  --color-surface: #f8f9fb;
+  --color-sidebar: #ffffff;
+  --color-border-light: #e8eaf0;
+  --color-text-primary: #17191f;
+  --color-text-secondary: #737985;
+  --color-accent-indigo: #4f46e5;
+  --color-accent-indigo-hover: #4338ca;
 
   /* ── Shadows ── */
   --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.03);
@@ -63,23 +71,58 @@
   --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.05), 0 4px 6px -4px rgb(0 0 0 / 0.04);
   --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.06), 0 8px 10px -6px rgb(0 0 0 / 0.05);
 
-  /* ── Radius ── */
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 20px;
-  --radius-full: 9999px;
-
   /* ── Transitions ── */
   --transition-fast: 150ms cubic-bezier(0.22, 1, 0.36, 1);
   --transition-base: 220ms cubic-bezier(0.22, 1, 0.36, 1);
-  --transition-slow: 300ms cubic-bezier(0.22, 1, 0.36, 1);
 
   /* ── Animations ── */
   --animate-fade-up: fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-fade-in: fade-in 0.25s ease both;
   --animate-slide-up: slide-up 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-scale-in: scale-in 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@theme {
+  /* ── Dark theme ── */
+  --background: 220 13% 6%;
+  --foreground: 220 9% 92%;
+  --card: 220 13% 10%;
+  --card-foreground: 220 9% 92%;
+  --popover: 220 13% 10%;
+  --popover-foreground: 220 9% 92%;
+
+  --primary: 240 74% 63%;
+  --primary-foreground: 0 0% 100%;
+
+  --secondary: 220 13% 14%;
+  --secondary-foreground: 220 9% 92%;
+
+  --muted: 220 13% 14%;
+  --muted-foreground: 220 8% 62%;
+
+  --accent: 240 74% 63%;
+  --accent-foreground: 0 0% 100%;
+
+  --destructive: 0 70% 55%;
+  --destructive-foreground: 0 0% 100%;
+
+  --success: 142 71% 45%;
+  --success-foreground: 0 0% 100%;
+
+  --warning: 38 92% 50%;
+  --warning-foreground: 0 0% 100%;
+
+  --border: 220 13% 18%;
+  --input: 220 13% 18%;
+  --ring: 240 74% 63%;
+
+  --color-surface: #101114;
+  --color-sidebar: #15161b;
+  --color-border-light: #292b33;
+  --color-text-primary: #f4f4f5;
+  --color-text-secondary: #a1a1aa;
+  --color-accent-indigo: #818cf8;
+  --color-accent-indigo-hover: #a5b4fc;
 }
 
 @keyframes fade-up {
@@ -109,34 +152,20 @@ body {
   font-family: var(--font-sans);
   font-size: 16px;
   line-height: 1.5;
-  color: var(--color-ink);
-  background: var(--color-base);
+  color: hsl(var(--foreground));
+  background: hsl(var(--background));
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   margin: 0;
 }
 
 [dir="rtl"] body {
-  font-family: "Noto Kufi Arabic", "Inter", ui-sans-serif, system-ui, sans-serif;
-}
-
-/* ── Dark mode surfaces ── */
-.dark {
-  --color-base: #0a0b10;
-  --color-base-2: #11131b;
-  --color-base-3: #191c26;
-  --color-base-line: #2a2e39;
-  --color-base-hover: #222530;
-  --color-ink: #f8fafc;
-  --color-ink-2: #cbd5e1;
-  --color-ink-3: #94a3b8;
-  --color-ink-inverse: #0f172a;
-  --color-ink-inverse-2: #334155;
+  font-family: "Noto Sans Arabic", "Inter", ui-sans-serif, system-ui, sans-serif;
 }
 
 /* ── Focus ── */
 :focus-visible {
-  outline: 2px solid var(--color-accent-600);
+  outline: 2px solid hsl(var(--ring));
   outline-offset: 2px;
   border-radius: 6px;
 }
@@ -170,7 +199,7 @@ a.sr-only.focus:not-sr-only {
   top: 1rem;
   z-index: 100;
   padding: 0.5rem 1rem;
-  background: var(--color-accent-600);
+  background: hsl(var(--primary));
   color: #fff;
   border-radius: var(--radius-md);
   font-size: 0.875rem;
@@ -198,9 +227,20 @@ input[type="number"]::-webkit-outer-spin-button,
 input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 
 /* ── Selection ── */
-::selection { background: var(--color-accent-500); color: #fff; }
+::selection { background: hsl(var(--primary)); color: #fff; }
 
 /* ── RTL mirroring helpers ── */
 [dir="rtl"] .rtl-flip { transform: scaleX(-1); }
 [dir="rtl"] .text-left { text-align: right; }
 [dir="rtl"] .text-right { text-align: left; }
+
+/* ── RTL layout adjustments ── */
+[dir="rtl"] .flex-row-reverse,
+[dir="rtl"] .flex-row {
+  flex-direction: row-reverse;
+}
+
+/* Ensure RTL direction flows correctly on html */
+html[dir="rtl"] {
+  direction: rtl;
+}

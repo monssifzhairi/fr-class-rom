@@ -191,10 +191,10 @@ export function Submissions() {
       <Toasts toasts={toasts} />
 
       <div>
-        <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink dark:text-ink-inverse sm:text-3xl">
+        <h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
           {t('submissions')}
         </h1>
-        <p className="mt-1 text-sm text-ink-3 dark:text-ink-inverse-2">
+        <p className="mt-1 text-sm text-muted-foreground">
           {filtered.length} {t('totalSubmissions').toLowerCase()} · {missingRows.length} {t('missing').toLowerCase()}
         </p>
       </div>
@@ -203,7 +203,7 @@ export function Submissions() {
       <Card className="p-4">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3" aria-hidden />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -234,8 +234,8 @@ export function Submissions() {
                 className={cn(
                   'rounded-full px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider transition-colors border',
                   filter === f
-                    ? 'bg-accent-600 text-white border-accent-600'
-                    : 'bg-base-2 text-ink-3 border-base-line hover:bg-base-3 dark:bg-inverse-3 dark:text-ink-inverse-2 dark:border-inverse-line dark:hover:bg-inverse-hover',
+                    ? 'bg-primary text-primary-foreground border-primary'
+                    : 'bg-secondary text-muted-foreground border-border hover:bg-accent/50 bg-card text-muted-foreground border-border dark:hover:bg-inverse-hover',
                 )}
               >
                 {f === 'all' ? t('all') : t(f as 'submitted' | 'reviewed' | 'late' | 'missing')}
@@ -244,8 +244,8 @@ export function Submissions() {
           </div>
         </div>
         {selected.size > 0 && (
-          <div className="mt-3 flex items-center gap-2 rounded-lg bg-accent-50 px-3 py-2 dark:bg-accent-900/20">
-            <span className="text-sm font-bold text-accent-700 dark:text-accent-300">{selected.size} {t('selected')}</span>
+          <div className="mt-3 flex items-center gap-2 rounded-lg bg-primary/10 px-3 py-2 bg-primary/10">
+            <span className="text-sm font-bold text-primary">{selected.size} {t('selected')}</span>
             <Button size="sm" onClick={handleZip} loading={zipping}>
               <Archive className="h-3.5 w-3.5" aria-hidden /> {t('downloadZip')}
             </Button>
@@ -268,13 +268,13 @@ export function Submissions() {
             <div className="overflow-x-auto">
               <table className="w-full text-[11px] text-start">
                 <thead>
-                  <tr className="border-b border-base-line text-[10px] uppercase tracking-wider text-ink-3 dark:border-inverse-line dark:text-ink-inverse-2">
+                  <tr className="border-b border-border text-[10px] uppercase tracking-wider text-muted-foreground border-border text-muted-foreground">
                     <th className="px-4 py-3">
                       <input
                         type="checkbox"
                         checked={filtered.length > 0 && selected.size === filtered.length}
                         onChange={toggleSelectAll}
-                        className="h-3.5 w-3.5 accent-accent-600"
+                        className="h-3.5 w-3.5 "
                         aria-label={t('selectAll')}
                       />
                     </th>
@@ -286,18 +286,18 @@ export function Submissions() {
                     <th className="px-4 py-3">{t('actions')}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-base-line dark:divide-inverse-line">
+                <tbody className="divide-y divide-border divide-border">
                   {filtered.map((s) => {
                     const student = studentById.get(s.student_id);
                     const assignment = assignmentById.get(s.assignment_id);
                     return (
-                      <tr key={s.id} className="hover:bg-base-2 dark:hover:bg-inverse-3">
+                      <tr key={s.id} className="hover:bg-accent/50 hover:bg-accent/50">
                         <td className="px-4 py-3">
                           <input
                             type="checkbox"
                             checked={selected.has(s.id)}
                             onChange={() => toggleSelect(s.id)}
-                            className="h-3.5 w-3.5 accent-accent-600"
+                            className="h-3.5 w-3.5 "
                             aria-label={student?.display_name ?? ''}
                           />
                         </td>
@@ -306,13 +306,13 @@ export function Submissions() {
                             <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-accent-500 via-accent-600 to-violet-600 text-[9px] font-bold text-white">
                               {(student?.display_name ?? '?').slice(0, 2).toUpperCase()}
                             </div>
-                            <span className="font-semibold text-ink dark:text-ink-inverse" dir="auto">{student?.display_name ?? '—'}</span>
+                            <span className="font-semibold text-foreground" dir="auto">{student?.display_name ?? '—'}</span>
                           </div>
                         </td>
-                        <td className="px-4 py-3 text-ink-3 dark:text-ink-inverse-2" dir="auto">{assignment?.title ?? '—'}</td>
-                        <td className="px-4 py-3 text-ink-3 dark:text-ink-inverse-2">{formatDate(s.submitted_at, true)}</td>
+                        <td className="px-4 py-3 text-muted-foreground" dir="auto">{assignment?.title ?? '—'}</td>
+                        <td className="px-4 py-3 text-muted-foreground">{formatDate(s.submitted_at, true)}</td>
                         <td className="px-4 py-3"><Badge tone={s.status}>{t(s.status as 'submitted' | 'reviewed' | 'late')}</Badge></td>
-                        <td className="px-4 py-3 font-bold text-ink dark:text-ink-inverse">{s.grade !== null ? `${s.grade} / 20` : '—'}</td>
+                        <td className="px-4 py-3 font-bold text-foreground">{s.grade !== null ? `${s.grade} / 20` : '—'}</td>
                         <td className="px-4 py-3">
                           <Button variant="ghost" size="sm" onClick={() => setDetail(s)}>
                             <Eye className="h-3.5 w-3.5" aria-hidden /> {t('viewDetails')}
@@ -338,21 +338,21 @@ export function Submissions() {
                       type="checkbox"
                       checked={selected.has(s.id)}
                       onChange={() => toggleSelect(s.id)}
-                      className="mt-1 h-3.5 w-3.5 accent-accent-600"
+                      className="mt-1 h-3.5 w-3.5 "
                       aria-label={student?.display_name ?? ''}
                     />
                     <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-accent-500 via-accent-600 to-violet-600 text-[9px] font-bold text-white">
                       {(student?.display_name ?? '?').slice(0, 2).toUpperCase()}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate font-bold text-ink dark:text-ink-inverse" dir="auto">{student?.display_name ?? '—'}</p>
-                      <p className="truncate text-[10px] text-ink-3 dark:text-ink-inverse-2" dir="auto">{assignment?.title ?? '—'}</p>
-                      <p className="mt-0.5 text-[10px] text-ink-3 dark:text-ink-inverse-2">{formatDate(s.submitted_at, true)}</p>
+                      <p className="truncate font-bold text-foreground" dir="auto">{student?.display_name ?? '—'}</p>
+                      <p className="truncate text-[10px] text-muted-foreground" dir="auto">{assignment?.title ?? '—'}</p>
+                      <p className="mt-0.5 text-[10px] text-muted-foreground">{formatDate(s.submitted_at, true)}</p>
                     </div>
                     <Badge tone={s.status}>{t(s.status as 'submitted' | 'reviewed' | 'late')}</Badge>
                   </div>
                   <div className="mt-2 flex items-center justify-between">
-                    <span className="text-sm font-bold text-ink dark:text-ink-inverse">{s.grade !== null ? `${s.grade} / 20` : '—'}</span>
+                    <span className="text-sm font-bold text-foreground">{s.grade !== null ? `${s.grade} / 20` : '—'}</span>
                     <Button variant="outline" size="sm" onClick={() => setDetail(s)}>
                       <Eye className="h-3.5 w-3.5" aria-hidden /> {t('viewDetails')}
                     </Button>
@@ -367,17 +367,17 @@ export function Submissions() {
             <Card>
               <div className="flex items-center gap-2 px-5 pt-4 pb-2">
                 <Users className="h-4 w-4 text-danger" aria-hidden />
-                <h2 className="font-display text-lg font-bold text-ink dark:text-ink-inverse">{t('missingList')} ({missingRows.length})</h2>
+                <h2 className="font-display text-lg font-bold text-foreground">{t('missingList')} ({missingRows.length})</h2>
               </div>
-              <ul className="divide-y divide-base-line dark:divide-inverse-line">
+              <ul className="divide-y divide-border divide-border">
                 {missingRows.slice(0, 20).map((row, i) => (
                   <li key={`${row.student.id}-${row.assignment.id}-${i}`} className="flex items-center gap-2.5 px-5 py-2.5">
-                    <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-base-2 text-[9px] font-bold text-ink-3 dark:bg-inverse-3 dark:text-ink-inverse-2">
+                    <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-secondary text-[9px] font-bold text-muted-foreground bg-card text-muted-foreground">
                       {row.student.display_name.slice(0, 2).toUpperCase()}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-semibold text-ink dark:text-ink-inverse" dir="auto">{row.student.display_name}</p>
-                      <p className="truncate text-[10px] text-ink-3 dark:text-ink-inverse-2" dir="auto">{row.assignment.title}</p>
+                      <p className="truncate text-sm font-semibold text-foreground" dir="auto">{row.student.display_name}</p>
+                      <p className="truncate text-[10px] text-muted-foreground" dir="auto">{row.assignment.title}</p>
                     </div>
                     <Badge tone={isOverdue(row.assignment.deadline) ? 'late' : 'missing'}>
                       {isOverdue(row.assignment.deadline) ? t('late') : t('missing')}
@@ -477,9 +477,9 @@ function SubmissionDetail({
           {(student?.display_name ?? '?').slice(0, 2).toUpperCase()}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="font-display text-lg font-bold text-ink dark:text-ink-inverse tracking-tight" dir="auto">{student?.display_name ?? '—'}</p>
-          <p className="text-sm text-ink-3 dark:text-ink-inverse-2" dir="auto">{assignment?.title ?? '—'}</p>
-          <p className="mt-0.5 inline-flex items-center gap-1 text-[10px] text-ink-3 dark:text-ink-inverse-2">
+          <p className="font-display text-lg font-bold text-foreground tracking-tight" dir="auto">{student?.display_name ?? '—'}</p>
+          <p className="text-sm text-muted-foreground" dir="auto">{assignment?.title ?? '—'}</p>
+          <p className="mt-0.5 inline-flex items-center gap-1 text-[10px] text-muted-foreground">
             <Clock3 className="h-3 w-3" aria-hidden /> {t('submittedOn')} {formatDate(submission.submitted_at, true)}
           </p>
         </div>
@@ -487,22 +487,22 @@ function SubmissionDetail({
       </div>
 
       <div>
-        <h3 className="mb-2 text-sm font-bold text-ink dark:text-ink-inverse">{t('files')} ({files.length})</h3>
+        <h3 className="mb-2 text-sm font-bold text-foreground">{t('files')} ({files.length})</h3>
         {files.length === 0 ? (
-          <p className="rounded-lg bg-base-2 px-4 py-6 text-center text-sm text-ink-3 dark:bg-inverse-3 dark:text-ink-inverse-2">{t('noFile')}</p>
+          <p className="rounded-lg bg-secondary px-4 py-6 text-center text-sm text-muted-foreground bg-card text-muted-foreground">{t('noFile')}</p>
         ) : (
           <ul className="flex flex-col gap-1.5">
             {files.map((file) => (
-              <li key={file.id} className="flex items-center gap-2 rounded-lg bg-base-2 px-3 py-2 dark:bg-inverse-3">
+              <li key={file.id} className="flex items-center gap-2 rounded-lg bg-secondary px-3 py-2 bg-card">
                 <FileIcon extension={file.file_extension} mimeType={file.mime_type} size="sm" />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold text-ink dark:text-ink-inverse" dir="auto">{file.file_name}</p>
-                  <p className="text-[10px] text-ink-3 dark:text-ink-inverse-2">{formatBytes(file.file_size)}</p>
+                  <p className="truncate text-sm font-semibold text-foreground" dir="auto">{file.file_name}</p>
+                  <p className="text-[10px] text-muted-foreground">{formatBytes(file.file_size)}</p>
                 </div>
-                <button onClick={() => onPreview(file)} className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-ink-3 hover:bg-base-3 dark:text-ink-inverse-2 dark:hover:bg-inverse-hover" aria-label={`${t('preview')} ${file.file_name}`}>
+                <button onClick={() => onPreview(file)} className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-accent/50 text-muted-foreground dark:hover:bg-inverse-hover" aria-label={`${t('preview')} ${file.file_name}`}>
                   <Eye className="h-3.5 w-3.5" aria-hidden />
                 </button>
-                <button onClick={() => onDownload(file)} className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-ink-3 hover:bg-base-3 dark:text-ink-inverse-2 dark:hover:bg-inverse-hover" aria-label={`${t('download')} ${file.file_name}`}>
+                <button onClick={() => onDownload(file)} className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-accent/50 text-muted-foreground dark:hover:bg-inverse-hover" aria-label={`${t('download')} ${file.file_name}`}>
                   <Download className="h-3.5 w-3.5" aria-hidden />
                 </button>
               </li>
@@ -511,15 +511,15 @@ function SubmissionDetail({
         )}
       </div>
 
-      <div className="rounded-lg border border-base-line p-4 dark:border-inverse-line">
-        <h3 className="mb-3 flex items-center gap-2 text-sm font-bold text-ink dark:text-ink-inverse">
-          <Star className="h-3.5 w-3.5 text-warning/90" aria-hidden /> {t('review')}
+      <div className="rounded-lg border border-border p-4 border-border">
+        <h3 className="mb-3 flex items-center gap-2 text-sm font-bold text-foreground">
+          <Star className="h-3.5 w-3.5 text-warning-foreground" aria-hidden /> {t('review')}
         </h3>
         <div className="flex flex-col gap-2">
           <Input label={t('gradeOutOf')} type="number" min={0} max={20} step="0.5" value={grade} onChange={(e) => setGrade(e.target.value)} placeholder="15.5" />
           <Textarea label={t('feedback')} value={comment} onChange={(e) => setComment(e.target.value)} placeholder={t('feedbackPlaceholder')} rows={4} />
           {error && (
-            <p className="rounded-lg bg-danger-light p-2.5 text-sm text-danger dark:bg-danger/20 dark:text-danger/400" role="alert">{error}</p>
+            <p className="rounded-lg bg-destructive/5 p-2.5 text-sm text-danger bg-destructive/5 text-destructive-foreground" role="alert">{error}</p>
           )}
           <div className="flex justify-end gap-2">
             <Button variant="outline" onClick={() => void handleSave(false)} loading={saving}>
@@ -533,7 +533,7 @@ function SubmissionDetail({
       </div>
 
       {feedback && (
-        <p className="flex items-center gap-1 text-[10px] text-ink-3 dark:text-ink-inverse-2">
+        <p className="flex items-center gap-1 text-[10px] text-muted-foreground">
           <AlertTriangle className="h-3 w-3" aria-hidden /> {t('updatedOn')} {formatDate(feedback.updated_at, true)}
         </p>
       )}

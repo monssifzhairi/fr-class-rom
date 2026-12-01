@@ -114,14 +114,14 @@ export function AdminDashboard() {
     <div className="flex flex-col gap-4">
       <Toasts toasts={toasts} />
 
-      <section className="overflow-hidden rounded-2xl border border-accent-200/50 bg-gradient-to-br from-accent-600 via-accent-700 to-accent-900 p-5 text-white shadow-lg shadow-accent-600/20 sm:p-7">
+      <section className="overflow-hidden rounded-2xl border border-accent-200/50 bg-primary p-5 text-white shadow-lg shadow-accent-600/20 sm:p-7">
         <div className="flex items-center gap-2">
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-accent-100/80">{t('tagline')}</p>
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary/90">{t('tagline')}</p>
         </div>
         <h1 className="mt-1 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
           {t('admin')} · {t('dashboard')}
         </h1>
-        <p className="mt-2 max-w-md text-accent-100/90">
+        <p className="mt-2 max-w-md text-primary/90">
           {profiles.length} {t('users').toLowerCase()} · {submissionCount} {t('totalSubmissions').toLowerCase()} · {formatBytes(storageBytes)}
         </p>
       </section>
@@ -132,19 +132,19 @@ export function AdminDashboard() {
           label={t('users')}
           value={String(profiles.length)}
           sub={`${byRole('student')} {t('student').toLowerCase()} · ${byRole('teacher')} {t('teacher').toLowerCase()}`}
-          accent="text-accent-600"
+          accent="text-primary"
         />
         <StatCard
           icon={<FileText className="h-4 w-4" aria-hidden />}
           label={t('totalAssignments')}
           value={String(assignmentCount)}
-          accent="text-violet-600"
+          accent="text-primary"
         />
         <StatCard
           icon={<ClipboardCheck className="h-4 w-4" aria-hidden />}
           label={t('totalSubmissions')}
           value={String(submissionCount)}
-          accent="text-emerald-600"
+          accent="text-success-foreground"
         />
         <StatCard
           icon={<HardDrive className="h-4 w-4" aria-hidden />}
@@ -160,7 +160,7 @@ export function AdminDashboard() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <ShieldCheck className="h-4 w-4 text-accent-600 dark:text-accent-400" aria-hidden />
+              <ShieldCheck className="h-4 w-4 text-primary" aria-hidden />
               {t('settings')}
             </CardTitle>
           </CardHeader>
@@ -175,7 +175,7 @@ export function AdminDashboard() {
               hint={t('maxFileSizeHint')}
             />
             <div>
-              <p className="mb-2 text-sm font-semibold text-ink-2 dark:text-ink-inverse-2">{t('allowedExtensions')}</p>
+              <p className="mb-2 text-sm font-semibold text-foreground">{t('allowedExtensions')}</p>
               <div className="flex flex-wrap gap-1.5">
                 {ALLOWED_EXTENSIONS.map((ext) => (
                   <button
@@ -186,8 +186,8 @@ export function AdminDashboard() {
                     className={cn(
                       'rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider transition-colors border',
                       extensions.includes(ext)
-                        ? 'bg-accent-600 text-white border-accent-600'
-                        : 'bg-base-2 text-ink-3 border-base-line hover:bg-base-3 dark:bg-inverse-3 dark:text-ink-inverse-2 dark:border-inverse-line dark:hover:bg-inverse-hover',
+                        ? 'bg-primary text-primary-foreground border-primary'
+                        : 'bg-secondary text-muted-foreground border-border hover:bg-accent/50 bg-card text-muted-foreground border-border dark:hover:bg-inverse-hover',
                     )}
                   >
                     .{ext}
@@ -195,12 +195,12 @@ export function AdminDashboard() {
                 ))}
               </div>
             </div>
-            <label className="flex items-center gap-2 text-sm font-medium text-ink-2 dark:text-ink-inverse-2">
+            <label className="flex items-center gap-2 text-sm font-medium text-foreground">
               <input
                 type="checkbox"
                 checked={uploadEnabled}
                 onChange={(e) => setUploadEnabled(e.target.checked)}
-                className="h-4 w-4 rounded border-base-line accent-accent-600"
+                className="h-4 w-4 rounded border-border "
               />
               {t('uploadEnabled')}
             </label>
@@ -223,16 +223,16 @@ export function AdminDashboard() {
           {audit.length === 0 ? (
             <EmptyState title={t('emptyStateTitle')} text={t('emptyStateText')} />
           ) : (
-            <ul className="divide-y divide-base-line dark:divide-inverse-line">
+            <ul className="divide-y divide-border divide-border">
               {audit.map((log) => (
                 <li key={log.id} className="flex items-center gap-2.5 px-5 py-2.5">
                   <Badge tone="neutral">{log.action}</Badge>
                   <div className="min-w-0 flex-1">
-                    <p className="text-[10px] text-ink-3 dark:text-ink-inverse-2">
+                    <p className="text-[10px] text-muted-foreground">
                       {log.target_type ?? ''} {log.target_id ? `· ${log.target_id.slice(0, 8)}…` : ''}
                     </p>
                   </div>
-                  <span className="shrink-0 text-[10px] text-ink-3 dark:text-ink-inverse-2">{formatDate(log.created_at, true)}</span>
+                  <span className="shrink-0 text-[10px] text-muted-foreground">{formatDate(log.created_at, true)}</span>
                 </li>
               ))}
             </ul>
@@ -247,11 +247,11 @@ export function AdminDashboard() {
         </CardHeader>
         <div className="grid gap-2 px-5 pb-5 sm:grid-cols-3">
           {(['admin', 'teacher', 'student'] as const).map((role) => (
-            <div key={role} className="flex items-center gap-2.5 rounded-lg bg-base-2 p-3 dark:bg-inverse-3">
-              <GraduationCap className="h-4 w-4 text-accent-600 dark:text-accent-400" aria-hidden />
+            <div key={role} className="flex items-center gap-2.5 rounded-lg bg-secondary p-3 bg-card">
+              <GraduationCap className="h-4 w-4 text-primary" aria-hidden />
               <div>
-                <p className="font-display text-xl font-extrabold text-ink dark:text-ink-inverse">{byRole(role)}</p>
-                <p className="text-[10px] text-ink-3 dark:text-ink-inverse-2 uppercase tracking-wider">{t(role)}</p>
+                <p className="font-display text-xl font-extrabold text-foreground">{byRole(role)}</p>
+                <p className="text-[10px] text-muted-foreground uppercase tracking-wider">{t(role)}</p>
               </div>
             </div>
           ))}

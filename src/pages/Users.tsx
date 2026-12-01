@@ -164,10 +164,10 @@ export function Users() {
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink dark:text-ink-inverse sm:text-3xl">
+          <h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
             {t('users')}
           </h1>
-          <p className="mt-1 text-sm text-ink-3 dark:text-ink-inverse-2">
+          <p className="mt-1 text-sm text-muted-foreground">
             {users.length} {t('users').toLowerCase()}
           </p>
         </div>
@@ -184,7 +184,7 @@ export function Users() {
       <Card className="p-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3" aria-hidden />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
             <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('search')} className="pl-10" aria-label={t('search')} dir="ltr" />
           </div>
           <Select label={t('role')} value={roleFilter} onChange={(e) => setRoleFilter(e.target.value)} className="sm:w-48" aria-label={t('role')}>
@@ -206,7 +206,7 @@ export function Users() {
             <div className="overflow-x-auto">
               <table className="w-full text-[11px] text-start">
                 <thead>
-                  <tr className="border-b border-base-line text-[10px] uppercase tracking-wider text-ink-3 dark:border-inverse-line dark:text-ink-inverse-2">
+                  <tr className="border-b border-border text-[10px] uppercase tracking-wider text-muted-foreground border-border text-muted-foreground">
                     <th className="px-4 py-3">{t('name')}</th>
                     <th className="px-4 py-3">{t('username')}</th>
                     <th className="px-4 py-3">{t('role')}</th>
@@ -215,7 +215,7 @@ export function Users() {
                     <th className="px-4 py-3">{t('actions')}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-base-line dark:divide-inverse-line">
+                <tbody className="divide-y divide-border divide-border">
                   {filtered.map((u) => (
                     <UserRow
                       key={u.id}
@@ -241,8 +241,8 @@ export function Users() {
                     {u.display_name.slice(0, 2).toUpperCase()}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate font-bold text-ink dark:text-ink-inverse" dir="auto">{u.display_name}</p>
-                    <p className="text-[10px] text-ink-3 dark:text-ink-inverse-2">@{u.username}</p>
+                    <p className="truncate font-bold text-foreground" dir="auto">{u.display_name}</p>
+                    <p className="text-[10px] text-muted-foreground">@{u.username}</p>
                     <div className="mt-1.5 flex flex-wrap gap-1.5">
                       <Badge tone={u.role}>{t(u.role as UserRole)}</Badge>
                       <Badge tone={u.is_active ? 'active' : 'inactive'}>{u.is_active ? t('active') : t('inactive')}</Badge>
@@ -296,7 +296,7 @@ export function Users() {
       {/* Delete confirm */}
       <Modal open={!!deleting} onClose={() => setDeleting(null)} title={t('confirmDelete')}>
         <div className="flex flex-col gap-3">
-          <p className="text-sm text-ink-3 dark:text-ink-inverse-2">
+          <p className="text-sm text-muted-foreground">
             {t('confirmDeleteText')} « {deleting?.display_name} » (@{deleting?.username}) ?
           </p>
           <div className="flex justify-end gap-2">
@@ -309,7 +309,7 @@ export function Users() {
       {/* Reset password */}
       <Modal open={!!resetTarget} onClose={() => setResetTarget(null)} title={t('resetPassword')}>
         <div className="flex flex-col gap-3">
-          <p className="text-sm text-ink-3 dark:text-ink-inverse-2">
+          <p className="text-sm text-muted-foreground">
             {resetTarget?.display_name} (@{resetTarget?.username})
           </p>
           <Input
@@ -329,18 +329,18 @@ export function Users() {
       <Modal open={!!credentials} onClose={() => setCredentials(null)} title={t('tempCredentials')}>
         {credentials && (
           <div className="flex flex-col gap-3">
-            <div className="flex items-center gap-2 rounded-lg bg-warning-light p-3 text-xs text-warning/90 dark:bg-warning/20 dark:text-warning/70">
+            <div className="flex items-center gap-2 rounded-lg bg-warning/5 p-3 text-xs text-warning-foreground ">
               <AlertCircle className="h-4 w-4 shrink-0" aria-hidden />
               <p>{t('credentialsWarning')}</p>
             </div>
             <ul className="flex flex-col gap-2">
               {credentials.map((c) => (
-                <li key={c.username} className="rounded-lg border border-base-line p-3 dark:border-inverse-line">
-                  <p className="font-bold text-ink dark:text-ink-inverse" dir="auto">
-                    {c.display_name} <span className="font-normal text-ink-3 dark:text-ink-inverse-2">(@{c.username})</span>
+                <li key={c.username} className="rounded-lg border border-border p-3 border-border">
+                  <p className="font-bold text-foreground" dir="auto">
+                    {c.display_name} <span className="font-normal text-muted-foreground">(@{c.username})</span>
                   </p>
                   <div className="mt-2 flex items-center gap-2">
-                    <code className="flex-1 rounded-lg bg-base-2 px-3 py-2 text-[11px] font-mono text-ink dark:bg-inverse-3 dark:text-ink-inverse-2">
+                    <code className="flex-1 rounded-lg bg-secondary px-3 py-2 text-[11px] font-mono text-ink bg-card text-muted-foreground">
                       {c.temp_password}
                     </code>
                     <Button variant="outline" size="sm" onClick={() => {
@@ -382,18 +382,18 @@ function UserRow({
 }) {
   const { t } = useLanguage();
   return (
-    <tr className="hover:bg-base-2 dark:hover:bg-inverse-3">
+    <tr className="hover:bg-accent/50 hover:bg-accent/50">
       <td className="px-4 py-3">
         <div className="flex items-center gap-2">
           <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-accent-500 via-accent-600 to-violet-600 text-[9px] font-bold text-white">
             {user.display_name.slice(0, 2).toUpperCase()}
           </div>
-          <span className="font-semibold text-ink dark:text-ink-inverse" dir="auto">{user.display_name}</span>
+          <span className="font-semibold text-foreground" dir="auto">{user.display_name}</span>
         </div>
       </td>
-      <td className="px-4 py-3 text-ink-3 dark:text-ink-inverse-2">@{user.username}</td>
+      <td className="px-4 py-3 text-muted-foreground">@{user.username}</td>
       <td className="px-4 py-3"><Badge tone={user.role}>{t(user.role as UserRole)}</Badge></td>
-      <td className="px-4 py-3 text-ink-3 dark:text-ink-inverse-2" dir="auto">{classLabel}</td>
+      <td className="px-4 py-3 text-muted-foreground" dir="auto">{classLabel}</td>
       <td className="px-4 py-3"><Badge tone={user.is_active ? 'active' : 'inactive'}>{user.is_active ? t('active') : t('inactive')}</Badge></td>
       <td className="px-4 py-3">
         <UserActions
@@ -429,9 +429,9 @@ function UserActions({
 }) {
   const { t } = useLanguage();
   const btn =
-    'flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-ink-3 hover:bg-base-2 dark:text-ink-inverse-2 dark:hover:bg-inverse-3';
+    'flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-accent/50 text-muted-foreground hover:bg-accent/50';
   return (
-    <div className={compact ? 'flex items-center gap-1' : 'mt-2 flex items-center gap-1 border-t border-base-line pt-2 dark:border-inverse-line'}>
+    <div className={compact ? 'flex items-center gap-1' : 'mt-2 flex items-center gap-1 border-t border-border pt-2 border-border'}>
       <button onClick={onEdit} className={btn} aria-label={`${t('edit')} ${user.display_name}`} title={t('edit')}>
         <Pencil className="h-3.5 w-3.5" aria-hidden />
       </button>
@@ -539,7 +539,7 @@ function CreateUserForm({
         hint={t('tempPasswordHint')}
       />
       {error && (
-        <p className="rounded-lg bg-danger-light p-2.5 text-sm text-danger dark:bg-danger/20 dark:text-danger/400" role="alert">
+        <p className="rounded-lg bg-destructive/5 p-2.5 text-sm text-danger bg-destructive/5 text-destructive-foreground" role="alert">
           {error}
         </p>
       )}
@@ -609,7 +609,7 @@ function BulkImportForm({
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-sm text-ink-3 dark:text-ink-inverse-2">{t('bulkHint')}</p>
+      <p className="text-sm text-muted-foreground">{t('bulkHint')}</p>
       <Textarea
         label={t('bulkImport')}
         value={text}
@@ -625,7 +625,7 @@ function BulkImportForm({
         ))}
       </Select>
       {error && (
-        <p className="rounded-lg bg-danger-light p-2.5 text-sm text-danger dark:bg-danger/20 dark:text-danger/400" role="alert">
+        <p className="rounded-lg bg-destructive/5 p-2.5 text-sm text-danger bg-destructive/5 text-destructive-foreground" role="alert">
           {error}
         </p>
       )}
@@ -692,7 +692,7 @@ function EditUserForm({
         </Select>
       </div>
       {error && (
-        <p className="rounded-lg bg-danger-light p-2.5 text-sm text-danger dark:bg-danger/20 dark:text-danger/400" role="alert">
+        <p className="rounded-lg bg-destructive/5 p-2.5 text-sm text-danger bg-destructive/5 text-destructive-foreground" role="alert">
           {error}
         </p>
       )}
