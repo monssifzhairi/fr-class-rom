@@ -61,17 +61,18 @@ function NotFound() {
 
 function AppInner() {
   const [introComplete, setIntroComplete] = useState(false);
-  const { loading: authLoading, session, profile } = useAuth();
+  const { loading: authLoading } = useAuth();
 
   const authResolved = !authLoading;
-  const authReady = authResolved && Boolean(session) && Boolean(profile);
 
-  // Complete intro when auth is ready. No artificial delays.
+  // Complete intro when auth loading resolves — whether or not a session exists.
+  // Unauthenticated users fall through to the Login page via PublicRoute.
+  // No artificial delays; the intro only lasts while auth is being restored.
   useEffect(() => {
-    if (authReady && !introComplete) {
+    if (authResolved && !introComplete) {
       setIntroComplete(true);
     }
-  }, [authReady, introComplete]);
+  }, [authResolved, introComplete]);
 
   const showIntro = !introComplete;
 
@@ -80,7 +81,7 @@ function AppInner() {
       <MonssifIntro
         visible={showIntro}
         onFinish={() => setIntroComplete(true)}
-        isReady={authReady}
+        isReady={authResolved}
       />
 
       {!showIntro && (
