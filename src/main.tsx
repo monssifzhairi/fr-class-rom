@@ -2,9 +2,32 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './index.css';
 import App from './App.tsx';
+import { ErrorBoundary } from './components/ErrorBoundary';
 
-createRoot(document.getElementById('root')!).render(
+// Global error handler for uncaught JavaScript errors
+window.addEventListener('error', (event) => {
+  console.error('Uncaught JavaScript error:', event.error?.message ?? event.message, {
+    filename: event.filename,
+    lineno: event.lineno,
+    colno: event.colno,
+  });
+});
+
+// Global handler for unhandled promise rejections
+window.addEventListener('unhandledrejection', (event) => {
+  console.error('Unhandled promise rejection:', event.reason?.message ?? event.reason);
+});
+
+const container = document.getElementById('root');
+if (!container) {
+  console.error('Root element #root not found in DOM.');
+  throw new Error('Root element #root not found in DOM.');
+}
+
+createRoot(container).render(
   <StrictMode>
-    <App />
+    <ErrorBoundary>
+      <App />
+    </ErrorBoundary>
   </StrictMode>,
 );
