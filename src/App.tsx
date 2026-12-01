@@ -1,9 +1,11 @@
+import { useState, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { LanguageProvider } from './contexts/LanguageContext';
 import { ProtectedRoute, PublicRoute, RoleGuard } from './components/ProtectedRoute';
 import { LoadingState, EmptyState, Button } from './components/ui';
+import { MonssifIntro } from './components/MonssifIntro';
 import { Login } from './pages/Login';
 import { ForceChangePassword } from './pages/ForceChangePassword';
 import { StudentDashboard } from './pages/StudentDashboard';
@@ -30,7 +32,7 @@ function ForceChangeGuard() {
   const { session, loading } = useAuth();
   if (loading) {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-base dark:text-ink-inverse">
+      <div className="flex min-h-dvh items-center justify-center bg-background">
         <LoadingState />
       </div>
     );
@@ -57,37 +59,56 @@ function NotFound() {
 }
 
 export default function App() {
+  const [introComplete, setIntroComplete] = useState(false);
+  const { loading: authLoading, session, profile } = useAuth();
+
+  // Mark intro complete once auth has resolved and a short brand moment has passed
+  useEffect(() => {
+    if (!authLoading && session && profile && !introComplete) {
+      const timer = setTimeout(() => setIntroComplete(true), 1200);
+      return () => clearTimeout(timer);
+    }
+  }, [authLoading, session, profile, introComplete]);
+
+  const showIntro = !introComplete && (!authLoading || !session || !profile);
+
   return (
     <ThemeProvider>
       <LanguageProvider>
         <AuthProvider>
           <BrowserRouter>
-            <Routes>
-              <Route
-                path="/login"
-                element={
-                  <PublicRoute>
-                    <Login />
-                  </PublicRoute>
-                }
-              />
-              <Route path="/change-password" element={<ForceChangeGuard />} />
-              <Route element={<ProtectedRoute />}>
-                <Route path="/" element={<Navigate to="/dashboard" replace />} />
-                <Route path="/dashboard" element={<DashboardRouter />} />
-                <Route path="/assignments" element={<Assignments />} />
-                <Route element={<RoleGuard roles={['admin', 'teacher']} />}>
-                  <Route path="/submissions" element={<Submissions />} />
-                </Route>
-                <Route element={<RoleGuard roles={['admin']} />}>
-                  <Route path="/users" element={<Users />} />
-                  <Route path="/classes" element={<Classes />} />
-                  <Route path="/audit" element={<Audit />} />
-                </Route>
-                <Route path="/settings" element={<Settings />} />
-                <Route path="*" element={<NotFound />} />
-              </Route>
-            </Routes>
+            <div className="relative min-h-dvh bg-background">
+              <MonssifIntro visible={showIntro} onFinish={() => setIntroComplete(true)} />
+
+              {!showIntro && (
+                <Routes>
+                  <Route
+                    path="/login"
+                    element={
+                      <PublicRoute>
+                        <Login />
+                      </PublicRoute>
+                    }
+                  />
+                  <Route path="/change-password" element={<ForceChangeGuard />} />
+                  <Route element={<ProtectedRoute />}>
+                    <Route path="/" element={<Navigate to="/dashboard" replace />} />
+                    <Route path="/dashboard" element={<DashboardRouter />} />
+                    <Route path="/assignments" element={<Assignments />} />
+                    <Route element={<RoleGuard roles={['admin', 'teacher']} />}>
+                      <Route path="/submissions" element={<Submissions />} />
+                    </Route>
+                    <Route element={<RoleGuard roles={['admin']} />}>
+                      <Route path="/users" element={<Users />} />
+                      <Route path="/classes" element={<Classes />} />
+                      <Route path="/audit" element={<Audit />} />
+                    </Route>
+                    <Route path="/settings" element={<Settings />} />
+                    <Route path="*" element={<NotFound />} />
+                  </Route>
+                </Routes>
+              )}
+            </div>
           </BrowserRouter>
         </AuthProvider>
       </LanguageProvider>

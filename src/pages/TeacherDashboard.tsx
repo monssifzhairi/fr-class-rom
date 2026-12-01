@@ -8,12 +8,12 @@ import {
   Clock3,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { supabase } from '../lib/supabase';
-import { useAuth } from '../contexts/AuthContext';
-import { useLanguage } from '../contexts/LanguageContext';
-import { Badge, Button, Card, CardContent, EmptyState, ErrorState, LoadingState, StatCard, SectionHeader, Chevron } from '../components/ui';
-import { formatDate, isOverdue } from '../lib/constants';
-import type { Assignment, Submission, Profile } from '../lib/types';
+import { supabase } from '@/lib/supabase';
+import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { Badge, Button, Card, CardContent, EmptyState, ErrorState, LoadingState, StatCard, SectionHeader, Chevron } from '@/components/ui';
+import { formatDate, isOverdue } from '@/lib/constants';
+import type { Assignment, Submission, Profile } from '@/lib/types';
 
 export function TeacherDashboard() {
   const { profile } = useAuth();

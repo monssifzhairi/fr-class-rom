@@ -10,7 +10,6 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-// ── shadcn/ui imports (local only, not re-exported) ──
 import {
   Card,
   CardHeader,
@@ -81,18 +80,23 @@ import {
   TableCaption,
 } from './ui/table';
 import {
-  Sidebar,
-  SidebarHeader,
-  SidebarFooter,
-  SidebarTitle,
-  SidebarMenu,
-  SidebarGroup,
-  SidebarLabel,
-  SidebarItem,
-  ITEMS,
+  Sidebar as ShadcnSidebar,
+  SidebarHeader as ShadcnSidebarHeader,
+  SidebarFooter as ShadcnSidebarFooter,
+  SidebarTitle as ShadcnSidebarTitle,
+  SidebarMenu as ShadcnSidebarMenu,
+  SidebarGroup as ShadcnSidebarGroup,
+  SidebarLabel as ShadcnSidebarLabel,
+  SidebarItem as ShadcnSidebarItem,
+  ITEMS as ShadcnITEMS,
 } from './ui/sidebar';
+import { Skeleton as ShadcnSkeleton } from './ui/skeleton';
+import { Button as ShadcnButton } from './ui/button';
+import type { ButtonProps as ShadcnButtonProps } from './ui/button';
+import { Input as ShadcnInput } from './ui/input';
+import { Badge as ShadcnBadge } from './ui/badge';
+import { Textarea as ShadcnTextarea } from './ui/textarea';
 
-// ── Re-export shadcn components (no conflicts) ──
 export {
   Card,
   CardHeader,
@@ -138,7 +142,7 @@ export {
   ToastDescription,
   ToastAction,
   ToastClose,
-  Label as Label,
+  Label,
   Checkbox,
   Switch,
   Table,
@@ -149,19 +153,17 @@ export {
   TableHead,
   TableCell,
   TableCaption,
-  Sidebar,
-  SidebarHeader,
-  SidebarFooter,
-  SidebarTitle,
-  SidebarMenu,
-  SidebarGroup,
-  SidebarLabel,
-  SidebarItem,
-  ITEMS,
+  ShadcnSidebar as Sidebar,
+  ShadcnSidebarHeader as SidebarHeader,
+  ShadcnSidebarFooter as SidebarFooter,
+  ShadcnSidebarTitle as SidebarTitle,
+  ShadcnSidebarMenu as SidebarMenu,
+  ShadcnSidebarGroup as SidebarGroup,
+  ShadcnSidebarLabel as SidebarLabel,
+  ShadcnSidebarItem as SidebarItem,
+  ShadcnITEMS as ITEMS,
+  ShadcnSkeleton as Skeleton,
 };
-
-// ── Button wrapper (adds loading prop) ──
-import { Button as ShadcnButton, type ButtonProps as ShadcnButtonProps } from './ui/button';
 
 type ButtonVariant = ShadcnButtonProps['variant'] | 'danger';
 
@@ -185,7 +187,7 @@ export function Button({
       variant={shadcnVariant}
       size={size}
       className={cn(
-        loading && 'opacity-80 pointer-events-none',
+        loading && 'opacity-70 pointer-events-none',
         className,
       )}
       disabled={disabled || loading}
@@ -196,9 +198,6 @@ export function Button({
     </ShadcnButton>
   );
 }
-
-// ── Input wrapper (adds label, error, hint) ──
-import { Input as ShadcnInput } from './ui/input';
 
 interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
@@ -211,43 +210,40 @@ export function Input({ label, error, hint, className, ...props }: InputProps) {
   return (
     <div className={cn('flex flex-col gap-1.5', className)}>
       {label && (
-        <Label htmlFor={inputId} className="text-sm font-semibold text-foreground dark:text-white">
+        <Label htmlFor={inputId} className="text-sm font-semibold text-foreground">
           {label}
         </Label>
       )}
       <ShadcnInput
         id={inputId}
         className={cn(
-          'h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50',
+          'h-10 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50',
           error && 'border-destructive focus-visible:ring-destructive',
         )}
         {...props}
       />
       {error && (
-        <p className="flex items-center gap-1 text-xs text-destructive dark:text-destructive" role="alert">
+        <p className="flex items-center gap-1 text-xs text-destructive" role="alert">
           <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden /> {error}
         </p>
       )}
-      {hint && !error && <p className="text-xs text-muted-foreground dark:text-muted-foreground">{hint}</p>}
+      {hint && !error && <p className="text-xs text-muted-foreground">{hint}</p>}
     </div>
   );
 }
 
-// ── Badge wrapper (uses tone prop) ──
-import { Badge as ShadcnBadge } from './ui/badge';
-
 const badgeToneMap: Record<string, string> = {
-  submitted: 'bg-success/10 text-success border border-success/20 dark:bg-success/20 dark:text-success dark:border-success/30',
-  reviewed: 'bg-primary/10 text-primary-foreground border border-primary/20 dark:bg-primary/20 dark:text-primary dark:border-primary/30',
-  late: 'bg-destructive/10 text-destructive border border-destructive/20 dark:bg-destructive/20 dark:text-destructive dark:border-destructive/30',
-  missing: 'bg-destructive/10 text-destructive border border-destructive/20 dark:bg-destructive/20 dark:text-destructive dark:border-destructive/30',
-  pending: 'bg-muted text-muted-foreground border border-border dark:bg-muted dark:text-muted-foreground dark:border-border',
-  admin: 'bg-primary/10 text-primary-foreground border border-primary/20 dark:bg-primary/20 dark:text-primary dark:border-primary/30',
-  teacher: 'bg-primary/10 text-primary-foreground border border-primary/20 dark:bg-primary/20 dark:text-primary dark:border-primary/30',
-  student: 'bg-muted text-muted-foreground border border-border dark:bg-muted dark:text-muted-foreground dark:border-border',
-  active: 'bg-success/10 text-success border border-success/20 dark:bg-success/20 dark:text-success dark:border-success/30',
-  inactive: 'bg-muted text-muted-foreground border border-border dark:bg-muted dark:text-muted-foreground dark:border-border',
-  neutral: 'bg-muted text-muted-foreground border border-border dark:bg-muted dark:text-muted-foreground dark:border-border',
+  submitted: 'bg-success/10 text-success border border-success/20',
+  reviewed: 'bg-primary/10 text-primary-foreground border border-primary/20',
+  late: 'bg-destructive/10 text-destructive border border-destructive/20',
+  missing: 'bg-destructive/10 text-destructive border border-destructive/20',
+  pending: 'bg-muted text-muted-foreground border border-border',
+  admin: 'bg-primary/10 text-primary-foreground border border-primary/20',
+  teacher: 'bg-primary/10 text-primary-foreground border border-primary/20',
+  student: 'bg-muted text-muted-foreground border border-border',
+  active: 'bg-success/10 text-success border border-success/20',
+  inactive: 'bg-muted text-muted-foreground border border-border',
+  neutral: 'bg-muted text-muted-foreground border border-border',
 };
 
 export function Badge({
@@ -269,7 +265,6 @@ export function Badge({
   );
 }
 
-// ── Avatar wrapper ──
 export function Avatar({ name, size = 'md' }: { name: string; size?: 'sm' | 'md' | 'lg' }) {
   const initials = name
     .trim()
@@ -281,7 +276,7 @@ export function Avatar({ name, size = 'md' }: { name: string; size?: 'sm' | 'md'
   return (
     <div
       className={cn(
-        'flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-accent via-accent-foreground to-violet-foreground font-bold text-white',
+        'flex shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground font-bold',
         sizes[size],
       )}
       aria-hidden
@@ -290,9 +285,6 @@ export function Avatar({ name, size = 'md' }: { name: string; size?: 'sm' | 'md'
     </div>
   );
 }
-
-// ── Textarea wrapper (adds label) ──
-import { Textarea as ShadcnTextarea } from './ui/textarea';
 
 export function Textarea({
   label,
@@ -306,20 +298,19 @@ export function Textarea({
   return (
     <div className={cn('flex flex-col gap-1.5', className)}>
       {label && (
-        <Label htmlFor={inputId} className="text-sm font-semibold text-foreground dark:text-white">
+        <Label htmlFor={inputId} className="text-sm font-semibold text-foreground">
           {label}
         </Label>
       )}
       <ShadcnTextarea
         id={inputId}
-        className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+        className="flex min-h-[80px] w-full rounded-xl border border-input bg-background px-3 py-2 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
         {...props}
       />
     </div>
   );
 }
 
-// ── Select wrapper (adds label) ──
 export function Select({
   label,
   className,
@@ -341,10 +332,10 @@ export function Select({
   required?: boolean;
   name?: string;
 }) {
-return (
+  return (
     <div className={cn('flex flex-col gap-1.5', className)}>
       {label && (
-        <Label className="text-sm font-semibold text-foreground dark:text-white">
+        <Label className="text-sm font-semibold text-foreground">
           {label}
         </Label>
       )}
@@ -353,7 +344,6 @@ return (
         defaultValue={defaultValue}
         onValueChange={(val) => {
           if (onChange) {
-            // Create a synthetic event for compatibility
             onChange({ target: { value: val } } as unknown as React.ChangeEvent<HTMLSelectElement>);
           }
         }}
@@ -361,7 +351,7 @@ return (
         required={required}
         name={name}
       >
-        <SelectTrigger className="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">
+        <SelectTrigger className="h-10 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50">
           <SelectValue placeholder="" />
         </SelectTrigger>
         <SelectContent className="p-2">
@@ -372,7 +362,6 @@ return (
   );
 }
 
-// ── Modal (alias for Dialog) ──
 export function Modal({
   open,
   onClose,
@@ -398,7 +387,6 @@ export function Modal({
   );
 }
 
-// ── Toast ──
 export interface ToastItem {
   id: number;
   message: string;
@@ -412,8 +400,8 @@ export function Toasts({ toasts }: { toasts: ToastItem[] }) {
         <div
           key={toast.id}
           className={cn(
-            'pointer-events-auto flex items-center gap-2.5 rounded-lg px-3.5 py-2.5 text-sm font-medium shadow-md border',
-            toast.type === 'success' && 'bg-success text-white border-success/30',
+            'pointer-events-auto flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-medium shadow-md border',
+            toast.type === 'success' && 'bg-success text-success-foreground border-success/30',
             toast.type === 'error' && 'bg-destructive text-destructive-foreground border-destructive/30',
             toast.type === 'info' && 'bg-primary text-primary-foreground border-primary/30',
           )}
@@ -438,7 +426,6 @@ export function useToasts() {
   return { toasts, push };
 }
 
-// ── Empty state ──
 export function EmptyState({
   icon,
   title,
@@ -452,34 +439,32 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center justify-center gap-2.5 px-8 py-16 text-center">
-      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-accent/10 text-accent-foreground dark:bg-accent/20 dark:text-accent">
+      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-accent/10 text-accent-foreground">
         {icon ?? <Inbox className="h-6 w-6" aria-hidden />}
       </div>
-      <h3 className="font-display text-lg font-semibold text-foreground dark:text-white tracking-tight">{title}</h3>
-      {text && <p className="max-w-sm text-sm text-muted-foreground dark:text-muted-foreground">{text}</p>}
+      <h3 className="font-display text-lg font-semibold text-foreground tracking-tight">{title}</h3>
+      {text && <p className="max-w-sm text-sm text-muted-foreground">{text}</p>}
       {action}
     </div>
   );
 }
 
-// ── Loading ──
 export function LoadingState({ label = 'Chargement…' }: { label?: string }) {
   return (
     <div className="flex flex-col items-center justify-center gap-2.5 py-12" role="status" aria-label={label}>
       <Loader2 className="h-6 w-6 animate-spin text-accent-foreground" aria-hidden style={{ animationDuration: '0.8s' }} />
-      <p className="text-sm text-muted-foreground dark:text-muted-foreground">{label}</p>
+      <p className="text-sm text-muted-foreground">{label}</p>
     </div>
   );
 }
 
-// ── Error state ──
 export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
     <div className="flex flex-col items-center justify-center gap-2.5 px-6 py-14 text-center">
-      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-destructive/10 text-destructive dark:bg-destructive/20">
+      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-destructive/10 text-destructive">
         <AlertCircle className="h-7 w-7" aria-hidden />
       </div>
-      <p className="max-w-sm text-sm text-muted-foreground dark:text-muted-foreground">{message}</p>
+      <p className="max-w-sm text-sm text-muted-foreground">{message}</p>
       {onRetry && (
         <Button variant="outline" size="sm" onClick={onRetry}>
           <RefreshCw className="h-4 w-4" aria-hidden /> Réessayer
@@ -489,13 +474,12 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
   );
 }
 
-// ── Stat card ──
 export function StatCard({
   icon,
   label,
   value,
   sub,
-  accent = 'text-primary-foreground',
+  accent = 'text-primary',
 }: {
   icon: ReactNode;
   label: string;
@@ -508,12 +492,10 @@ export function StatCard({
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">{label}</p>
-          <p className="mt-0.5 font-display text-2xl font-extrabold tracking-tight text-foreground dark:text-white">
-            {value}
-          </p>
-          {sub && <p className="mt-1 text-xs text-muted-foreground dark:text-muted-foreground">{sub}</p>}
+          <p className="mt-0.5 font-display text-2xl font-extrabold tracking-tight text-foreground">{value}</p>
+          {sub && <p className="mt-1 text-xs text-muted-foreground">{sub}</p>}
         </div>
-        <div className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-lg', accent)}>
+        <div className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-xl', accent)}>
           {icon}
         </div>
       </div>
@@ -521,7 +503,6 @@ export function StatCard({
   );
 }
 
-// ── Progress bar ──
 export function ProgressBar({ value, className }: { value: number; className?: string }) {
   return (
     <div
@@ -531,25 +512,39 @@ export function ProgressBar({ value, className }: { value: number; className?: s
       aria-valuemin={0}
       aria-valuemax={100}
     >
-      <div className="h-full rounded-full bg-gradient-to-r from-accent-500 to-violet-600 transition-all duration-300" style={{ width: `${Math.min(100, Math.max(0, value))}%` }} />
+      <div className="h-full rounded-full bg-gradient-to-r from-primary to-primary/80 transition-all duration-300" style={{ width: `${Math.min(100, Math.max(0, value))}%` }} />
     </div>
   );
 }
 
-// ── Section header ──
 export function SectionHeader({ title, subtitle, action }: { title: string; subtitle?: string; action?: ReactNode }) {
   return (
     <div className="flex flex-col gap-0.5">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="font-display text-xl font-extrabold tracking-tight text-foreground dark:text-white">{title}</h2>
+        <h2 className="font-display text-xl font-extrabold tracking-tight text-foreground">{title}</h2>
         {action}
       </div>
-      {subtitle && <p className="text-sm text-muted-foreground dark:text-muted-foreground">{subtitle}</p>}
+      {subtitle && <p className="text-sm text-muted-foreground">{subtitle}</p>}
     </div>
   );
 }
 
-// ── Chevron ──
 export function Chevron({ direction = 'right' }: { direction?: 'left' | 'right' }) {
   return direction === 'left' ? <ChevronLeft className="h-4 w-4" aria-hidden /> : <ChevronRight className="h-4 w-4" aria-hidden />;
+}
+
+export function SkeletonLine({ className }: { className?: string }) {
+  return <ShadcnSkeleton className={cn('h-3 w-full', className)} />;
+}
+
+export function SkeletonCircle({ className }: { className?: string }) {
+  return <ShadcnSkeleton className={cn('h-8 w-8 rounded-full', className)} />;
+}
+
+export function SkeletonCard({ className }: { className?: string }) {
+  return <ShadcnSkeleton className={cn('h-40 w-full rounded-xl border border-border', className)} />;
+}
+
+export function SkeletonTableRow({ className }: { className?: string }) {
+  return <ShadcnSkeleton className={cn('h-12 w-full', className)} />;
 }

@@ -1,15 +1,49 @@
 import { useState, type FormEvent } from 'react';
-import { User, Lock, Sun, Moon, MonitorSmartphone, Globe, Save, Eye, EyeOff, AlertCircle } from 'lucide-react';
-import { useAuth } from '../contexts/AuthContext';
-import { useTheme, type Theme } from '../contexts/ThemeContext';
-import { useLanguage } from '../contexts/LanguageContext';
-import { supabase } from '../lib/supabase';
-import { Button, Card, CardHeader, CardTitle, Input, useToasts, Toasts } from '../components/ui';
-import { cn } from '../lib/utils';
+import { User, Lock, Sun, Moon, MonitorSmartphone, Save, Eye, EyeOff, AlertCircle, Palette, CheckCircle2 } from 'lucide-react';
+import { useAuth } from '@/contexts/AuthContext';
+import { useTheme, type ColorIdentity, type Theme } from '@/contexts/ThemeContext';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { supabase } from '@/lib/supabase';
+import { Button, Card, CardHeader, CardTitle, Input, useToasts, Toasts } from '@/components/ui';
+import { cn } from '@/lib/utils';
+
+type ThemeCard = {
+  id: ColorIdentity;
+  name: string;
+  description: string;
+  accent: string;
+  bg: string;
+  previewColor: string;
+};
+
+const THEME_CARDS: ThemeCard[] = [
+  {
+    id: 'graphite',
+    name: 'Graphite & Champagne',
+    description: 'Identité officielle MONSSIF — luxe éditorial',
+    accent: '#C7B99F',
+    bg: '#191919',
+    previewColor: '#C7B99F',
+  },
+  {
+    id: 'emerald',
+    name: 'Emerald & Ivory',
+    description: 'Alternative calme et naturelle',
+    accent: '#477A62',
+    bg: '#14251F',
+    previewColor: '#477A62',
+  },
+];
+
+const THEME_MODES: { value: Theme; label: string; icon: React.ReactNode }[] = [
+  { value: 'light', label: 'Clair', icon: <Sun className="h-4 w-4" aria-hidden /> },
+  { value: 'dark', label: 'Sombre', icon: <Moon className="h-4 w-4" aria-hidden /> },
+  { value: 'system', label: 'Système', icon: <MonitorSmartphone className="h-4 w-4" aria-hidden /> },
+];
 
 export function Settings() {
   const { profile, changePassword, refreshProfile } = useAuth();
-  const { theme, setTheme } = useTheme();
+  const { colorIdentity, theme, setTheme, setColorIdentity } = useTheme();
   const { lang, setLang, t } = useLanguage();
   const { toasts, push } = useToasts();
 
@@ -65,24 +99,18 @@ export function Settings() {
     push(t('passwordChanged'));
   };
 
-  const themeOptions: { value: Theme; label: string; icon: React.ReactNode }[] = [
-    { value: 'light', label: t('light'), icon: <Sun className="h-4 w-4" aria-hidden /> },
-    { value: 'dark', label: t('dark'), icon: <Moon className="h-4 w-4" aria-hidden /> },
-    { value: 'system', label: t('system'), icon: <MonitorSmartphone className="h-4 w-4" aria-hidden /> },
-  ];
-
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <Toasts toasts={toasts} />
 
       <div>
-        <h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+        <h1 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
           {t('settings')}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">{t('accountSettings')}</p>
       </div>
 
-      <div className="grid gap-3 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-2">
         {/* Account */}
         <Card>
           <CardHeader>
@@ -91,13 +119,15 @@ export function Settings() {
             </CardTitle>
           </CardHeader>
           <form onSubmit={handleSaveProfile} className="flex flex-col gap-3 px-5 pb-5">
-            <div className="flex items-center gap-3 rounded-lg bg-secondary p-3 bg-card">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-accent-500 via-accent-600 to-violet-600 text-sm font-bold text-white">
+            <div className="flex items-center gap-3 rounded-xl bg-secondary p-3">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground text-sm font-bold">
                 {(profile?.display_name ?? '?').slice(0, 2).toUpperCase()}
               </div>
               <div className="min-w-0">
                 <p className="font-display text-base font-bold text-foreground tracking-tight" dir="auto">{profile?.display_name}</p>
-                <p className="text-[11px] text-muted-foreground uppercase tracking-wider">@{profile?.username} · {t(profile?.role as 'admin' | 'teacher' | 'student')}</p>
+                <p className="text-[11px] text-muted-foreground uppercase tracking-wider">
+                  @{profile?.username} · {t(profile?.role as 'admin' | 'teacher' | 'student')}
+                </p>
               </div>
             </div>
             <Input label={t('displayName')} value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
@@ -129,7 +159,7 @@ export function Settings() {
               <button
                 type="button"
                 onClick={() => setShow((v) => !v)}
-                className="absolute right-3 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-accent/50 hover:bg-accent/50"
+                className="absolute right-3 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-accent/50"
                 aria-label={show ? t('hidePassword') : t('showPassword')}
               >
                 {show ? <EyeOff className="h-4 w-4" aria-hidden /> : <Eye className="h-4 w-4" aria-hidden />}
@@ -144,7 +174,7 @@ export function Settings() {
               autoComplete="new-password"
             />
             {error && (
-              <p className="flex items-center gap-1.5 rounded-lg bg-destructive/5 p-2.5 text-sm font-medium text-danger bg-destructive/5 text-destructive-foreground" role="alert">
+              <p className="flex items-center gap-1.5 rounded-xl bg-destructive/5 p-2.5 text-sm font-medium text-destructive" role="alert">
                 <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden /> {error}
               </p>
             )}
@@ -154,27 +184,58 @@ export function Settings() {
           </form>
         </Card>
 
-        {/* Preferences */}
+        {/* Appearance */}
         <Card className="lg:col-span-2">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Globe className="h-4 w-4 text-primary" aria-hidden /> {t('preferences')}
+              <Palette className="h-4 w-4 text-primary" aria-hidden /> {t('preferences')}
             </CardTitle>
           </CardHeader>
           <div className="grid gap-4 px-5 pb-5 sm:grid-cols-2">
             <div>
-              <p className="mb-2 text-sm font-semibold text-foreground">{t('theme')}</p>
+              <p className="mb-2 text-sm font-semibold text-foreground">{t('colorIdentity')}</p>
+              <div className="grid gap-3">
+                {THEME_CARDS.map((card) => (
+                  <button
+                    key={card.id}
+                    onClick={() => setColorIdentity(card.id)}
+                    aria-pressed={colorIdentity === card.id}
+                    className={cn(
+                      'flex items-center gap-3 rounded-xl border-2 p-3 transition-colors',
+                      colorIdentity === card.id
+                        ? `border-${card.accent.replace('#', '')} bg-${card.accent.replace('#', '')}/10 text-foreground`
+                        : 'border-border text-muted-foreground hover:bg-accent/50',
+                    )}
+                  >
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border/60 bg-background">
+                      <div className="h-4 w-4 rounded-full" style={{ backgroundColor: card.accent }} />
+                    </div>
+                    <div>
+                      <p className="font-semibold text-foreground">{card.name}</p>
+                      <p className="text-[10px] text-muted-foreground">{card.description}</p>
+                    </div>
+                    {colorIdentity === card.id && (
+                      <div className="h-5 w-5 shrink-0 rounded-full bg-primary text-primary-foreground">
+                        <CheckCircle2 className="h-3 w-3" aria-hidden />
+                      </div>
+                    )}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div>
+              <p className="mb-2 text-sm font-semibold text-foreground">{t('appearanceMode')}</p>
               <div className="grid grid-cols-3 gap-2">
-                {themeOptions.map((opt) => (
+                {THEME_MODES.map((opt) => (
                   <button
                     key={opt.value}
                     onClick={() => setTheme(opt.value)}
                     aria-pressed={theme === opt.value}
                     className={cn(
-                      'flex flex-col items-center gap-1.5 rounded-lg border-2 px-3 py-2.5 text-xs font-semibold transition-colors',
+                      'flex flex-col items-center gap-1.5 rounded-xl border-2 px-3 py-2.5 text-xs font-semibold transition-colors',
                       theme === opt.value
-                        ? 'border-primary bg-primary/10 text-accent-700 border-primary bg-primary/10 dark:text-accent-300'
-                        : 'border-border text-muted-foreground hover:border-border text-muted-foreground ',
+                        ? 'border-primary bg-primary/10 text-primary'
+                        : 'border-border text-muted-foreground hover:bg-accent/50',
                     )}
                   >
                     {opt.icon}
@@ -183,17 +244,17 @@ export function Settings() {
                 ))}
               </div>
             </div>
-            <div>
+            <div className="col-span-2">
               <p className="mb-2 text-sm font-semibold text-foreground">{t('language')}</p>
               <div className="grid grid-cols-2 gap-2">
                 <button
                   onClick={() => setLang('fr')}
                   aria-pressed={lang === 'fr'}
                   className={cn(
-                    'rounded-lg border-2 px-3 py-2.5 text-xs font-semibold transition-colors',
+                    'rounded-xl border-2 px-3 py-2.5 text-xs font-semibold transition-colors',
                     lang === 'fr'
-                      ? 'border-primary bg-primary/10 text-accent-700 border-primary bg-primary/10 dark:text-accent-300'
-                      : 'border-border text-muted-foreground hover:border-border text-muted-foreground ',
+                      ? 'border-primary bg-primary/10 text-primary'
+                      : 'border-border text-muted-foreground hover:bg-accent/50',
                   )}
                 >
                   Français
@@ -202,10 +263,10 @@ export function Settings() {
                   onClick={() => setLang('ar')}
                   aria-pressed={lang === 'ar'}
                   className={cn(
-                    'rounded-lg border-2 px-3 py-2.5 text-xs font-semibold transition-colors',
+                    'rounded-xl border-2 px-3 py-2.5 text-xs font-semibold transition-colors',
                     lang === 'ar'
-                      ? 'border-primary bg-primary/10 text-accent-700 border-primary bg-primary/10 dark:text-accent-300'
-                      : 'border-border text-muted-foreground hover:border-border text-muted-foreground ',
+                      ? 'border-primary bg-primary/10 text-primary'
+                      : 'border-border text-muted-foreground hover:bg-accent/50',
                   )}
                 >
                   العربية

@@ -9,8 +9,8 @@ import {
   GraduationCap,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { supabase } from '../lib/supabase';
-import { useLanguage } from '../contexts/LanguageContext';
+import { supabase } from '@/lib/supabase';
+import { useLanguage } from '@/contexts/LanguageContext';
 import {
   Badge,
   Button,
@@ -26,10 +26,10 @@ import {
   Chevron,
   useToasts,
   Toasts,
-} from '../components/ui';
-import { ALLOWED_EXTENSIONS, formatBytes, formatDate } from '../lib/constants';
-import type { AuditLog, Profile } from '../lib/types';
-import { cn } from '../lib/utils';
+} from '@/components/ui';
+import { ALLOWED_EXTENSIONS, formatBytes, formatDate } from '@/lib/constants';
+import type { AuditLog, Profile } from '@/lib/types';
+import { cn } from '@/lib/utils';
 
 export function AdminDashboard() {
   const { t } = useLanguage();
@@ -111,22 +111,22 @@ export function AdminDashboard() {
   if (error) return <ErrorState message={error} onRetry={() => void load()} />;
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <Toasts toasts={toasts} />
 
-      <section className="overflow-hidden rounded-2xl border border-accent-200/50 bg-primary p-5 text-white shadow-lg shadow-accent-600/20 sm:p-7">
+      <section className="overflow-hidden rounded-2xl border border-border bg-primary p-6 text-primary-foreground shadow-sm">
         <div className="flex items-center gap-2">
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary/90">{t('tagline')}</p>
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary-foreground/90">{t('tagline')}</p>
         </div>
-        <h1 className="mt-1 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
+        <h1 className="mt-1 font-display text-3xl font-bold tracking-tight sm:text-4xl">
           {t('admin')} · {t('dashboard')}
         </h1>
-        <p className="mt-2 max-w-md text-primary/90">
+        <p className="mt-2 max-w-md text-primary-foreground/90">
           {profiles.length} {t('users').toLowerCase()} · {submissionCount} {t('totalSubmissions').toLowerCase()} · {formatBytes(storageBytes)}
         </p>
       </section>
 
-      <div className="grid gap-3 sm:gap-4 lg:grid-cols-4">
+      <div className="grid gap-4 sm:gap-6 lg:grid-cols-4">
         <StatCard
           icon={<Users className="h-4 w-4" aria-hidden />}
           label={t('users')}
@@ -144,19 +144,18 @@ export function AdminDashboard() {
           icon={<ClipboardCheck className="h-4 w-4" aria-hidden />}
           label={t('totalSubmissions')}
           value={String(submissionCount)}
-          accent="text-success-foreground"
+          accent="text-success-foreground bg-success/10"
         />
         <StatCard
           icon={<HardDrive className="h-4 w-4" aria-hidden />}
           label={t('storageUsed')}
           value={formatBytes(storageBytes)}
           sub={`${fileCount} {t('fileCount')}`}
-          accent="text-warning"
+          accent="text-warning-foreground bg-warning/10"
         />
       </div>
 
-      <div className="grid gap-3 lg:grid-cols-2">
-        {/* Platform settings */}
+      <div className="grid gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -187,7 +186,7 @@ export function AdminDashboard() {
                       'rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider transition-colors border',
                       extensions.includes(ext)
                         ? 'bg-primary text-primary-foreground border-primary'
-                        : 'bg-secondary text-muted-foreground border-border hover:bg-accent/50 bg-card text-muted-foreground border-border dark:hover:bg-inverse-hover',
+                        : 'bg-secondary text-secondary-foreground border-border hover:bg-accent/50',
                     )}
                   >
                     .{ext}
@@ -200,7 +199,7 @@ export function AdminDashboard() {
                 type="checkbox"
                 checked={uploadEnabled}
                 onChange={(e) => setUploadEnabled(e.target.checked)}
-                className="h-4 w-4 rounded border-border "
+                className="h-4 w-4 rounded border-border"
               />
               {t('uploadEnabled')}
             </label>
@@ -210,7 +209,6 @@ export function AdminDashboard() {
           </div>
         </Card>
 
-        {/* Recent audit */}
         <Card>
           <div className="flex items-center justify-between px-5 pt-4 pb-2">
             <SectionHeader title={t('recentActivity')} />
@@ -223,10 +221,10 @@ export function AdminDashboard() {
           {audit.length === 0 ? (
             <EmptyState title={t('emptyStateTitle')} text={t('emptyStateText')} />
           ) : (
-            <ul className="divide-y divide-border divide-border">
+            <ul className="divide-y divide-border">
               {audit.map((log) => (
                 <li key={log.id} className="flex items-center gap-2.5 px-5 py-2.5">
-                  <Badge tone="neutral">{log.action}</Badge>
+                  <Badge className="bg-secondary text-secondary-foreground border border-border">{log.action}</Badge>
                   <div className="min-w-0 flex-1">
                     <p className="text-[10px] text-muted-foreground">
                       {log.target_type ?? ''} {log.target_id ? `· ${log.target_id.slice(0, 8)}…` : ''}
@@ -240,14 +238,13 @@ export function AdminDashboard() {
         </Card>
       </div>
 
-      {/* Role breakdown */}
       <Card>
         <CardHeader>
           <CardTitle>{t('usersByRole')}</CardTitle>
         </CardHeader>
         <div className="grid gap-2 px-5 pb-5 sm:grid-cols-3">
           {(['admin', 'teacher', 'student'] as const).map((role) => (
-            <div key={role} className="flex items-center gap-2.5 rounded-lg bg-secondary p-3 bg-card">
+            <div key={role} className="flex items-center gap-2.5 rounded-lg bg-secondary p-3">
               <GraduationCap className="h-4 w-4 text-primary" aria-hidden />
               <div>
                 <p className="font-display text-xl font-extrabold text-foreground">{byRole(role)}</p>
@@ -278,4 +275,3 @@ export function AdminDashboard() {
     </div>
   );
 }
-

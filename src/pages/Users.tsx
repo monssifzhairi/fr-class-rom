@@ -12,9 +12,9 @@ import {
   Users as UsersIcon,
   Copy,
 } from 'lucide-react';
-import { supabase } from '../lib/supabase';
-import { useAuth } from '../contexts/AuthContext';
-import { useLanguage } from '../contexts/LanguageContext';
+import { supabase } from '@/lib/supabase';
+import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
 import {
   Badge,
   Button,
@@ -28,9 +28,9 @@ import {
   Textarea,
   useToasts,
   Toasts,
-} from '../components/ui';
-import { generateTempPassword } from '../lib/constants';
-import type { ClassRoom, Profile, UserRole } from '../lib/types';
+} from '@/components/ui';
+import { generateTempPassword } from '@/lib/constants';
+import type { ClassRoom, Profile, UserRole } from '@/lib/types';
 
 interface CreatedCredential {
   username: string;
@@ -159,12 +159,12 @@ export function Users() {
   if (error) return <ErrorState message={error} onRetry={() => void load()} />;
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <Toasts toasts={toasts} />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+          <h1 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
             {t('users')}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -215,7 +215,7 @@ export function Users() {
                     <th className="px-4 py-3">{t('actions')}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border divide-border">
+                <tbody className="divide-y divide-border">
                   {filtered.map((u) => (
                     <UserRow
                       key={u.id}
@@ -237,15 +237,15 @@ export function Users() {
             {filtered.map((u) => (
               <Card key={u.id} className="p-3">
                 <div className="flex items-start gap-2">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-accent-500 via-accent-600 to-violet-600 text-[9px] font-bold text-white">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground text-[9px] font-bold">
                     {u.display_name.slice(0, 2).toUpperCase()}
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-bold text-foreground" dir="auto">{u.display_name}</p>
                     <p className="text-[10px] text-muted-foreground">@{u.username}</p>
                     <div className="mt-1.5 flex flex-wrap gap-1.5">
-                      <Badge tone={u.role}>{t(u.role as UserRole)}</Badge>
-                      <Badge tone={u.is_active ? 'active' : 'inactive'}>{u.is_active ? t('active') : t('inactive')}</Badge>
+                      <Badge className="bg-secondary text-secondary-foreground border border-border">{t(u.role as UserRole)}</Badge>
+                      <Badge className="bg-secondary text-secondary-foreground border border-border">{u.is_active ? t('active') : t('inactive')}</Badge>
                     </div>
                   </div>
                 </div>
@@ -263,7 +263,6 @@ export function Users() {
         </>
       )}
 
-      {/* Create user */}
       <Modal open={createOpen} onClose={() => setCreateOpen(false)} title={t('createUser')}>
         <CreateUserForm
           classes={classes}
@@ -272,7 +271,6 @@ export function Users() {
         />
       </Modal>
 
-      {/* Bulk import */}
       <Modal open={bulkOpen} onClose={() => setBulkOpen(false)} title={t('bulkImport')}>
         <BulkImportForm
           classes={classes}
@@ -281,7 +279,6 @@ export function Users() {
         />
       </Modal>
 
-      {/* Edit user */}
       <Modal open={!!editing} onClose={() => setEditing(null)} title={editing ? `${t('editUser')} — ${editing.display_name}` : ''}>
         {editing && (
           <EditUserForm
@@ -293,7 +290,6 @@ export function Users() {
         )}
       </Modal>
 
-      {/* Delete confirm */}
       <Modal open={!!deleting} onClose={() => setDeleting(null)} title={t('confirmDelete')}>
         <div className="flex flex-col gap-3">
           <p className="text-sm text-muted-foreground">
@@ -306,7 +302,6 @@ export function Users() {
         </div>
       </Modal>
 
-      {/* Reset password */}
       <Modal open={!!resetTarget} onClose={() => setResetTarget(null)} title={t('resetPassword')}>
         <div className="flex flex-col gap-3">
           <p className="text-sm text-muted-foreground">
@@ -325,22 +320,21 @@ export function Users() {
         </div>
       </Modal>
 
-      {/* Credentials */}
       <Modal open={!!credentials} onClose={() => setCredentials(null)} title={t('tempCredentials')}>
         {credentials && (
           <div className="flex flex-col gap-3">
-            <div className="flex items-center gap-2 rounded-lg bg-warning/5 p-3 text-xs text-warning-foreground ">
+            <div className="flex items-center gap-2 rounded-xl border border-warning/30 bg-warning/5 p-3 text-xs text-warning-foreground">
               <AlertCircle className="h-4 w-4 shrink-0" aria-hidden />
               <p>{t('credentialsWarning')}</p>
             </div>
             <ul className="flex flex-col gap-2">
               {credentials.map((c) => (
-                <li key={c.username} className="rounded-lg border border-border p-3 border-border">
+                <li key={c.username} className="rounded-xl border border-border p-3">
                   <p className="font-bold text-foreground" dir="auto">
                     {c.display_name} <span className="font-normal text-muted-foreground">(@{c.username})</span>
                   </p>
                   <div className="mt-2 flex items-center gap-2">
-                    <code className="flex-1 rounded-lg bg-secondary px-3 py-2 text-[11px] font-mono text-ink bg-card text-muted-foreground">
+                    <code className="flex-1 rounded-xl bg-secondary px-3 py-2 text-[11px] font-mono text-muted-foreground">
                       {c.temp_password}
                     </code>
                     <Button variant="outline" size="sm" onClick={() => {
@@ -382,19 +376,19 @@ function UserRow({
 }) {
   const { t } = useLanguage();
   return (
-    <tr className="hover:bg-accent/50 hover:bg-accent/50">
+    <tr className="hover:bg-accent/50">
       <td className="px-4 py-3">
         <div className="flex items-center gap-2">
-          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-accent-500 via-accent-600 to-violet-600 text-[9px] font-bold text-white">
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground text-[9px] font-bold">
             {user.display_name.slice(0, 2).toUpperCase()}
           </div>
           <span className="font-semibold text-foreground" dir="auto">{user.display_name}</span>
         </div>
       </td>
       <td className="px-4 py-3 text-muted-foreground">@{user.username}</td>
-      <td className="px-4 py-3"><Badge tone={user.role}>{t(user.role as UserRole)}</Badge></td>
+      <td className="px-4 py-3"><Badge className="bg-secondary text-secondary-foreground border border-border">{t(user.role as UserRole)}</Badge></td>
       <td className="px-4 py-3 text-muted-foreground" dir="auto">{classLabel}</td>
-      <td className="px-4 py-3"><Badge tone={user.is_active ? 'active' : 'inactive'}>{user.is_active ? t('active') : t('inactive')}</Badge></td>
+      <td className="px-4 py-3"><Badge className="bg-secondary text-secondary-foreground border border-border">{user.is_active ? t('active') : t('inactive')}</Badge></td>
       <td className="px-4 py-3">
         <UserActions
           user={user}
@@ -429,9 +423,9 @@ function UserActions({
 }) {
   const { t } = useLanguage();
   const btn =
-    'flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-accent/50 text-muted-foreground hover:bg-accent/50';
+    'flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-accent/50';
   return (
-    <div className={compact ? 'flex items-center gap-1' : 'mt-2 flex items-center gap-1 border-t border-border pt-2 border-border'}>
+    <div className={compact ? 'flex items-center gap-1' : 'mt-2 flex items-center gap-1 border-t border-border pt-2'}>
       <button onClick={onEdit} className={btn} aria-label={`${t('edit')} ${user.display_name}`} title={t('edit')}>
         <Pencil className="h-3.5 w-3.5" aria-hidden />
       </button>
@@ -455,7 +449,7 @@ function UserActions({
       <button
         onClick={onDelete}
         disabled={isSelf}
-        className={`${btn} hover:bg-danger/10 hover:text-danger disabled:cursor-not-allowed disabled:opacity-40 dark:hover:bg-danger/20`}
+        className={`${btn} hover:bg-destructive/10 hover:text-destructive disabled:cursor-not-allowed disabled:opacity-40`}
         aria-label={`${t('delete')} ${user.display_name}`}
         title={t('delete')}
       >
@@ -539,7 +533,7 @@ function CreateUserForm({
         hint={t('tempPasswordHint')}
       />
       {error && (
-        <p className="rounded-lg bg-destructive/5 p-2.5 text-sm text-danger bg-destructive/5 text-destructive-foreground" role="alert">
+        <p className="rounded-xl bg-destructive/5 p-2.5 text-sm text-destructive" role="alert">
           {error}
         </p>
       )}
@@ -625,7 +619,7 @@ function BulkImportForm({
         ))}
       </Select>
       {error && (
-        <p className="rounded-lg bg-destructive/5 p-2.5 text-sm text-danger bg-destructive/5 text-destructive-foreground" role="alert">
+        <p className="rounded-xl bg-destructive/5 p-2.5 text-sm text-destructive" role="alert">
           {error}
         </p>
       )}
@@ -692,7 +686,7 @@ function EditUserForm({
         </Select>
       </div>
       {error && (
-        <p className="rounded-lg bg-destructive/5 p-2.5 text-sm text-danger bg-destructive/5 text-destructive-foreground" role="alert">
+        <p className="rounded-xl bg-destructive/5 p-2.5 text-sm text-destructive" role="alert">
           {error}
         </p>
       )}

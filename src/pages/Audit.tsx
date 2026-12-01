@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ScrollText } from 'lucide-react';
-import { supabase } from '../lib/supabase';
-import { useLanguage } from '../contexts/LanguageContext';
-import { Badge, Card, EmptyState, ErrorState, LoadingState } from '../components/ui';
-import { formatDate } from '../lib/constants';
-import type { AuditLog, Profile } from '../lib/types';
+import { supabase } from '@/lib/supabase';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { Badge, Card, EmptyState, ErrorState, LoadingState } from '@/components/ui';
+import { formatDate } from '@/lib/constants';
+import type { AuditLog, Profile } from '@/lib/types';
 
 export function Audit() {
   const { t } = useLanguage();
@@ -43,9 +43,9 @@ export function Audit() {
   if (error) return <ErrorState message={error} onRetry={() => void load()} />;
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <div>
-        <h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+        <h1 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
           {t('audit')}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -70,13 +70,13 @@ export function Audit() {
                     <th className="px-4 py-3">{t('auditDetails')}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border divide-border">
+                <tbody className="divide-y divide-border">
                   {logs.map((log) => (
-                    <tr key={log.id} className="hover:bg-accent/50 hover:bg-accent/50">
+                    <tr key={log.id} className="hover:bg-accent/50">
                       <td className="whitespace-nowrap px-4 py-3 text-muted-foreground">
                         {formatDate(log.created_at, true)}
                       </td>
-                      <td className="px-4 py-3"><Badge tone="neutral">{log.action}</Badge></td>
+                      <td className="px-4 py-3"><Badge className="bg-secondary text-secondary-foreground border border-border">{log.action}</Badge></td>
                       <td className="px-4 py-3 font-semibold text-foreground" dir="auto">{actorName(log.actor_id)}</td>
                       <td className="max-w-md truncate px-4 py-3 text-[10px] text-muted-foreground">
                         {log.target_type ?? ''} {log.target_id ?? ''} · {JSON.stringify(log.details)}
@@ -92,7 +92,7 @@ export function Audit() {
             {logs.map((log) => (
               <Card key={log.id} className="p-3">
                 <div className="flex items-center justify-between gap-2">
-                  <Badge tone="neutral">{log.action}</Badge>
+                  <Badge className="bg-secondary text-secondary-foreground border border-border">{log.action}</Badge>
                   <span className="text-[10px] text-muted-foreground">{formatDate(log.created_at, true)}</span>
                 </div>
                 <p className="mt-2 text-sm font-semibold text-foreground" dir="auto">{actorName(log.actor_id)}</p>

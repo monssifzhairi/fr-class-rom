@@ -11,9 +11,9 @@ import {
   Download,
   Star,
 } from 'lucide-react';
-import { supabase } from '../lib/supabase';
-import { useAuth } from '../contexts/AuthContext';
-import { useLanguage } from '../contexts/LanguageContext';
+import { supabase } from '@/lib/supabase';
+import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
 import {
   Badge,
   Button,
@@ -27,14 +27,14 @@ import {
   SectionHeader,
   useToasts,
   Toasts,
-} from '../components/ui';
-import { FileUpload } from '../components/FileUpload';
-import { FilePreview } from '../components/FilePreview';
-import { FileIcon } from '../components/FileIcon';
-import { formatBytes, formatDate, isOverdue, timeUntil } from '../lib/constants';
-import { downloadFile } from '../lib/upload';
-import type { Assignment, Submission, SubmissionFile, Feedback, AppSettings } from '../lib/types';
-import { cn } from '../lib/utils';
+} from '@/components/ui';
+import { FileUpload } from '@/components/FileUpload';
+import { FilePreview } from '@/components/FilePreview';
+import { FileIcon } from '@/components/FileIcon';
+import { formatBytes, formatDate, isOverdue, timeUntil } from '@/lib/constants';
+import { downloadFile } from '@/lib/upload';
+import type { Assignment, Submission, SubmissionFile, Feedback, AppSettings } from '@/lib/types';
+import { cn } from '@/lib/utils';
 
 interface Row {
   assignment: Assignment;
@@ -255,7 +255,6 @@ export function StudentDashboard() {
                     </div>
                   </div>
 
-                  {/* Files */}
                   {row.files.length > 0 && (
                     <div className="border-t border-border divide-y divide-border px-5 py-4">
                       {row.files.map((file) => (
@@ -276,7 +275,6 @@ export function StudentDashboard() {
                     </div>
                   )}
 
-                  {/* Feedback */}
                   {row.feedback && (
                     <div className="border-t border-border bg-muted/50 px-5 py-4">
                       <div className="flex items-center gap-1.5">
@@ -291,36 +289,35 @@ export function StudentDashboard() {
                       )}
                     </div>
                   )}
-                <div className="px-5 py-4 flex items-center justify-between gap-3 border-t border-border">
-                  {row.submission ? (
-                    canUpload ? (
+                  <div className="px-5 py-4 flex items-center justify-between gap-3 border-t border-border">
+                    {row.submission ? (
+                      canUpload ? (
+                        <Button size="sm" onClick={() => setUploadTarget(row.assignment)}>
+                          <RefreshCw className="h-3.5 w-3.5" aria-hidden /> {t('replace')}
+                        </Button>
+                      ) : (
+                        <p className="text-[10px] text-muted-foreground">{closed ? t('deadlinePassed') : t('uploadDisabled')}</p>
+                      )
+                    ) : canUpload ? (
                       <Button size="sm" onClick={() => setUploadTarget(row.assignment)}>
-                        <RefreshCw className="h-3.5 w-3.5" aria-hidden /> {t('replace')}
+                        <UploadCloud className="h-3.5 w-3.5" aria-hidden /> {t('upload')}
                       </Button>
                     ) : (
                       <p className="text-[10px] text-muted-foreground">{closed ? t('deadlinePassed') : t('uploadDisabled')}</p>
-                    )
-                  ) : canUpload ? (
-                    <Button size="sm" onClick={() => setUploadTarget(row.assignment)}>
-                      <UploadCloud className="h-3.5 w-3.5" aria-hidden /> {t('upload')}
-                    </Button>
-                  ) : (
-                    <p className="text-[10px] text-muted-foreground">{closed ? t('deadlinePassed') : t('uploadDisabled')}</p>
-                  )}
-                  {row.submission && (
-                    <span className="flex items-center gap-1 text-[10px] text-muted-foreground">
-                      <Clock3 className="h-3 w-3" aria-hidden /> {t('submittedOn')} {formatDate(row.submission.submitted_at, true)}
-                    </span>
-                  )}
-                </div>
-              </Card>
-            );
-          })}
+                    )}
+                    {row.submission && (
+                      <span className="flex items-center gap-1 text-[10px] text-muted-foreground">
+                        <Clock3 className="h-3 w-3" aria-hidden /> {t('submittedOn')} {formatDate(row.submission.submitted_at, true)}
+                      </span>
+                    )}
+                  </div>
+                </Card>
+              );
+            })}
           </div>
         )}
       </section>
 
-      {/* History */}
       {rows.some((r) => r.submission) && (
         <section aria-label={t('history')} className="mt-6">
           <div className="flex items-center gap-2">
@@ -344,7 +341,6 @@ export function StudentDashboard() {
         </section>
       )}
 
-      {/* Upload modal */}
       <Modal open={!!uploadTarget} onClose={() => { setUploadTarget(null); }} title={uploadTarget ? `${t('upload')} — ${uploadTarget.title}` : ''}>
         {uploadTarget && (
           <div className="flex flex-col gap-3">
@@ -356,7 +352,6 @@ export function StudentDashboard() {
         )}
       </Modal>
 
-      {/* Preview modal */}
       <Modal open={!!previewFile} onClose={() => setPreviewFile(null)} title={previewFile?.file_name ?? ''} maxWidth="max-w-3xl">
         {previewFile && <FilePreview file={previewFile} />}
       </Modal>
@@ -364,9 +359,6 @@ export function StudentDashboard() {
   );
 }
 
-/**
- * Ensures a submission row exists before uploading files.
- */
 function UploadFlow({
   assignment,
   onComplete,
@@ -412,7 +404,6 @@ function UploadFlow({
     }
     void ensure();
     return () => { cancelled = true; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [assignment.id]);
 
   if (!ready || !submissionId) {

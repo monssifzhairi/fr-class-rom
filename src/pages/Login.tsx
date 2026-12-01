@@ -4,8 +4,8 @@ import { GraduationCap, User, Lock, Eye, EyeOff, AlertCircle, Sun, Moon } from '
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useTheme } from '../contexts/ThemeContext';
-import { Button, Input } from '../components/ui';
-import { isSupabaseConfigured } from '../lib/supabase';
+import { Button, Input } from '@/components/ui';
+import { isSupabaseConfigured } from '@/lib/supabase';
 
 export function Login() {
   const { signIn } = useAuth();
@@ -180,7 +180,7 @@ export function Login() {
               </div>
 
               {error && (
-                <p className="flex items-center gap-1.5 rounded-xl bg-destructive/5 p-2.5 text-sm font-medium text-destructive-foreground" role="alert">
+                <p className="flex items-center gap-1.5 rounded-xl bg-destructive/5 p-2.5 text-sm font-medium text-destructive" role="alert">
                   <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden /> {error}
                 </p>
               )}

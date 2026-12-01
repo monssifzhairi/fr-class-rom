@@ -19,10 +19,10 @@ import {
   Bell,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
-import { useTheme } from '../contexts/ThemeContext';
+import { useTheme, type ColorIdentity } from '../contexts/ThemeContext';
 import { useLanguage } from '../contexts/LanguageContext';
-import { cn } from '../lib/utils';
-import type { UserRole } from '../lib/types';
+import { cn } from '@/lib/utils';
+import type { UserRole } from '@/lib/types';
 
 interface NavItem {
   to: string;
@@ -36,7 +36,7 @@ export type { NavItem };
 function Logo({ compact = false }: { compact?: boolean }) {
   return (
     <div className="flex items-center gap-2.5">
-      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm shadow-primary/20">
         <GraduationCap className="h-5 w-5" aria-hidden />
       </div>
       {!compact && (
@@ -53,9 +53,37 @@ function Logo({ compact = false }: { compact?: boolean }) {
   );
 }
 
+function ThemeToggle({
+  colorIdentity,
+  setColorIdentity,
+}: {
+  colorIdentity: ColorIdentity;
+  setColorIdentity: (id: ColorIdentity) => void;
+}) {
+  const isGraphite = colorIdentity === 'graphite';
+  return (
+    <button
+      onClick={() => setColorIdentity(isGraphite ? 'emerald' : 'graphite')}
+      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-foreground hover:bg-accent/50 transition-colors"
+      aria-label="Changer l’identité visuelle"
+      title="Changer l’identité visuelle"
+    >
+      {isGraphite ? (
+        <div className="flex h-5 w-5 items-center justify-center rounded-full border border-border/60 bg-background">
+          <div className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
+        </div>
+      ) : (
+        <div className="flex h-5 w-5 items-center justify-center rounded-full border border-border/60 bg-background">
+          <div className="h-2.5 w-2.5 rounded-full bg-amber-400" />
+        </div>
+      )}
+    </button>
+  );
+}
+
 export function Layout({ children }: { children: ReactNode }) {
   const { profile, signOut } = useAuth();
-  const { theme, setTheme, resolvedTheme } = useTheme();
+  const { colorIdentity, theme, setTheme, resolvedTheme, setColorIdentity } = useTheme();
   const { lang, setLang, t } = useLanguage();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -101,7 +129,7 @@ export function Layout({ children }: { children: ReactNode }) {
 
   const sidebarContent = (
     <div className="flex h-full flex-col">
-      <div className="flex items-center justify-between px-5 py-5">
+      <div className="flex items-center justify-between px-5 py-5 border-b border-border">
         <Logo />
         <button
           className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-foreground hover:bg-accent/50 lg:hidden"
@@ -112,7 +140,7 @@ export function Layout({ children }: { children: ReactNode }) {
         </button>
       </div>
 
-      <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 py-2" aria-label="Navigation principale">
+      <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 py-3" aria-label="Navigation principale">
         {navItems.map((item) => (
           <NavLink
             key={item.to}
@@ -123,7 +151,7 @@ export function Layout({ children }: { children: ReactNode }) {
                 'flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition-colors',
                 isActive
                   ? 'bg-primary text-primary-foreground shadow-sm'
-                  : 'text-muted-foreground hover:bg-accent/50 dark:text-accent-foreground/90 dark:hover:bg-accent/20',
+                  : 'text-muted-foreground hover:bg-accent/50',
               )
             }
           >
@@ -131,6 +159,10 @@ export function Layout({ children }: { children: ReactNode }) {
             <span className="whitespace-nowrap">{item.label}</span>
           </NavLink>
         ))}
+
+        <div className="mt-4 px-2">
+          <ThemeToggle colorIdentity={colorIdentity} setColorIdentity={setColorIdentity} />
+        </div>
       </nav>
 
       <div className="border-t border-border p-4">
@@ -181,7 +213,7 @@ export function Layout({ children }: { children: ReactNode }) {
             onClick={() => setMenuOpen(false)}
             aria-label={t('closeMenu')}
           />
-          <aside className="absolute inset-y-0 start-0 w-72 max-w-[85vw] bg-sidebar shadow-xl animate-slide-up dark:bg-card">
+          <aside className="absolute inset-y-0 start-0 w-72 max-w-[85vw] bg-sidebar shadow-2xl animate-slide-up dark:bg-card">
             {sidebarContent}
           </aside>
         </div>
@@ -190,7 +222,7 @@ export function Layout({ children }: { children: ReactNode }) {
       {/* Main column */}
       <div className="flex min-h-dvh flex-col lg:ps-72">
         {/* Top bar */}
-        <header className="sticky top-0 z-30 border-b border-border bg-background/85 backdrop-blur-md">
+        <header className="sticky top-0 z-30 border-b border-border bg-background/80 backdrop-blur-md">
           <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-3 px-4 sm:px-6">
             <button
               className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-foreground hover:bg-accent/50 lg:hidden"

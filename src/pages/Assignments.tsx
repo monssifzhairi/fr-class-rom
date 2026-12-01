@@ -6,9 +6,9 @@ import {
   Trash2,
   HardDrive,
 } from 'lucide-react';
-import { supabase } from '../lib/supabase';
-import { useAuth } from '../contexts/AuthContext';
-import { useLanguage } from '../contexts/LanguageContext';
+import { supabase } from '@/lib/supabase';
+import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
 import {
   Badge,
   Button,
@@ -20,11 +20,11 @@ import {
   Modal,
   useToasts,
   Toasts,
-} from '../components/ui';
-import { AssignmentForm } from '../components/AssignmentForm';
-import { formatDate, isOverdue, timeUntil } from '../lib/constants';
-import type { Assignment, ClassRoom, Submission } from '../lib/types';
-import { cn } from '../lib/utils';
+} from '@/components/ui';
+import { AssignmentForm } from '@/components/AssignmentForm';
+import { formatDate, isOverdue, timeUntil } from '@/lib/constants';
+import type { Assignment, ClassRoom, Submission } from '@/lib/types';
+import { cn } from '@/lib/utils';
 
 export function Assignments() {
   const { profile } = useAuth();
