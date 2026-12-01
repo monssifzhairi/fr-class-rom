@@ -1,214 +1,378 @@
-import { useEffect, useState, type ReactNode, type ButtonHTMLAttributes, type InputHTMLAttributes } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
-  X,
   AlertCircle,
   CheckCircle2,
   Loader2,
   Inbox,
+  RefreshCw,
   ChevronRight,
   ChevronLeft,
-  RefreshCw,
 } from 'lucide-react';
-import { cn } from '../lib/utils';
+import { cn } from '@/lib/utils';
 
-/* ============================================================================
-   DESIGN TOKENS (applied via Tailwind classes)
-   ============================================================================ */
+// ── shadcn/ui imports (local only, not re-exported) ──
+import {
+  Card,
+  CardHeader,
+  CardFooter,
+  CardTitle,
+  CardDescription,
+  CardContent,
+} from './ui/card';
+import {
+  Progress,
+  ProgressIndicator,
+} from './ui/progress';
+import { Separator } from './ui/separator';
+import {
+  ScrollArea,
+  ScrollBar,
+  ScrollbarThumb,
+} from './ui/scroll-area';
+import {
+  Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogHeader,
+  DialogFooter,
+  DialogTitle,
+  DialogDescription,
+} from './ui/dialog';
+import {
+  Select as ShadcnSelect,
+  SelectGroup,
+  SelectValue,
+  SelectTrigger,
+  SelectContent,
+  SelectItem,
+  SelectSeparator,
+} from './ui/select';
+import {
+  Sheet,
+  SheetTrigger,
+  SheetClose,
+  SheetContent,
+  SheetHeader,
+  SheetFooter,
+  SheetTitle,
+  SheetDescription,
+} from './ui/sheet';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from './ui/tabs';
+import {
+  ToastProvider,
+  ToastViewport,
+  Toast,
+  ToastTitle,
+  ToastDescription,
+  ToastAction,
+  ToastClose,
+} from './ui/toast';
+import { Label } from './ui/label';
+import { Checkbox } from './ui/checkbox';
+import { Switch } from './ui/switch';
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableFooter,
+  TableRow,
+  TableHead,
+  TableCell,
+  TableCaption,
+} from './ui/table';
+import {
+  Sidebar,
+  SidebarHeader,
+  SidebarFooter,
+  SidebarTitle,
+  SidebarMenu,
+  SidebarGroup,
+  SidebarLabel,
+  SidebarItem,
+  ITEMS,
+} from './ui/sidebar';
 
-/* ── Button ── */
-interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'outline';
-  size?: 'sm' | 'md' | 'lg';
+// ── Re-export shadcn components (no conflicts) ──
+export {
+  Card,
+  CardHeader,
+  CardFooter,
+  CardTitle,
+  CardDescription,
+  CardContent,
+  Progress,
+  ProgressIndicator,
+  Separator,
+  ScrollArea,
+  ScrollBar,
+  ScrollbarThumb,
+  Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogHeader,
+  DialogFooter,
+  DialogTitle,
+  DialogDescription,
+  SelectGroup,
+  SelectValue,
+  SelectTrigger,
+  SelectContent,
+  SelectItem,
+  SelectSeparator,
+  Sheet,
+  SheetTrigger,
+  SheetClose,
+  SheetContent,
+  SheetHeader,
+  SheetFooter,
+  SheetTitle,
+  SheetDescription,
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  TabsContent,
+  ToastProvider,
+  ToastViewport,
+  Toast,
+  ToastTitle,
+  ToastDescription,
+  ToastAction,
+  ToastClose,
+  Label as Label,
+  Checkbox,
+  Switch,
+  Table,
+  TableHeader,
+  TableBody,
+  TableFooter,
+  TableRow,
+  TableHead,
+  TableCell,
+  TableCaption,
+  Sidebar,
+  SidebarHeader,
+  SidebarFooter,
+  SidebarTitle,
+  SidebarMenu,
+  SidebarGroup,
+  SidebarLabel,
+  SidebarItem,
+  ITEMS,
+};
+
+// ── Button wrapper (adds loading prop) ──
+import { Button as ShadcnButton, type ButtonProps as ShadcnButtonProps } from './ui/button';
+
+type ButtonVariant = ShadcnButtonProps['variant'] | 'danger';
+
+interface ButtonProps extends Omit<ShadcnButtonProps, 'loading' | 'variant'> {
+  variant?: ButtonVariant;
   loading?: boolean;
 }
 
 export function Button({
-  variant = 'primary',
-  size = 'md',
+  variant = 'default',
+  size = 'default',
   loading,
   className,
   children,
   disabled,
   ...props
 }: ButtonProps) {
-  const variants: Record<string, string> = {
-    primary:
-      'bg-accent-600 text-white shadow-sm shadow-accent-600/20 hover:bg-accent-700 active:bg-accent-800 disabled:bg-accent-200 disabled:text-white/60 disabled:shadow-none',
-    secondary:
-      'bg-base-3 text-ink-2 hover:bg-base-hover dark:bg-inverse-3 dark:text-ink-2 dark:hover:bg-inverse-hover disabled:opacity-50 disabled:shadow-none',
-    ghost:
-      'text-ink-2 hover:bg-base-2 dark:text-ink-inverse-2 dark:hover:bg-inverse-3 disabled:opacity-50 disabled:shadow-none',
-    danger:
-      'bg-danger text-white hover:bg-danger/90 active:bg-danger/80 disabled:opacity-50 disabled:shadow-none',
-    outline:
-      'border border-base-line bg-base text-ink hover:bg-base-2 dark:border-inverse-line dark:bg-inverse-2 dark:text-ink-inverse dark:hover:bg-inverse-3 disabled:opacity-50 disabled:shadow-none',
-  };
-  const sizes: Record<string, string> = {
-    sm: 'h-9 px-3.5 text-sm gap-1.5',
-    md: 'h-11 px-5 text-sm font-semibold gap-2',
-    lg: 'h-13 px-7 text-base font-semibold gap-2',
-  };
+  const shadcnVariant = variant === 'danger' ? 'destructive' : variant;
   return (
-    <button
+    <ShadcnButton
+      variant={shadcnVariant}
+      size={size}
       className={cn(
-        'inline-flex items-center justify-center font-semibold rounded-xl transition-colors duration-150 active:scale-95 disabled:cursor-not-allowed disabled:active:scale-100',
-        variants[variant],
-        sizes[size],
+        loading && 'opacity-80 pointer-events-none',
         className,
       )}
       disabled={disabled || loading}
       {...props}
     >
-      {loading && (
-        <Loader2 className="h-4 w-4 animate-spin" aria-hidden style={{ animationDuration: '0.8s' }} />
-      )}
+      {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden style={{ animationDuration: '0.8s' }} />}
       {children}
-    </button>
+    </ShadcnButton>
   );
 }
 
-/* ── Card ── */
-export function Card({ className, style, children }: { className?: string; style?: React.CSSProperties; children: ReactNode }) {
-  return (
-    <div
-      className={cn(
-        'rounded-xl border border-base-line bg-base shadow-xs dark:border-inverse-line dark:bg-inverse-2',
-        className,
-      )}
-      style={style}
-    >
-      {children}
-    </div>
-  );
-}
+// ── Input wrapper (adds label, error, hint) ──
+import { Input as ShadcnInput } from './ui/input';
 
-export function CardHeader({ className, children }: { className?: string; children: ReactNode }) {
-  return <div className={cn('px-5 pt-5 pb-3', className)}>{children}</div>;
-}
-
-export function CardTitle({ className, children }: { className?: string; children: ReactNode }) {
-  return (
-    <h3 className={cn('font-display text-base font-semibold text-ink dark:text-ink-inverse tracking-tight', className)}>
-      {children}
-    </h3>
-  );
-}
-
-/* ── Badge ── */
-const badgeColors: Record<string, string> = {
-  submitted: 'bg-success-light text-success dark:bg-success/10 dark:text-success/400 border border-success/20 dark:border-success/30',
-  reviewed: 'bg-accent-50 text-accent-700 dark:bg-accent-900/10 dark:text-accent-300 dark:border-accent-700/30 border border-accent-200 dark:border-accent-800/30',
-  late: 'bg-danger-light text-danger dark:bg-danger/10 dark:text-danger/400 border border-danger/20 dark:border-danger/30',
-  missing: 'bg-danger-light text-danger dark:bg-danger/10 dark:text-danger/400 border border-danger/20 dark:border-danger/30',
-  pending: 'bg-base-3 text-ink-2 dark:bg-inverse-3 dark:text-ink-inverse-2 border border-base-line dark:border-inverse-line',
-  admin: 'bg-accent-50 text-accent-700 dark:bg-accent-900/10 dark:text-accent-300 dark:border-accent-700/30 border border-accent-200 dark:border-accent-800/30',
-  teacher: 'bg-accent-50 text-accent-700 dark:bg-accent-900/10 dark:text-accent-300 dark:border-accent-700/30 border border-accent-200 dark:border-accent-800/30',
-  student: 'bg-base-3 text-ink-2 dark:bg-inverse-3 dark:text-ink-inverse-2 border border-base-line dark:border-inverse-line',
-  active: 'bg-success-light text-success dark:bg-success/10 dark:text-success/400 border border-success/20 dark:border-success/30',
-  inactive: 'bg-base-3 text-ink-3 dark:bg-inverse-3 dark:text-ink-inverse-2 border border-base-line dark:border-inverse-line',
-  neutral: 'bg-base-3 text-ink-3 dark:bg-inverse-3 dark:text-ink-inverse-2 border border-base-line dark:border-inverse-line',
-};
-
-export function Badge({ tone = 'neutral', className, children }: { tone?: string; className?: string; children: ReactNode }) {
-  return (
-    <span
-      className={cn(
-        'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ring-1 ring-inset',
-        badgeColors[tone] ?? badgeColors.neutral,
-        className,
-      )}
-    >
-      {children}
-    </span>
-  );
-}
-
-/* ── Input ── */
-interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
+interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
   error?: string;
   hint?: string;
 }
 
-export function Input({ label, error, hint, className, id, ...props }: InputProps) {
-  const inputId = id ?? label?.toLowerCase().replace(/\s+/g, '-');
+export function Input({ label, error, hint, className, ...props }: InputProps) {
+  const inputId = (props.id as string) ?? label?.toLowerCase().replace(/\s+/g, '-');
   return (
     <div className={cn('flex flex-col gap-1.5', className)}>
       {label && (
-        <label htmlFor={inputId} className="text-sm font-semibold text-ink-2 dark:text-ink-inverse-2">
+        <Label htmlFor={inputId} className="text-sm font-semibold text-foreground dark:text-white">
           {label}
-        </label>
+        </Label>
       )}
-      <input
+      <ShadcnInput
         id={inputId}
         className={cn(
-          'h-11 w-full rounded-lg border bg-base px-3.5 text-sm text-ink placeholder:text-ink-3 transition-colors',
-          'border-base-line focus:border-accent-500 focus:outline-none focus:ring-1 focus:ring-accent-500',
-          'dark:border-inverse-line dark:bg-inverse-3 dark:text-ink-inverse dark:placeholder:text-ink-3',
-          error && 'border-danger focus:border-danger focus:ring-danger/20',
+          'h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50',
+          error && 'border-destructive focus-visible:ring-destructive',
         )}
         {...props}
       />
       {error && (
-        <p className="flex items-center gap-1 text-xs text-danger dark:text-danger/90" role="alert">
+        <p className="flex items-center gap-1 text-xs text-destructive dark:text-destructive" role="alert">
           <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden /> {error}
         </p>
       )}
-      {hint && !error && <p className="text-xs text-ink-3 dark:text-ink-inverse-2">{hint}</p>}
+      {hint && !error && <p className="text-xs text-muted-foreground dark:text-muted-foreground">{hint}</p>}
     </div>
   );
 }
 
+// ── Badge wrapper (uses tone prop) ──
+import { Badge as ShadcnBadge } from './ui/badge';
+
+const badgeToneMap: Record<string, string> = {
+  submitted: 'bg-success/10 text-success border border-success/20 dark:bg-success/20 dark:text-success dark:border-success/30',
+  reviewed: 'bg-primary/10 text-primary-foreground border border-primary/20 dark:bg-primary/20 dark:text-primary dark:border-primary/30',
+  late: 'bg-destructive/10 text-destructive border border-destructive/20 dark:bg-destructive/20 dark:text-destructive dark:border-destructive/30',
+  missing: 'bg-destructive/10 text-destructive border border-destructive/20 dark:bg-destructive/20 dark:text-destructive dark:border-destructive/30',
+  pending: 'bg-muted text-muted-foreground border border-border dark:bg-muted dark:text-muted-foreground dark:border-border',
+  admin: 'bg-primary/10 text-primary-foreground border border-primary/20 dark:bg-primary/20 dark:text-primary dark:border-primary/30',
+  teacher: 'bg-primary/10 text-primary-foreground border border-primary/20 dark:bg-primary/20 dark:text-primary dark:border-primary/30',
+  student: 'bg-muted text-muted-foreground border border-border dark:bg-muted dark:text-muted-foreground dark:border-border',
+  active: 'bg-success/10 text-success border border-success/20 dark:bg-success/20 dark:text-success dark:border-success/30',
+  inactive: 'bg-muted text-muted-foreground border border-border dark:bg-muted dark:text-muted-foreground dark:border-border',
+  neutral: 'bg-muted text-muted-foreground border border-border dark:bg-muted dark:text-muted-foreground dark:border-border',
+};
+
+export function Badge({
+  tone = 'neutral',
+  className,
+  children,
+}: {
+  tone?: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <ShadcnBadge
+      variant="default"
+      className={cn(badgeToneMap[tone] ?? badgeToneMap.neutral, className)}
+    >
+      {children}
+    </ShadcnBadge>
+  );
+}
+
+// ── Avatar wrapper ──
+export function Avatar({ name, size = 'md' }: { name: string; size?: 'sm' | 'md' | 'lg' }) {
+  const initials = name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() ?? '')
+    .join('');
+  const sizes = { sm: 'h-7 w-7 text-[10px]', md: 'h-9 w-9 text-xs', lg: 'h-12 w-12 text-sm' };
+  return (
+    <div
+      className={cn(
+        'flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-accent via-accent-foreground to-violet-foreground font-bold text-white',
+        sizes[size],
+      )}
+      aria-hidden
+    >
+      {initials || '?'}
+    </div>
+  );
+}
+
+// ── Textarea wrapper (adds label) ──
+import { Textarea as ShadcnTextarea } from './ui/textarea';
+
 export function Textarea({
   label,
   className,
-  id,
   ...props
-}: { label?: string; className?: string } & React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
-  const inputId = id ?? label?.toLowerCase().replace(/\s+/g, '-');
+}: {
+  label?: string;
+  className?: string;
+} & React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  const inputId = (props.id as string) ?? label?.toLowerCase().replace(/\s+/g, '-');
   return (
     <div className={cn('flex flex-col gap-1.5', className)}>
       {label && (
-        <label htmlFor={inputId} className="text-sm font-semibold text-ink-2 dark:text-ink-inverse-2">
+        <Label htmlFor={inputId} className="text-sm font-semibold text-foreground dark:text-white">
           {label}
-        </label>
+        </Label>
       )}
-      <textarea
+      <ShadcnTextarea
         id={inputId}
-        className="w-full rounded-lg border border-base-line bg-base px-3.5 py-3 text-sm text-ink placeholder:text-ink-3 transition-colors focus:border-accent-500 focus:outline-none focus:ring-1 focus:ring-accent-500 dark:border-inverse-line dark:bg-inverse-3 dark:text-ink-inverse dark:placeholder:text-ink-inverse-2"
+        className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
         {...props}
       />
     </div>
   );
 }
 
+// ── Select wrapper (adds label) ──
 export function Select({
   label,
   className,
-  id,
   children,
-  ...props
-}: { label?: string; className?: string; children: ReactNode } & React.SelectHTMLAttributes<HTMLSelectElement>) {
-  const inputId = id ?? label?.toLowerCase().replace(/\s+/g, '-');
-  return (
+  value,
+  defaultValue,
+  onChange,
+  disabled,
+  required,
+  name,
+}: {
+  label?: string;
+  className?: string;
+  children: ReactNode;
+  value?: string;
+  defaultValue?: string;
+  onChange?: (e: React.ChangeEvent<HTMLSelectElement>) => void;
+  disabled?: boolean;
+  required?: boolean;
+  name?: string;
+}) {
+return (
     <div className={cn('flex flex-col gap-1.5', className)}>
       {label && (
-        <label htmlFor={inputId} className="text-sm font-semibold text-ink-2 dark:text-ink-inverse-2">
+        <Label className="text-sm font-semibold text-foreground dark:text-white">
           {label}
-        </label>
+        </Label>
       )}
-      <select
-        id={inputId}
-        className="h-11 w-full rounded-lg border border-base-line bg-base px-3.5 text-sm text-ink transition-colors focus:border-accent-500 focus:outline-none focus:ring-1 focus:ring-accent-500 dark:border-inverse-line dark:bg-inverse-3 dark:text-ink-inverse"
-        {...props}
+      <ShadcnSelect
+        value={value}
+        defaultValue={defaultValue}
+        onValueChange={(val) => {
+          if (onChange) {
+            // Create a synthetic event for compatibility
+            onChange({ target: { value: val } } as unknown as React.ChangeEvent<HTMLSelectElement>);
+          }
+        }}
+        disabled={disabled}
+        required={required}
+        name={name}
       >
-        {children}
-      </select>
+        <SelectTrigger className="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">
+          <SelectValue placeholder="" />
+        </SelectTrigger>
+        <SelectContent className="p-2">
+          {children}
+        </SelectContent>
+      </ShadcnSelect>
     </div>
   );
 }
 
-/* ── Modal ── */
+// ── Modal (alias for Dialog) ──
 export function Modal({
   open,
   onClose,
@@ -222,53 +386,19 @@ export function Modal({
   children: ReactNode;
   maxWidth?: string;
 }) {
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
-    document.addEventListener('keydown', onKey);
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = '';
-    };
-  }, [open, onClose]);
-
-  if (!open) return null;
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-6"
-      role="dialog"
-      aria-modal="true"
-      aria-label={title}
-    >
-      <button
-        className="absolute inset-0 bg-ink/40 backdrop-blur-sm animate-fade-in"
-        onClick={onClose}
-        aria-label="Fermer"
-      />
-      <div
-        className={cn(
-          'relative w-full max-h-[90dvh] overflow-y-auto rounded-2xl bg-base shadow-xl animate-slide-up dark:bg-inverse-2 sm:rounded-2xl sm:max-w-md',
-          maxWidth,
-        )}
-      >
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-base-line bg-base/95 px-5 py-3.5 backdrop-blur-sm dark:border-inverse-line dark:bg-inverse-2/95">
-          <h2 className="font-display text-sm font-semibold text-ink dark:text-ink-inverse tracking-tight">{title}</h2>
-          <button
-            onClick={onClose}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink-3 hover:bg-base-2 dark:text-ink-inverse-2 dark:hover:bg-inverse-3"
-            aria-label="Fermer"
-          >
-            <X className="h-4 w-4" aria-hidden />
-          </button>
-        </div>
-        <div className="p-5">{children}</div>
-      </div>
-    </div>
+    <Dialog open={open} onOpenChange={onClose}>
+      <DialogContent className={maxWidth === 'max-w-3xl' ? 'max-w-3xl' : 'max-w-lg'}>
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-4">{children}</div>
+      </DialogContent>
+    </Dialog>
   );
 }
 
-/* ── Toast ── */
+// ── Toast ──
 export interface ToastItem {
   id: number;
   message: string;
@@ -282,10 +412,10 @@ export function Toasts({ toasts }: { toasts: ToastItem[] }) {
         <div
           key={toast.id}
           className={cn(
-            'pointer-events-auto flex items-center gap-2.5 rounded-lg px-3.5 py-2.5 text-sm font-medium shadow-md animate-slide-up border',
+            'pointer-events-auto flex items-center gap-2.5 rounded-lg px-3.5 py-2.5 text-sm font-medium shadow-md border',
             toast.type === 'success' && 'bg-success text-white border-success/30',
-            toast.type === 'error' && 'bg-danger text-white border-danger/30',
-            toast.type === 'info' && 'bg-accent-600 text-white border-accent-500/30',
+            toast.type === 'error' && 'bg-destructive text-destructive-foreground border-destructive/30',
+            toast.type === 'info' && 'bg-primary text-primary-foreground border-primary/30',
           )}
         >
           {toast.type === 'success' && <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden />}
@@ -308,7 +438,7 @@ export function useToasts() {
   return { toasts, push };
 }
 
-/* ── Empty state ── */
+// ── Empty state ──
 export function EmptyState({
   icon,
   title,
@@ -322,47 +452,34 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center justify-center gap-2.5 px-8 py-16 text-center">
-      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-accent-50 text-accent-600 dark:bg-accent-900/20 dark:text-accent-400">
+      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-accent/10 text-accent-foreground dark:bg-accent/20 dark:text-accent">
         {icon ?? <Inbox className="h-6 w-6" aria-hidden />}
       </div>
-      <h3 className="font-display text-lg font-semibold text-ink dark:text-ink-inverse tracking-tight">{title}</h3>
-      {text && <p className="max-w-sm text-sm text-ink-3 dark:text-ink-inverse-2">{text}</p>}
+      <h3 className="font-display text-lg font-semibold text-foreground dark:text-white tracking-tight">{title}</h3>
+      {text && <p className="max-w-sm text-sm text-muted-foreground dark:text-muted-foreground">{text}</p>}
       {action}
     </div>
   );
 }
 
-/* ── Skeleton ── */
-export function Skeleton({ className }: { className?: string }) {
-  return (
-    <div
-      className={cn(
-        'animate-pulse rounded-lg bg-base-2 dark:bg-inverse-3',
-        className,
-      )}
-      aria-hidden
-    />
-  );
-}
-
-/* ── Loading ── */
+// ── Loading ──
 export function LoadingState({ label = 'Chargement…' }: { label?: string }) {
   return (
     <div className="flex flex-col items-center justify-center gap-2.5 py-12" role="status" aria-label={label}>
-      <Loader2 className="h-6 w-6 animate-spin text-accent-600" aria-hidden style={{ animationDuration: '0.8s' }} />
-      <p className="text-sm text-ink-3 dark:text-ink-inverse-2">{label}</p>
+      <Loader2 className="h-6 w-6 animate-spin text-accent-foreground" aria-hidden style={{ animationDuration: '0.8s' }} />
+      <p className="text-sm text-muted-foreground dark:text-muted-foreground">{label}</p>
     </div>
   );
 }
 
-/* ── Error state ── */
+// ── Error state ──
 export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
     <div className="flex flex-col items-center justify-center gap-2.5 px-6 py-14 text-center">
-      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-danger/10 text-danger dark:bg-danger/20">
+      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-destructive/10 text-destructive dark:bg-destructive/20">
         <AlertCircle className="h-7 w-7" aria-hidden />
       </div>
-      <p className="max-w-sm text-sm text-ink-3 dark:text-ink-inverse-2">{message}</p>
+      <p className="max-w-sm text-sm text-muted-foreground dark:text-muted-foreground">{message}</p>
       {onRetry && (
         <Button variant="outline" size="sm" onClick={onRetry}>
           <RefreshCw className="h-4 w-4" aria-hidden /> Réessayer
@@ -372,13 +489,13 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
   );
 }
 
-/* ── Stat card ── */
+// ── Stat card ──
 export function StatCard({
   icon,
   label,
   value,
   sub,
-  accent = 'text-accent-600',
+  accent = 'text-primary-foreground',
 }: {
   icon: ReactNode;
   label: string;
@@ -390,13 +507,13 @@ export function StatCard({
     <Card className="p-4">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold text-ink-3 dark:text-ink-inverse-2 uppercase tracking-wider">{label}</p>
-          <p className="mt-0.5 font-display text-2xl font-extrabold tracking-tight text-ink dark:text-ink-inverse">
+          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">{label}</p>
+          <p className="mt-0.5 font-display text-2xl font-extrabold tracking-tight text-foreground dark:text-white">
             {value}
           </p>
-          {sub && <p className="mt-1 text-xs text-ink-3 dark:text-ink-inverse-2">{sub}</p>}
+          {sub && <p className="mt-1 text-xs text-muted-foreground dark:text-muted-foreground">{sub}</p>}
         </div>
-        <div className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-white', accent.replace('text-', 'bg-') + '/90')}>
+        <div className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-lg', accent)}>
           {icon}
         </div>
       </div>
@@ -404,33 +521,11 @@ export function StatCard({
   );
 }
 
-/* ── Avatar ── */
-export function Avatar({ name, size = 'md' }: { name: string; size?: 'sm' | 'md' | 'lg' }) {
-  const initials = name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase() ?? '')
-    .join('');
-  const sizes = { sm: 'h-7 w-7 text-[10px]', md: 'h-9 w-9 text-xs', lg: 'h-12 w-12 text-sm' };
-  return (
-    <div
-      className={cn(
-        'flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-accent-500 via-accent-600 to-violet-600 font-bold text-white',
-        sizes[size],
-      )}
-      aria-hidden
-    >
-      {initials || '?'}
-    </div>
-  );
-}
-
-/* ── Progress bar ── */
+// ── Progress bar ──
 export function ProgressBar({ value, className }: { value: number; className?: string }) {
   return (
     <div
-      className={cn('h-1.5 w-full overflow-hidden rounded-full bg-base-2 dark:bg-inverse-3', className)}
+      className={cn('h-1.5 w-full overflow-hidden rounded-full bg-muted', className)}
       role="progressbar"
       aria-valuenow={value}
       aria-valuemin={0}
@@ -441,32 +536,20 @@ export function ProgressBar({ value, className }: { value: number; className?: s
   );
 }
 
-/* ── Section header ── */
+// ── Section header ──
 export function SectionHeader({ title, subtitle, action }: { title: string; subtitle?: string; action?: ReactNode }) {
   return (
     <div className="flex flex-col gap-0.5">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="font-display text-xl font-extrabold tracking-tight text-ink dark:text-ink-inverse">{title}</h2>
+        <h2 className="font-display text-xl font-extrabold tracking-tight text-foreground dark:text-white">{title}</h2>
         {action}
       </div>
-      {subtitle && <p className="text-sm text-ink-3 dark:text-ink-inverse-2">{subtitle}</p>}
+      {subtitle && <p className="text-sm text-muted-foreground dark:text-muted-foreground">{subtitle}</p>}
     </div>
   );
 }
 
-/* ── Chevron ── */
+// ── Chevron ──
 export function Chevron({ direction = 'right' }: { direction?: 'left' | 'right' }) {
   return direction === 'left' ? <ChevronLeft className="h-4 w-4" aria-hidden /> : <ChevronRight className="h-4 w-4" aria-hidden />;
-}
-
-/* ── Link button (for nav) ── */
-export function NavLinkItem({ active, children }: { active: boolean; children: ReactNode }) {
-  return (
-    <div className={cn(
-      'flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
-      active ? 'bg-accent-600 text-white shadow-sm shadow-accent-600/20' : 'text-ink-2 hover:bg-base-2 dark:text-ink-inverse-2 dark:hover:bg-inverse-3',
-    )}>
-      {children}
-    </div>
-  );
 }

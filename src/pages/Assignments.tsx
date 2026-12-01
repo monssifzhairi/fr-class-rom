@@ -195,7 +195,7 @@ export function Assignments() {
           </p>
           <div className="flex justify-end gap-2">
             <Button variant="ghost" onClick={() => setDeleting(null)}>{t('cancel')}</Button>
-            <Button variant="danger" onClick={() => void handleDelete()}>{t('delete')}</Button>
+            <Button variant="destructive" onClick={() => void handleDelete()}>{t('delete')}</Button>
           </div>
         </div>
       </Modal>
