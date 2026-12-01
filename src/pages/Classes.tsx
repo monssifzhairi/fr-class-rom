@@ -73,7 +73,7 @@ export function Classes() {
             {t('classes')}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            {classes.length} {t('classes').toLowerCase()}
+            {classes.length} {t('classesLower')}
           </p>
         </div>
         <Button
@@ -129,7 +129,7 @@ export function Classes() {
                   </div>
                   <div className="flex items-end justify-end gap-2">
                     <p className="text-[10px] font-bold text-foreground">{memberCount}</p>
-                    <span className="text-[10px] text-muted-foreground">{t('fileCount')}</span>
+                    <span className="text-[10px] text-muted-foreground">{t('filesLower')}</span>
                   </div>
                 </div>
                 <div className="border-t border-border px-5 py-4">

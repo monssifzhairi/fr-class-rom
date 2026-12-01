@@ -75,7 +75,7 @@ export function TeacherDashboard() {
           {t('welcome')}, <span className="text-primary-foreground" dir="auto">{profile?.display_name}</span>
         </h1>
         <p className="mt-2 max-w-md text-primary-foreground/90">
-          {submittedCount}/{totalExpected} {t('totalSubmissions').toLowerCase()} · {reviewedCount} {t('reviewed').toLowerCase()}
+          {submittedCount}/{totalExpected} {t('totalSubmissionsLower')} · {reviewedCount} {t('reviewedLower')}
         </p>
       </section>
 
@@ -90,14 +90,14 @@ export function TeacherDashboard() {
           icon={<FileText className="h-4 w-4" aria-hidden />}
           label={t('totalAssignments')}
           value={String(assignments.length)}
-          sub={`${overdueCount} ${t('overdue').toLowerCase()}`}
+          sub={`${overdueCount} {t('overdueLower')}`}
           accent="text-primary"
         />
         <StatCard
           icon={<ClipboardCheck className="h-4 w-4" aria-hidden />}
           label={t('totalSubmissions')}
           value={String(submittedCount)}
-          sub={`${lateCount} ${t('late').toLowerCase()}`}
+          sub={`${lateCount} {t('lateLower')}`}
           accent="text-success-foreground bg-success/10"
         />
         <StatCard
@@ -172,7 +172,7 @@ export function TeacherDashboard() {
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold text-foreground" dir="auto">{a.title}</p>
-                      <p className="text-[10px] text-muted-foreground">{count}/{students.length} {t('submitted').toLowerCase()} · {formatDate(a.deadline, true)}</p>
+                      <p className="text-[10px] text-muted-foreground">{count}/{students.length} {t('submittedLower')} · {formatDate(a.deadline, true)}</p>
                     </div>
                     <Badge className={closed ? 'bg-destructive/10 text-destructive border border-destructive/20' : 'bg-success/10 text-success border border-success/20'}>
                       {closed ? t('closed') : t('open')}

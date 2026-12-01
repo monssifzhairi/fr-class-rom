@@ -195,7 +195,7 @@ export function Submissions() {
           {t('submissions')}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          {filtered.length} {t('totalSubmissions').toLowerCase()} · {missingRows.length} {t('missing').toLowerCase()}
+          {filtered.length} {t('totalSubmissionsLower')} · {missingRows.length} {t('missingLower')}
         </p>
       </div>
 

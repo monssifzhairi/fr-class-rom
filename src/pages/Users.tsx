@@ -168,7 +168,7 @@ export function Users() {
             {t('users')}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            {users.length} {t('users').toLowerCase()}
+            {users.length} {t('usersLower')}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">

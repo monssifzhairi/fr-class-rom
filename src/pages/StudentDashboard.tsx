@@ -154,7 +154,7 @@ export function StudentDashboard() {
           {t('welcome')}, <span className="text-primary-foreground" dir="auto">{profile?.display_name}</span>
         </h1>
         <p className="mt-2 max-w-md text-primary-foreground/90">
-          {submitted}/{total} {t('totalSubmissions').toLowerCase()} · {reviewed} {t('reviewed').toLowerCase()}
+          {submitted}/{total} {t('totalSubmissionsLower')} · {reviewed} {t('reviewedLower')}
         </p>
         <div className="mt-4 max-w-xs">
           <div className="h-1.5 overflow-hidden rounded-full bg-primary-foreground/20">
@@ -329,7 +329,7 @@ export function StudentDashboard() {
                 <FileIcon extension={row.files[0]?.file_extension} mimeType={row.files[0]?.mime_type} size="sm" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold text-foreground" dir="auto">{row.assignment.title}</p>
-                  <p className="text-[10px] text-muted-foreground">{row.files.length} {t('files').toLowerCase()} · {formatDate(row.submission?.submitted_at, true)}</p>
+                  <p className="text-[10px] text-muted-foreground">{row.files.length} {t('filesLower')} · {formatDate(row.submission?.submitted_at, true)}</p>
                 </div>
                 {row.submission?.grade !== null && row.submission?.grade !== undefined && (
                   <span className="rounded-full bg-warning/10 px-2 py-0.5 text-[10px] font-bold text-warning-foreground">{row.submission.grade} / 20</span>

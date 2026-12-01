@@ -88,7 +88,7 @@ export function Assignments() {
             {t('assignments')}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            {assignments.length} {t('totalAssignments').toLowerCase()}
+            {assignments.length} {t('totalAssignmentsLower')}
           </p>
         </div>
         {isStaff && (
@@ -163,7 +163,7 @@ export function Assignments() {
                   <div className="flex items-end justify-end gap-2">
                     {isStaff && (
                       <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
-                        {count} {t('totalSubmissions').toLowerCase()}
+                        {count} {t('totalSubmissionsLower')}
                       </p>
                     )}
                   </div>
