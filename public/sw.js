@@ -4,9 +4,16 @@
  *
  * SECURITY: Never cache private student submissions, auth responses,
  * or sensitive Supabase content. Only static assets and app shell.
+ *
+ * Strategy:
+ * - HTML shell routes: network-first (always serve fresh HTML referencing
+ *   the current JS/CSS asset hashes), cache as fallback only when offline.
+ * - Static assets (JS, CSS, images): network-first with cache fallback.
+ * - Supabase/auth/storage: never cached.
  */
 
-const CACHE_NAME = 'monssif-classroom-v1';
+const CACHE_NAME = 'monssif-classroom-v2';
+
 const SHELL_URLs = [
   '/',
   '/login',
@@ -53,18 +60,24 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Fetch: cache-first for shell, network-first for everything else
+// Fetch handler
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
 
   // Never cache Supabase requests (auth, storage, database)
-  if (url.hostname.includes('supabase.co') || url.hostname.includes('supabase.com')) {
+  if (
+    url.hostname.includes('supabase.co') ||
+    url.hostname.includes('supabase.com')
+  ) {
     return;
   }
 
   // Never cache API/Edge Function calls
-  if (url.pathname.includes('/functions/v1/') || url.pathname.includes('/rest/v1/')) {
+  if (
+    url.pathname.includes('/functions/v1/') ||
+    url.pathname.includes('/rest/v1/')
+  ) {
     return;
   }
 
@@ -78,21 +91,29 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Cache-first for app shell routes (HTML pages)
+  // HTML shell routes: network-first, cache as offline fallback
   if (SHELL_URLs.includes(url.pathname) || url.pathname === '/') {
     event.respondWith(
-      caches.match(request).then((cached) => {
-        if (cached) return cached;
-        return fetch(request)
-          .then((response) => {
-            if (response.ok) {
-              const clone = response.clone();
-              caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
-            }
-            return response;
-          })
-          .catch(() => cached);
-      }),
+      fetch(request)
+        .then((response) => {
+          if (response.ok) {
+            const clone = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+          }
+          return response;
+        })
+        .catch(() => {
+          // Offline fallback: serve cached shell if available
+          return caches.match(request).then((cached) => {
+            if (cached) return cached;
+            // No cached shell available — return a minimal response
+            // so the browser doesn't hang; the app will show its own error UI.
+            return new Response(
+              '<!doctype html><html><head><meta charset="utf-8"><title>MONSSIF CLASSROOM</title></head><body><div id="root"></div></body></html>',
+              { headers: { 'Content-Type': 'text/html' } },
+            );
+          });
+        }),
     );
     return;
   }
@@ -110,4 +131,3 @@ self.addEventListener('fetch', (event) => {
       .catch(() => caches.match(request)),
   );
 });
-
