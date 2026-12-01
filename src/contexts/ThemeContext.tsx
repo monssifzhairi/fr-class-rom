@@ -7,7 +7,6 @@ interface ThemeContextValue {
   colorIdentity: ColorIdentity;
   theme: Theme;
   resolvedTheme: 'light' | 'dark';
-  resolvedColorIdentity: ColorIdentity;
   setColorIdentity: (id: ColorIdentity) => void;
   setTheme: (t: Theme) => void;
 }
@@ -43,6 +42,38 @@ function getSystemTheme(): 'light' | 'dark' {
     : 'light';
 }
 
+/**
+ * Apply theme attributes synchronously before first paint.
+ * Called from the inline script in index.html to prevent flash.
+ */
+export function applyThemeBeforePaint(): void {
+  if (typeof document === 'undefined') return;
+  const el = document.documentElement;
+
+  try {
+    const colorIdentity = localStorage.getItem(COLOR_STORAGE_KEY);
+    if (colorIdentity === 'graphite' || colorIdentity === 'emerald') {
+      el.dataset.colorIdentity = colorIdentity;
+    } else {
+      el.dataset.colorIdentity = 'graphite';
+    }
+  } catch {
+    el.dataset.colorIdentity = 'graphite';
+  }
+
+  try {
+    const theme = localStorage.getItem(THEME_STORAGE_KEY);
+    if (theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      el.classList.add('dark');
+      el.style.colorScheme = 'dark';
+    } else {
+      el.style.colorScheme = 'light';
+    }
+  } catch {
+    el.style.colorScheme = 'light';
+  }
+}
+
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [colorIdentity, setColorIdentityState] = useState<ColorIdentity>(getStoredColorIdentity);
   const [theme, setThemeState] = useState<Theme>(getStoredTheme);
@@ -57,7 +88,6 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       setResolvedTheme(resolved);
       document.documentElement.classList.toggle('dark', resolved === 'dark');
       document.documentElement.style.colorScheme = resolved;
-      // Apply color identity as data attribute for CSS targeting
       document.documentElement.dataset.colorIdentity = colorIdentity;
     };
     apply();
@@ -84,7 +114,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <ThemeContext.Provider value={{ colorIdentity, theme, resolvedTheme, resolvedColorIdentity: colorIdentity, setColorIdentity, setTheme }}>
+    <ThemeContext.Provider value={{ colorIdentity, theme, resolvedTheme, setColorIdentity, setTheme }}>
       {children}
     </ThemeContext.Provider>
   );
