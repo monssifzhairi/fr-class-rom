@@ -1,7 +1,7 @@
 /**
  * MONSSIF CLASSROOM — Service Worker
  * Application shell caching only.
- * 
+ *
  * SECURITY: Never cache private student submissions, auth responses,
  * or sensitive Supabase content. Only static assets and app shell.
  */
@@ -22,12 +22,21 @@ const SHELL_URLs = [
   '/manifest.webmanifest',
 ];
 
-// Cache static assets on install
+// Cache static assets on install (non-fatal if some URLs fail)
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(SHELL_URLs);
-    })
+      return Promise.allSettled(
+        SHELL_URLs.map((url) =>
+          fetch(url).then((response) => {
+            if (response.ok) {
+              return cache.put(url, response);
+            }
+            return null;
+          }),
+        ),
+      );
+    }),
   );
   self.skipWaiting();
 });
@@ -37,9 +46,9 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) => {
       return Promise.all(
-        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
+        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key)),
       );
-    })
+    }),
   );
   self.clients.claim();
 });
@@ -69,33 +78,36 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Cache-first for app shell routes
+  // Cache-first for app shell routes (HTML pages)
   if (SHELL_URLs.includes(url.pathname) || url.pathname === '/') {
     event.respondWith(
       caches.match(request).then((cached) => {
         if (cached) return cached;
-        return fetch(request).then((response) => {
-          if (response.ok) {
-            const clone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
-          }
-          return response;
-        });
-      })
+        return fetch(request)
+          .then((response) => {
+            if (response.ok) {
+              const clone = response.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+            }
+            return response;
+          })
+          .catch(() => cached);
+      }),
     );
     return;
   }
 
-  // For static assets (JS, CSS, images): cache-first with network fallback
+  // For static assets (JS, CSS, images): network-first with cache fallback
   event.respondWith(
-    caches.match(request).then((cached) => {
-      return fetch(request).then((response) => {
+    fetch(request)
+      .then((response) => {
         if (response.ok && response.type === 'basic') {
           const clone = response.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
         }
         return response;
-      }).catch(() => cached);
-    })
+      })
+      .catch(() => caches.match(request)),
   );
 });
+
