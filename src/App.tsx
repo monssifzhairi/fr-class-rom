@@ -30,7 +30,7 @@ function ForceChangeGuard() {
   const { session, loading } = useAuth();
   if (loading) {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-surface-2 dark:bg-night">
+      <div className="flex min-h-dvh items-center justify-center bg-base dark:text-ink-inverse">
         <LoadingState />
       </div>
     );

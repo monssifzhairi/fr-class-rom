@@ -10,7 +10,7 @@ export function ProtectedRoute({ roles }: { roles?: UserRole[] }) {
 
   if (!configured) {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-surface-2 p-6 dark:bg-night">
+      <div className="flex min-h-dvh items-center justify-center bg-base-2 p-6 dark:bg-inverse-2">
         <ErrorState
           message="Configuration Supabase manquante. Définissez VITE_SUPABASE_URL et VITE_SUPABASE_ANON_KEY (voir README)."
         />
@@ -20,7 +20,7 @@ export function ProtectedRoute({ roles }: { roles?: UserRole[] }) {
 
   if (loading) {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-surface-2 dark:bg-night">
+      <div className="flex min-h-dvh items-center justify-center bg-base dark:text-ink-inverse">
         <LoadingState />
       </div>
     );
@@ -32,7 +32,7 @@ export function ProtectedRoute({ roles }: { roles?: UserRole[] }) {
 
   if (!profile) {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-surface-2 p-6 dark:bg-night">
+      <div className="flex min-h-dvh items-center justify-center bg-base-2 p-6 dark:bg-inverse-2">
         <ErrorState message="Profil introuvable. Contactez l’administrateur de la classe." />
       </div>
     );
@@ -73,7 +73,7 @@ export function PublicRoute({ children }: { children: React.ReactNode }) {
   const { session, profile, loading } = useAuth();
   if (loading) {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-surface-2 dark:bg-night">
+      <div className="flex min-h-dvh items-center justify-center bg-base dark:text-ink-inverse">
         <LoadingState />
       </div>
     );
