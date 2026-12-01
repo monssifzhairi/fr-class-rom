@@ -355,7 +355,7 @@ html[dir="rtl"] {
   white-space: nowrap;
   border-width: 0;
 }
-a.sr-only.focus:not-sr-only {
+a.sr-only:focus {
   position: absolute;
   left: 1rem;
   top: 1rem;
