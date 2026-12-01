@@ -62,14 +62,14 @@ export function FilePreview({ file }: { file: SubmissionFile }) {
   };
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-line dark:border-night-line">
-      <div className="flex items-center gap-3 border-b border-line bg-surface-2 px-4 py-3 dark:border-night-line dark:bg-night-3">
+    <div className="overflow-hidden rounded-2xl border border-border">
+      <div className="flex items-center gap-3 border-b border-border bg-secondary px-4 py-3">
         <FileIcon extension={ext} mimeType={file.mime_type} size="sm" />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-bold text-ink dark:text-white" dir="auto">
+          <p className="truncate text-sm font-bold text-foreground" dir="auto">
             {file.file_name}
           </p>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-muted-foreground">
             {formatBytes(file.file_size)}
             {file.mime_type ? ` · ${file.mime_type}` : ''}
           </p>
@@ -79,13 +79,13 @@ export function FilePreview({ file }: { file: SubmissionFile }) {
         </Button>
       </div>
 
-      <div className="bg-white dark:bg-night-2">
+      <div className="bg-card">
         {loading ? (
-          <div className="flex items-center justify-center gap-2 py-10 text-sm text-slate-500">
+          <div className="flex items-center justify-center gap-2 py-10 text-sm text-muted-foreground">
             <Loader2 className="h-5 w-5 animate-spin" aria-hidden /> Chargement de l’aperçu…
           </div>
         ) : error ? (
-          <div className="flex items-center justify-center gap-2 px-4 py-10 text-sm text-red-600 dark:text-red-400">
+          <div className="flex items-center justify-center gap-2 px-4 py-10 text-sm text-destructive">
             <FileText className="h-5 w-5" aria-hidden /> {error}
           </div>
         ) : isImage && url ? (
@@ -101,15 +101,15 @@ export function FilePreview({ file }: { file: SubmissionFile }) {
           <video src={url} controls className="max-h-96 w-full" preload="metadata" />
         ) : isText && textContent !== null ? (
           <pre
-            className="max-h-80 overflow-auto whitespace-pre-wrap px-4 py-3 text-sm text-slate-700 dark:text-slate-200"
+            className="max-h-80 overflow-auto whitespace-pre-wrap px-4 py-3 text-sm text-muted-foreground"
             dir="auto"
           >
             {textContent}
           </pre>
         ) : (
           <div className="flex flex-col items-center justify-center gap-2 px-4 py-10 text-center">
-            <Eye className="h-6 w-6 text-slate-400" aria-hidden />
-            <p className="max-w-sm text-sm text-slate-500 dark:text-slate-400">
+            <Eye className="h-6 w-6 text-muted-foreground" aria-hidden />
+            <p className="max-w-sm text-sm text-muted-foreground">
               Aperçu non disponible pour ce format. Téléchargez le fichier pour le consulter.
             </p>
           </div>
