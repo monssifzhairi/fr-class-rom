@@ -12,6 +12,7 @@ import { StudentDashboard } from './pages/StudentDashboard';
 import { TeacherDashboard } from './pages/TeacherDashboard';
 import { AdminDashboard } from './pages/AdminDashboard';
 import { Assignments } from './pages/Assignments';
+import { AssignmentDetail } from './pages/AssignmentDetail';
 import { Submissions } from './pages/Submissions';
 import { Users } from './pages/Users';
 import { Classes } from './pages/Classes';
@@ -91,6 +92,7 @@ function AppInner() {
             <Route path="/" element={<Navigate to="/dashboard" replace />} />
             <Route path="/dashboard" element={<DashboardRouter />} />
             <Route path="/assignments" element={<Assignments />} />
+            <Route path="/assignments/:id" element={<AssignmentDetail />} />
             <Route element={<RoleGuard roles={['admin', 'teacher']} />}>
               <Route path="/submissions" element={<Submissions />} />
             </Route>
