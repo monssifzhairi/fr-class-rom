@@ -59,6 +59,9 @@ export function AdminDashboard() {
 
   const byRole = (role: string) => profiles.filter((p) => p.role === role).length;
 
+  const userSub = `${byRole('student')} ${t('studentLower')} · ${byRole('teacher')} ${t('teacherLower')}`;
+  const storageSub = `${fileCount} ${t('filesLower')}`;
+
   if (loading) return <LoadingState />;
   if (error) return <ErrorState message={error} onRetry={() => void load()} />;
 
@@ -66,42 +69,75 @@ export function AdminDashboard() {
     <div className="flex flex-col gap-5">
       <Toasts toasts={toasts} />
 
-      {/* Compact page header */}
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-border/60 pb-4">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">{t('dashboard')}</p>
-          <h1 className="mt-1 font-display text-2xl font-bold tracking-tight text-foreground">{t('admin')} · {t('dashboard')}</h1>
-        </div>
-        <div className="flex items-center gap-2">
-          <Link to="/users">
-            <Button size="sm">
-              <Users className="h-3.5 w-3.5" aria-hidden /> {t('users')}
-            </Button>
-          </Link>
-          <Link to="/classes">
-            <Button variant="outline" size="sm">
-              <UserCircle className="h-3.5 w-3.5" aria-hidden /> {t('newClass')}
-            </Button>
-          </Link>
+      {/* Compact editorial page header */}
+      <div className="border-b border-border/60 pb-4 mb-6">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div className="flex flex-col gap-1">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              {t('dashboard')}
+            </p>
+            <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">
+              {t('admin')} · {t('dashboard')}
+            </h1>
+          </div>
+          <div className="flex items-center gap-2">
+            <Link to="/users">
+              <Button size="sm">
+                <Users className="h-3.5 w-3.5" aria-hidden /> {t('users')}
+              </Button>
+            </Link>
+            <Link to="/classes">
+              <Button variant="outline" size="sm">
+                <UserCircle className="h-3.5 w-3.5" aria-hidden /> {t('newClass')}
+              </Button>
+            </Link>
+          </div>
         </div>
       </div>
 
-      {/* Tally Strip — compact stat strip */}
+      {/* Tally Strip — compact stat strip, real data only */}
       <TallyStrip
         items={[
-          { label: t('users'), value: profiles.length, sub: `${byRole('student')} {t('studentLower')} · ${byRole('teacher')} {t('teacherLower')}`, icon: <Users className="h-4 w-4" aria-hidden />, tone: 'default' },
+          { label: t('users'), value: profiles.length, sub: userSub, icon: <Users className="h-4 w-4" aria-hidden />, tone: 'default' },
           { label: t('totalAssignments'), value: assignmentCount, sub: t('openAssignmentsSub'), icon: <FileText className="h-4 w-4" aria-hidden />, tone: 'default' },
           { label: t('totalSubmissions'), value: submissionCount, sub: t('totalSubmissionsLower'), icon: <ClipboardCheck className="h-4 w-4" aria-hidden />, tone: 'success' },
-          { label: t('storageUsed'), value: formatBytes(storageBytes), sub: `${fileCount} {t('filesLower')}`, icon: <HardDrive className="h-4 w-4" aria-hidden />, tone: 'warning' },
+          { label: t('storageUsed'), value: formatBytes(storageBytes), sub: storageSub, icon: <HardDrive className="h-4 w-4" aria-hidden />, tone: 'warning' },
         ]}
       />
 
       <div className="grid gap-4 lg:grid-cols-2">
+        {/* Users by role — compact chips */}
+        <section className="lg:col-span-2">
+          <div className="flex items-center justify-between gap-2 border-b border-border/60 pb-2 mb-4">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              {t('usersByRole')}
+            </p>
+          </div>
+          <div className="grid gap-2">
+            {(['admin', 'teacher', 'student'] as const).map((role) => (
+              <div
+                key={role}
+                className="flex items-center justify-between gap-3 rounded-xl border border-border/60 bg-secondary/50 p-3"
+              >
+                <div className="flex items-center gap-2">
+                  <UserCircle className="h-4 w-4 text-primary" aria-hidden />
+                  <p className="text-sm font-medium text-foreground">{t(role as 'admin' | 'teacher' | 'student')}</p>
+                </div>
+                <p className="font-display text-xl font-extrabold tracking-tight text-foreground tabular-nums">
+                  {byRole(role)}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+
         {/* Recent activity — compact timeline */}
         <section className="lg:col-span-2">
           <div className="flex items-center justify-between gap-2 border-b border-border/60 pb-2 mb-4">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">{t('recentActivity')}</p>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                {t('recentActivity')}
+              </p>
               <Link to="/audit" className="text-sm font-semibold text-foreground hover:text-primary transition-colors">
                 {t('viewDetails')} <ArrowRight className="ps-1 h-3 w-3" aria-hidden />
               </Link>
@@ -118,7 +154,9 @@ export function AdminDashboard() {
                     <Calendar className="h-3 w-3" aria-hidden />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-[10px] uppercase tracking-wider text-muted-foreground">{log.action}</p>
+                    <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                      {log.action}
+                    </p>
                     <p className="truncate text-sm font-semibold text-foreground" dir="auto">
                       {log.target_type ?? ''}{log.target_id ? ` · ${log.target_id.slice(0, 8)}…` : ''}
                     </p>
@@ -128,25 +166,6 @@ export function AdminDashboard() {
               ))}
             </ul>
           )}
-        </section>
-
-        {/* Users by role — compact chips */}
-        <section>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground mb-3">{t('usersByRole')}</p>
-          <div className="grid gap-2">
-            {(['admin', 'teacher', 'student'] as const).map((role) => (
-              <div
-                key={role}
-                className="flex items-center justify-between gap-3 rounded-xl border border-border/60 bg-secondary/50 p-3"
-              >
-                <div className="flex items-center gap-2">
-                  <UserCircle className="h-4 w-4 text-primary" aria-hidden />
-                  <p className="text-sm font-medium text-foreground">{t(role as 'admin' | 'teacher' | 'student')}</p>
-                </div>
-                <p className="font-display text-xl font-extrabold tracking-tight text-foreground tabular-nums">{byRole(role)}</p>
-              </div>
-            ))}
-          </div>
         </section>
       </div>
 
