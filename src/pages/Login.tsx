@@ -17,6 +17,7 @@ export function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [currentYear] = useState<number>(() => new Date().getFullYear());
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -77,7 +78,7 @@ export function Login() {
           </div>
         </div>
 
-        <p className="relative text-xs text-accent-200/70 mt-auto">© {new Date().getFullYear()} MONSSIF CLASSROOM</p>
+        <p className="relative text-xs text-accent-200/70 mt-auto">© {currentYear} MONSSIF CLASSROOM</p>
       </div>
 
       {/* Form panel */}
