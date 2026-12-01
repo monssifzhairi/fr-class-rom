@@ -12,10 +12,9 @@ import {
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { Button, EmptyState, ErrorState, LoadingState, useToasts, Toasts } from '@/components/ui';
+import { Button, EmptyState, ErrorState, LoadingState, useToasts, Toasts, TallyStrip } from '@/components/ui';
 import { formatBytes, formatDate } from '@/lib/constants';
 import type { AuditLog, Profile } from '@/lib/types';
-import { cn } from '@/lib/utils';
 
 export function AdminDashboard() {
   const { t } = useLanguage();
@@ -87,13 +86,15 @@ export function AdminDashboard() {
         </div>
       </div>
 
-      {/* Stats row — compact, minimal */}
-      <div className="grid gap-3 sm:gap-4 lg:grid-cols-4">
-        <Stat chip label={t('users')} value={String(profiles.length)} sub={`${byRole('student')} {t('studentLower')} · ${byRole('teacher')} {t('teacherLower')}`} icon={<Users className="h-4 w-4" aria-hidden />} />
-        <Stat chip label={t('totalAssignments')} value={String(assignmentCount)} sub={t('openAssignmentsSub')} icon={<FileText className="h-4 w-4" aria-hidden />} />
-        <Stat chip label={t('totalSubmissions')} value={String(submissionCount)} sub={t('totalSubmissionsLower')} icon={<ClipboardCheck className="h-4 w-4" aria-hidden />} />
-        <Stat chip label={t('storageUsed')} value={formatBytes(storageBytes)} sub={`${fileCount} {t('filesLower')}`} icon={<HardDrive className="h-4 w-4" aria-hidden />} />
-      </div>
+      {/* Tally Strip — compact stat strip */}
+      <TallyStrip
+        items={[
+          { label: t('users'), value: profiles.length, sub: `${byRole('student')} {t('studentLower')} · ${byRole('teacher')} {t('teacherLower')}`, icon: <Users className="h-4 w-4" aria-hidden />, tone: 'default' },
+          { label: t('totalAssignments'), value: assignmentCount, sub: t('openAssignmentsSub'), icon: <FileText className="h-4 w-4" aria-hidden />, tone: 'default' },
+          { label: t('totalSubmissions'), value: submissionCount, sub: t('totalSubmissionsLower'), icon: <ClipboardCheck className="h-4 w-4" aria-hidden />, tone: 'success' },
+          { label: t('storageUsed'), value: formatBytes(storageBytes), sub: `${fileCount} {t('filesLower')}`, icon: <HardDrive className="h-4 w-4" aria-hidden />, tone: 'warning' },
+        ]}
+      />
 
       <div className="grid gap-4 lg:grid-cols-2">
         {/* Recent activity — compact timeline */}
@@ -102,7 +103,7 @@ export function AdminDashboard() {
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">{t('recentActivity')}</p>
               <Link to="/audit" className="text-sm font-semibold text-foreground hover:text-primary transition-colors">
-                {t('viewDetails')} <ArrowRight className="ml-1 h-3 w-3" aria-hidden />
+                {t('viewDetails')} <ArrowRight className="ps-1 h-3 w-3" aria-hidden />
               </Link>
             </div>
           </div>
@@ -142,7 +143,7 @@ export function AdminDashboard() {
                   <UserCircle className="h-4 w-4 text-primary" aria-hidden />
                   <p className="text-sm font-medium text-foreground">{t(role as 'admin' | 'teacher' | 'student')}</p>
                 </div>
-                <p className="font-display text-xl font-extrabold tracking-tight text-foreground">{byRole(role)}</p>
+                <p className="font-display text-xl font-extrabold tracking-tight text-foreground tabular-nums">{byRole(role)}</p>
               </div>
             ))}
           </div>
@@ -164,33 +165,3 @@ export function AdminDashboard() {
     </div>
   );
 }
-
-function Stat({
-  chip,
-  label,
-  value,
-  sub,
-  icon,
-}: {
-  chip?: boolean;
-  label: string;
-  value: string;
-  sub?: string;
-  icon: React.ReactNode;
-}) {
-  return (
-    <div className={cn('flex flex-col gap-1.5 rounded-xl border border-border/60 bg-secondary/50 p-3', chip && 'h-12 flex items-center justify-between')}>
-      <div className="flex items-center gap-2">
-        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-          {icon}
-        </div>
-        <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{label}</p>
-      </div>
-      <div>
-        <p className="font-display text-sm font-bold text-foreground">{value}</p>
-        {sub && <p className="text-[10px] text-muted-foreground">{sub}</p>}
-      </div>
-    </div>
-  );
-}
-
