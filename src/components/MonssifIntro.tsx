@@ -72,7 +72,7 @@ export function MonssifIntro({ onFinish, visible }: MonssifIntroProps) {
         {/* Light sweep accent */}
         <div
           className={cn(
-            'absolute -top-1/2 -left-1/2 w-full h-full rounded-2xl bg-gradient-to-r from-transparent via-white/10 to-transparent pointer-events-none',
+            'absolute -top-1/2 -start-1/2 w-full h-full rounded-2xl bg-gradient-to-r from-transparent via-white/10 to-transparent pointer-events-none',
             prefersReducedMotion || phase === 'wordmark' ? 'animate-sweep' : 'animate-sweep',
           )}
           aria-hidden

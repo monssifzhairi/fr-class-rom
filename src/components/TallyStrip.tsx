@@ -36,7 +36,7 @@ export function TallyStrip({ items, className }: TallyStripProps) {
       {items.map((item, i) => (
         <div
           key={i}
-          className={cn('flex items-center gap-2 border-l border-border/60 pl-4 first:border-0 first:pl-0', i === 0 && 'pl-0')}
+          className={cn('flex items-center gap-2 border-start border-border/60 ps-4 first:border-0 first:ps-0', i === 0 && 'ps-0')}
         >
           {item.icon && (
             <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-accent/50 text-accent-foreground">

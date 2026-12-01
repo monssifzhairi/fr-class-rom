@@ -395,7 +395,7 @@ export interface ToastItem {
 
 export function Toasts({ toasts }: { toasts: ToastItem[] }) {
   return (
-    <div className="pointer-events-none fixed bottom-[100px] left-1/2 z-[70] flex w-full max-w-xs -translate-x-1/2 flex-col gap-2 px-4 sm:bottom-6 sm:max-w-sm" aria-live="polite">
+    <div className="pointer-events-none fixed bottom-[100px] inset-x-1/2 z-[70] flex w-full max-w-xs -translate-x-1/2 flex-col gap-2 px-4 sm:bottom-6 sm:max-w-sm" aria-live="polite">
       {toasts.map((toast) => (
         <div
           key={toast.id}
@@ -555,3 +555,11 @@ export { TallyStrip } from './TallyStrip';
 export { FileSpine } from './FileSpine';
 export { SubmissionReceipt } from './SubmissionReceipt';
 export { StatusPill } from './StatusPill';
+
+// Phase A — shared layout & data components
+export { PageHeader } from './PageHeader';
+export { DataTable } from './DataTable';
+export { ListRow } from './ListRow';
+export { Section } from './Section';
+export { ConfirmDialog } from './ConfirmDialog';
+export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from './ui/tooltip';
