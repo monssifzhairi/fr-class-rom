@@ -63,19 +63,25 @@ function AppInner() {
   const [introComplete, setIntroComplete] = useState(false);
   const { loading: authLoading, session, profile } = useAuth();
 
-  // Mark intro complete once auth has resolved and a short brand moment has passed
-  useEffect(() => {
-    if (!authLoading && session && profile && !introComplete) {
-      const timer = setTimeout(() => setIntroComplete(true), 1200);
-      return () => clearTimeout(timer);
-    }
-  }, [authLoading, session, profile, introComplete]);
+  const authResolved = !authLoading;
+  const authReady = authResolved && Boolean(session) && Boolean(profile);
 
-  const showIntro = !introComplete && (!authLoading || !session || !profile);
+  // Complete intro when auth is ready. No artificial delays.
+  useEffect(() => {
+    if (authReady && !introComplete) {
+      setIntroComplete(true);
+    }
+  }, [authReady, introComplete]);
+
+  const showIntro = !introComplete;
 
   return (
     <div className="relative min-h-dvh bg-background">
-      <MonssifIntro visible={showIntro} onFinish={() => setIntroComplete(true)} />
+      <MonssifIntro
+        visible={showIntro}
+        onFinish={() => setIntroComplete(true)}
+        isReady={authReady}
+      />
 
       {!showIntro && (
         <Routes>

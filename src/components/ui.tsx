@@ -452,7 +452,11 @@ export function EmptyState({
 export function LoadingState({ label = 'Chargement…' }: { label?: string }) {
   return (
     <div className="flex flex-col items-center justify-center gap-2.5 py-12" role="status" aria-label={label}>
-      <Loader2 className="h-6 w-6 animate-spin text-accent-foreground" aria-hidden style={{ animationDuration: '0.8s' }} />
+      <div className="cinematic-spinner relative h-6 w-6" aria-hidden>
+        <div className="absolute inset-0 rounded-full border-2 border-accent border-t-transparent" />
+        <div className="absolute inset-0 rounded-full border-2 border-accent/50" />
+        <div className="absolute inset-0 rounded-full border-2 border-accent/30" />
+      </div>
       <p className="text-sm text-muted-foreground">{label}</p>
     </div>
   );
