@@ -105,8 +105,8 @@ export function FileUpload({
       <div
         className={`flex flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed px-6 py-10 text-center transition-colors ${
           dragOver
-            ? 'border-brand-500 bg-brand-50 dark:bg-brand-500/10'
-            : 'border-line bg-surface-2 dark:border-night-line dark:bg-night-3'
+            ? 'border-primary bg-primary/10'
+            : 'border-border bg-secondary'
         }`}
         onDragOver={(e) => {
           e.preventDefault();
@@ -119,13 +119,13 @@ export function FileUpload({
           if (e.dataTransfer.files.length) addFiles(e.dataTransfer.files);
         }}
       >
-        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-lg shadow-brand-600/25">
+        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/20">
           <UploadCloud className="h-7 w-7" aria-hidden />
         </div>
-        <p className="text-sm font-semibold text-ink dark:text-white">
+        <p className="text-sm font-semibold text-foreground">
           Glissez vos fichiers ici ou cliquez pour parcourir
         </p>
-        <p className="text-xs text-slate-500 dark:text-slate-400">
+        <p className="text-xs text-muted-foreground">
           Formats acceptés : {allowed.map((e) => `.${e}`).join(', ')} · Max {maxSizeMb} Mo / fichier
         </p>
         <Button variant="outline" size="sm" onClick={() => inputRef.current?.click()} disabled={uploading}>
@@ -149,32 +149,32 @@ export function FileUpload({
           {pending.map((item, i) => (
             <li
               key={`${item.file.name}-${i}`}
-              className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-3 dark:border-night-line dark:bg-night-2"
+              className="flex items-center gap-3 rounded-xl border border-border bg-card p-3"
             >
               <FileIcon extension={getFileExtension(item.file.name)} mimeType={item.file.type} size="sm" />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold text-ink dark:text-white" dir="auto">
+                <p className="truncate text-sm font-semibold text-foreground" dir="auto">
                   {item.file.name}
                 </p>
-                <p className="text-xs text-slate-500 dark:text-slate-400">{formatBytes(item.file.size)}</p>
+                <p className="text-xs text-muted-foreground">{formatBytes(item.file.size)}</p>
                 {item.status === 'uploading' && <ProgressBar value={item.progress} className="mt-2" />}
                 {item.error && (
-                  <p className="mt-1 flex items-center gap-1 text-xs text-red-600 dark:text-red-400" role="alert">
+                  <p className="mt-1 flex items-center gap-1 text-xs text-destructive" role="alert">
                     <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden /> {item.error}
                   </p>
                 )}
                 {item.status === 'done' && (
-                  <p className="mt-1 flex items-center gap-1 text-xs text-emerald-600 dark:text-emerald-400">
+                  <p className="mt-1 flex items-center gap-1 text-xs text-success">
                     <CheckCircle2 className="h-3.5 w-3.5" aria-hidden /> Envoyé
                   </p>
                 )}
               </div>
               {item.status === 'uploading' ? (
-                <Loader2 className="h-5 w-5 shrink-0 animate-spin text-brand-500" aria-hidden />
+                <Loader2 className="h-5 w-5 shrink-0 animate-spin text-primary" aria-hidden />
               ) : (
                 <button
                   onClick={() => removeFile(i)}
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-500/10"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-accent/50 hover:text-destructive"
                   aria-label={`Retirer ${item.file.name}`}
                   disabled={uploading}
                 >
@@ -194,7 +194,7 @@ export function FileUpload({
           </Button>
         )}
         {allDone && !uploading && (
-          <p className="flex items-center gap-1.5 text-sm font-semibold text-emerald-600 dark:text-emerald-400">
+          <p className="flex items-center gap-1.5 text-sm font-semibold text-success">
             <CheckCircle2 className="h-5 w-5" aria-hidden /> Tous les fichiers ont été envoyés.
           </p>
         )}

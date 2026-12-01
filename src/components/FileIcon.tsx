@@ -25,31 +25,31 @@ export function FileIcon({
   const iconSizes = { sm: 'h-4 w-4', md: 'h-5 w-5', lg: 'h-7 w-7' };
 
   let Icon = File;
-  let bg = 'bg-slate-100 text-slate-500 dark:bg-slate-500/10 dark:text-slate-300';
+  let bg = 'bg-secondary text-muted-foreground';
   if (ext === 'pdf') {
     Icon = FileText;
-    bg = 'bg-red-50 text-red-500 dark:bg-red-500/10 dark:text-red-400';
+    bg = 'bg-destructive/10 text-destructive border border-destructive/20';
   } else if (['ppt', 'pptx'].includes(ext)) {
     Icon = Presentation;
-    bg = 'bg-orange-50 text-orange-500 dark:bg-orange-500/10 dark:text-orange-400';
+    bg = 'bg-warning/10 text-warning border border-warning/20';
   } else if (['doc', 'docx'].includes(ext)) {
     Icon = FileText;
-    bg = 'bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-400';
+    bg = 'bg-primary/10 text-primary border border-primary/20';
   } else if (['jpg', 'jpeg', 'png', 'webp', 'gif'].includes(ext) || mimeType?.startsWith('image/')) {
     Icon = FileImage;
-    bg = 'bg-emerald-50 text-emerald-500 dark:bg-emerald-500/10 dark:text-emerald-400';
+    bg = 'bg-success/10 text-success border border-success/20';
   } else if (['mp4', 'mov'].includes(ext) || mimeType?.startsWith('video/')) {
     Icon = FileVideo;
-    bg = 'bg-violet-50 text-violet-500 dark:bg-violet-500/10 dark:text-violet-400';
+    bg = 'bg-accent/10 text-accent-foreground border border-accent/20';
   } else if (['xls', 'xlsx', 'csv'].includes(ext)) {
     Icon = FileSpreadsheet;
-    bg = 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10';
+    bg = 'bg-secondary text-muted-foreground';
   } else if (['zip', 'rar'].includes(ext)) {
     Icon = FileArchive;
-    bg = 'bg-amber-50 text-amber-500 dark:bg-amber-500/10 dark:text-amber-400';
+    bg = 'bg-warning/10 text-warning border border-warning/20';
   } else if (ext === 'txt') {
     Icon = FileText;
-    bg = 'bg-slate-100 text-slate-600 dark:bg-slate-500/10 dark:text-slate-300';
+    bg = 'bg-secondary text-muted-foreground';
   }
 
   return (
