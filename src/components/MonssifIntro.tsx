@@ -112,13 +112,16 @@ export function MonssifIntro({ onFinish, visible, isReady }: MonssifIntroProps) 
 
       {/* Centered content */}
       <div className="flex flex-col items-center justify-center gap-4 text-center">
-        {/* MONSSIF wordmark */}
+        {/* MONSSIF wordmark + brand signature */}
         <div className="cinematic-wordmark flex flex-col items-center gap-1">
           <p className="text-4xl font-extrabold tracking-tighter text-foreground">
             MONSSIF
           </p>
           <p className="text-xs font-semibold tracking-widest text-muted-foreground uppercase">
             Classroom
+          </p>
+          <p className="text-[10px] font-medium tracking-[0.15em] text-muted-foreground/70 uppercase">
+            MONSSIF // DIGITAL LAB
           </p>
         </div>
 

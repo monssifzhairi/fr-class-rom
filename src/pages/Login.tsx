@@ -51,6 +51,9 @@ export function Login() {
             <p className="text-xs font-semibold tracking-widest text-muted-foreground uppercase">
               Classroom
             </p>
+            <p className="text-[10px] font-medium tracking-[0.15em] text-muted-foreground/70 uppercase">
+              MONSSIF // DIGITAL LAB
+            </p>
           </div>
         </div>
 

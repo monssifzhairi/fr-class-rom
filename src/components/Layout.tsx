@@ -80,7 +80,7 @@ export function Layout({ children }: { children: ReactNode }) {
     { to: '/assignments', label: t('assignments'), icon: <FileText className="h-5 w-5" aria-hidden />, roles: ['admin', 'teacher', 'student'] as UserRole[] },
     { to: '/submissions', label: t('submissions'), icon: <ClipboardCheck className="h-5 w-5" aria-hidden />, roles: ['admin', 'teacher'] as UserRole[] },
     { to: '/users', label: t('users'), icon: <Users className="h-5 w-5" aria-hidden />, roles: ['admin'] as UserRole[] },
-    { to: '/classes', label: t('classes'), icon: <School className="h-5 w-5" aria-hidden />, roles: ['admin'] as UserRole[] },
+    { to: '/classes', label: t('classes'), icon: <School className="h-5 w-5" aria-hidden />, roles: ['admin', 'teacher'] as UserRole[] },
     { to: '/audit', label: t('audit'), icon: <ScrollText className="h-5 w-5" aria-hidden />, roles: ['admin'] as UserRole[] },
     { to: '/settings', label: t('settings'), icon: <Settings className="h-5 w-5" aria-hidden />, roles: ['admin', 'teacher', 'student'] as UserRole[] },
   ].filter((item) => item.roles.includes(role));
