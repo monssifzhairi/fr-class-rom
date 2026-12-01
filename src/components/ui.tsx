@@ -1,8 +1,21 @@
 import { useEffect, useState, type ReactNode, type ButtonHTMLAttributes, type InputHTMLAttributes } from 'react';
-import { X, AlertCircle, CheckCircle2, Loader2, Inbox } from 'lucide-react';
+import {
+  X,
+  AlertCircle,
+  CheckCircle2,
+  Loader2,
+  Inbox,
+  ChevronRight,
+  ChevronLeft,
+  RefreshCw,
+} from 'lucide-react';
 import { cn } from '../lib/utils';
 
-// ---------- Button ----------
+/* ============================================================================
+   DESIGN TOKENS (applied via Tailwind classes)
+   ============================================================================ */
+
+/* ── Button ── */
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'outline';
   size?: 'sm' | 'md' | 'lg';
@@ -20,23 +33,25 @@ export function Button({
 }: ButtonProps) {
   const variants: Record<string, string> = {
     primary:
-      'bg-brand-600 text-white shadow-sm shadow-brand-600/25 hover:bg-brand-700 active:bg-brand-800 disabled:bg-brand-300',
+      'bg-accent-600 text-white shadow-sm shadow-accent-600/20 hover:bg-accent-700 active:bg-accent-800 disabled:bg-accent-200 disabled:text-white/60 disabled:shadow-none',
     secondary:
-      'bg-slate-100 text-slate-800 hover:bg-slate-200 dark:bg-night-3 dark:text-slate-100 dark:hover:bg-slate-700/60 disabled:opacity-50',
-    ghost: 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-night-3 disabled:opacity-50',
-    danger: 'bg-red-600 text-white hover:bg-red-700 disabled:opacity-50',
+      'bg-base-3 text-ink-2 hover:bg-base-hover dark:bg-inverse-3 dark:text-ink-2 dark:hover:bg-inverse-hover disabled:opacity-50 disabled:shadow-none',
+    ghost:
+      'text-ink-2 hover:bg-base-2 dark:text-ink-inverse-2 dark:hover:bg-inverse-3 disabled:opacity-50 disabled:shadow-none',
+    danger:
+      'bg-danger text-white hover:bg-danger/90 active:bg-danger/80 disabled:opacity-50 disabled:shadow-none',
     outline:
-      'border border-line bg-surface text-slate-700 hover:bg-surface-2 dark:border-night-line dark:bg-night-2 dark:text-slate-200 dark:hover:bg-night-3 disabled:opacity-50',
+      'border border-base-line bg-base text-ink hover:bg-base-2 dark:border-inverse-line dark:bg-inverse-2 dark:text-ink-inverse dark:hover:bg-inverse-3 disabled:opacity-50 disabled:shadow-none',
   };
   const sizes: Record<string, string> = {
-    sm: 'h-8 px-3 text-xs gap-1.5',
-    md: 'h-10 px-4 text-sm gap-2',
-    lg: 'h-12 px-6 text-base gap-2',
+    sm: 'h-9 px-3.5 text-sm gap-1.5',
+    md: 'h-11 px-5 text-sm font-semibold gap-2',
+    lg: 'h-13 px-7 text-base font-semibold gap-2',
   };
   return (
     <button
       className={cn(
-        'inline-flex items-center justify-center font-semibold rounded-xl transition-all duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:active:scale-100',
+        'inline-flex items-center justify-center font-semibold rounded-xl transition-colors duration-150 active:scale-95 disabled:cursor-not-allowed disabled:active:scale-100',
         variants[variant],
         sizes[size],
         className,
@@ -44,20 +59,23 @@ export function Button({
       disabled={disabled || loading}
       {...props}
     >
-      {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
+      {loading && (
+        <Loader2 className="h-4 w-4 animate-spin" aria-hidden style={{ animationDuration: '0.8s' }} />
+      )}
       {children}
     </button>
   );
 }
 
-// ---------- Card ----------
-export function Card({ className, children }: { className?: string; children: ReactNode }) {
+/* ── Card ── */
+export function Card({ className, style, children }: { className?: string; style?: React.CSSProperties; children: ReactNode }) {
   return (
     <div
       className={cn(
-        'rounded-2xl border border-line bg-surface shadow-[0_1px_3px_rgb(15_23_42/0.04)] dark:border-night-line dark:bg-night-2',
+        'rounded-xl border border-base-line bg-base shadow-xs dark:border-inverse-line dark:bg-inverse-2',
         className,
       )}
+      style={style}
     >
       {children}
     </div>
@@ -70,40 +88,32 @@ export function CardHeader({ className, children }: { className?: string; childr
 
 export function CardTitle({ className, children }: { className?: string; children: ReactNode }) {
   return (
-    <h3 className={cn('font-display text-base font-bold text-ink dark:text-white', className)}>
+    <h3 className={cn('font-display text-base font-semibold text-ink dark:text-ink-inverse tracking-tight', className)}>
       {children}
     </h3>
   );
 }
 
-// ---------- Badge ----------
+/* ── Badge ── */
 const badgeColors: Record<string, string> = {
-  submitted: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20 dark:bg-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-400/20',
-  reviewed: 'bg-brand-50 text-brand-700 ring-brand-600/20 dark:bg-brand-500/10 dark:text-brand-300 dark:ring-brand-400/20',
-  late: 'bg-red-50 text-red-700 ring-red-600/20 dark:bg-red-500/10 dark:text-red-300 dark:ring-red-400/20',
-  missing: 'bg-red-50 text-red-700 ring-red-600/20 dark:bg-red-500/10 dark:text-red-300 dark:ring-red-400/20',
-  pending: 'bg-amber-50 text-amber-700 ring-amber-600/20 dark:bg-amber-500/10 dark:text-amber-300 dark:ring-amber-400/20',
-  admin: 'bg-violet-50 text-violet-700 ring-violet-600/20 dark:bg-violet-500/10 dark:text-violet-300 dark:ring-violet-400/20',
-  teacher: 'bg-brand-50 text-brand-700 ring-brand-600/20 dark:bg-brand-500/10 dark:text-brand-300 dark:ring-brand-400/20',
-  student: 'bg-slate-100 text-slate-700 ring-slate-500/20 dark:bg-slate-500/10 dark:text-slate-300 dark:ring-slate-400/20',
-  active: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20 dark:bg-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-400/20',
-  inactive: 'bg-slate-100 text-slate-500 ring-slate-500/20 dark:bg-slate-500/10 dark:text-slate-400 dark:ring-slate-400/20',
-  neutral: 'bg-slate-100 text-slate-600 ring-slate-500/15 dark:bg-slate-500/10 dark:text-slate-300 dark:ring-slate-400/15',
+  submitted: 'bg-success-light text-success dark:bg-success/10 dark:text-success/400 border border-success/20 dark:border-success/30',
+  reviewed: 'bg-accent-50 text-accent-700 dark:bg-accent-900/10 dark:text-accent-300 dark:border-accent-700/30 border border-accent-200 dark:border-accent-800/30',
+  late: 'bg-danger-light text-danger dark:bg-danger/10 dark:text-danger/400 border border-danger/20 dark:border-danger/30',
+  missing: 'bg-danger-light text-danger dark:bg-danger/10 dark:text-danger/400 border border-danger/20 dark:border-danger/30',
+  pending: 'bg-base-3 text-ink-2 dark:bg-inverse-3 dark:text-ink-inverse-2 border border-base-line dark:border-inverse-line',
+  admin: 'bg-accent-50 text-accent-700 dark:bg-accent-900/10 dark:text-accent-300 dark:border-accent-700/30 border border-accent-200 dark:border-accent-800/30',
+  teacher: 'bg-accent-50 text-accent-700 dark:bg-accent-900/10 dark:text-accent-300 dark:border-accent-700/30 border border-accent-200 dark:border-accent-800/30',
+  student: 'bg-base-3 text-ink-2 dark:bg-inverse-3 dark:text-ink-inverse-2 border border-base-line dark:border-inverse-line',
+  active: 'bg-success-light text-success dark:bg-success/10 dark:text-success/400 border border-success/20 dark:border-success/30',
+  inactive: 'bg-base-3 text-ink-3 dark:bg-inverse-3 dark:text-ink-inverse-2 border border-base-line dark:border-inverse-line',
+  neutral: 'bg-base-3 text-ink-3 dark:bg-inverse-3 dark:text-ink-inverse-2 border border-base-line dark:border-inverse-line',
 };
 
-export function Badge({
-  tone = 'neutral',
-  className,
-  children,
-}: {
-  tone?: string;
-  className?: string;
-  children: ReactNode;
-}) {
+export function Badge({ tone = 'neutral', className, children }: { tone?: string; className?: string; children: ReactNode }) {
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset',
+        'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ring-1 ring-inset',
         badgeColors[tone] ?? badgeColors.neutral,
         className,
       )}
@@ -113,7 +123,7 @@ export function Badge({
   );
 }
 
-// ---------- Input ----------
+/* ── Input ── */
 interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: string;
   error?: string;
@@ -125,26 +135,26 @@ export function Input({ label, error, hint, className, id, ...props }: InputProp
   return (
     <div className={cn('flex flex-col gap-1.5', className)}>
       {label && (
-        <label htmlFor={inputId} className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+        <label htmlFor={inputId} className="text-sm font-semibold text-ink-2 dark:text-ink-inverse-2">
           {label}
         </label>
       )}
       <input
         id={inputId}
         className={cn(
-          'h-11 w-full rounded-xl border bg-surface px-3.5 text-sm text-ink placeholder:text-slate-400 transition-colors',
-          'border-line focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20',
-          'dark:border-night-line dark:bg-night-2 dark:text-white dark:placeholder:text-slate-500',
-          error && 'border-red-400 focus:border-red-500 focus:ring-red-500/20',
+          'h-11 w-full rounded-lg border bg-base px-3.5 text-sm text-ink placeholder:text-ink-3 transition-colors',
+          'border-base-line focus:border-accent-500 focus:outline-none focus:ring-1 focus:ring-accent-500',
+          'dark:border-inverse-line dark:bg-inverse-3 dark:text-ink-inverse dark:placeholder:text-ink-3',
+          error && 'border-danger focus:border-danger focus:ring-danger/20',
         )}
         {...props}
       />
       {error && (
-        <p className="flex items-center gap-1 text-xs text-red-600 dark:text-red-400" role="alert">
-          <AlertCircle className="h-3.5 w-3.5" aria-hidden /> {error}
+        <p className="flex items-center gap-1 text-xs text-danger dark:text-danger/90" role="alert">
+          <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden /> {error}
         </p>
       )}
-      {hint && !error && <p className="text-xs text-slate-500 dark:text-slate-400">{hint}</p>}
+      {hint && !error && <p className="text-xs text-ink-3 dark:text-ink-inverse-2">{hint}</p>}
     </div>
   );
 }
@@ -154,21 +164,18 @@ export function Textarea({
   className,
   id,
   ...props
-}: {
-  label?: string;
-  className?: string;
-} & React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
+}: { label?: string; className?: string } & React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
   const inputId = id ?? label?.toLowerCase().replace(/\s+/g, '-');
   return (
     <div className={cn('flex flex-col gap-1.5', className)}>
       {label && (
-        <label htmlFor={inputId} className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+        <label htmlFor={inputId} className="text-sm font-semibold text-ink-2 dark:text-ink-inverse-2">
           {label}
         </label>
       )}
       <textarea
         id={inputId}
-        className="w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-slate-400 transition-colors focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-night-line dark:bg-night-2 dark:text-white dark:placeholder:text-slate-500"
+        className="w-full rounded-lg border border-base-line bg-base px-3.5 py-3 text-sm text-ink placeholder:text-ink-3 transition-colors focus:border-accent-500 focus:outline-none focus:ring-1 focus:ring-accent-500 dark:border-inverse-line dark:bg-inverse-3 dark:text-ink-inverse dark:placeholder:text-ink-inverse-2"
         {...props}
       />
     </div>
@@ -181,22 +188,18 @@ export function Select({
   id,
   children,
   ...props
-}: {
-  label?: string;
-  className?: string;
-  children: ReactNode;
-} & React.SelectHTMLAttributes<HTMLSelectElement>) {
+}: { label?: string; className?: string; children: ReactNode } & React.SelectHTMLAttributes<HTMLSelectElement>) {
   const inputId = id ?? label?.toLowerCase().replace(/\s+/g, '-');
   return (
     <div className={cn('flex flex-col gap-1.5', className)}>
       {label && (
-        <label htmlFor={inputId} className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+        <label htmlFor={inputId} className="text-sm font-semibold text-ink-2 dark:text-ink-inverse-2">
           {label}
         </label>
       )}
       <select
         id={inputId}
-        className="h-11 w-full rounded-xl border border-line bg-surface px-3.5 text-sm text-ink transition-colors focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-night-line dark:bg-night-2 dark:text-white"
+        className="h-11 w-full rounded-lg border border-base-line bg-base px-3.5 text-sm text-ink transition-colors focus:border-accent-500 focus:outline-none focus:ring-1 focus:ring-accent-500 dark:border-inverse-line dark:bg-inverse-3 dark:text-ink-inverse"
         {...props}
       >
         {children}
@@ -205,7 +208,7 @@ export function Select({
   );
 }
 
-// ---------- Modal ----------
+/* ── Modal ── */
 export function Modal({
   open,
   onClose,
@@ -221,9 +224,7 @@ export function Modal({
 }) {
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
     document.addEventListener('keydown', onKey);
     document.body.style.overflow = 'hidden';
     return () => {
@@ -235,30 +236,30 @@ export function Modal({
   if (!open) return null;
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-label={title}
     >
       <button
-        className="absolute inset-0 bg-slate-950/50 backdrop-blur-[2px] animate-fade-in"
+        className="absolute inset-0 bg-ink/40 backdrop-blur-sm animate-fade-in"
         onClick={onClose}
         aria-label="Fermer"
       />
       <div
         className={cn(
-          'relative w-full max-h-[92dvh] overflow-y-auto rounded-t-3xl bg-surface shadow-2xl animate-scale-in dark:bg-night-2 sm:rounded-3xl',
+          'relative w-full max-h-[90dvh] overflow-y-auto rounded-2xl bg-base shadow-xl animate-slide-up dark:bg-inverse-2 sm:rounded-2xl sm:max-w-md',
           maxWidth,
         )}
       >
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-line bg-surface/95 px-5 py-4 backdrop-blur dark:border-night-line dark:bg-night-2/95">
-          <h2 className="font-display text-lg font-bold text-ink dark:text-white">{title}</h2>
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-base-line bg-base/95 px-5 py-3.5 backdrop-blur-sm dark:border-inverse-line dark:bg-inverse-2/95">
+          <h2 className="font-display text-sm font-semibold text-ink dark:text-ink-inverse tracking-tight">{title}</h2>
           <button
             onClick={onClose}
-            className="flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-night-3"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink-3 hover:bg-base-2 dark:text-ink-inverse-2 dark:hover:bg-inverse-3"
             aria-label="Fermer"
           >
-            <X className="h-5 w-5" aria-hidden />
+            <X className="h-4 w-4" aria-hidden />
           </button>
         </div>
         <div className="p-5">{children}</div>
@@ -267,7 +268,7 @@ export function Modal({
   );
 }
 
-// ---------- Toast ----------
+/* ── Toast ── */
 export interface ToastItem {
   id: number;
   message: string;
@@ -276,19 +277,19 @@ export interface ToastItem {
 
 export function Toasts({ toasts }: { toasts: ToastItem[] }) {
   return (
-    <div className="pointer-events-none fixed bottom-20 left-1/2 z-[60] flex w-full max-w-sm -translate-x-1/2 flex-col gap-2 px-4 sm:bottom-6" aria-live="polite">
+    <div className="pointer-events-none fixed bottom-[100px] left-1/2 z-[70] flex w-full max-w-xs -translate-x-1/2 flex-col gap-2 px-4 sm:bottom-6 sm:max-w-sm" aria-live="polite">
       {toasts.map((toast) => (
         <div
           key={toast.id}
           className={cn(
-            'pointer-events-auto flex items-center gap-2.5 rounded-2xl px-4 py-3 text-sm font-medium shadow-lg animate-fade-up',
-            toast.type === 'success' && 'bg-emerald-600 text-white',
-            toast.type === 'error' && 'bg-red-600 text-white',
-            toast.type === 'info' && 'bg-slate-900 text-white dark:bg-night-3',
+            'pointer-events-auto flex items-center gap-2.5 rounded-lg px-3.5 py-2.5 text-sm font-medium shadow-md animate-slide-up border',
+            toast.type === 'success' && 'bg-success text-white border-success/30',
+            toast.type === 'error' && 'bg-danger text-white border-danger/30',
+            toast.type === 'info' && 'bg-accent-600 text-white border-accent-500/30',
           )}
         >
-          {toast.type === 'success' && <CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden />}
-          {toast.type === 'error' && <AlertCircle className="h-5 w-5 shrink-0" aria-hidden />}
+          {toast.type === 'success' && <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden />}
+          {toast.type === 'error' && <AlertCircle className="h-4 w-4 shrink-0" aria-hidden />}
           <span>{toast.message}</span>
         </div>
       ))}
@@ -307,7 +308,7 @@ export function useToasts() {
   return { toasts, push };
 }
 
-// ---------- Empty / Loading / Error states ----------
+/* ── Empty state ── */
 export function EmptyState({
   icon,
   title,
@@ -320,53 +321,64 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-3 px-6 py-14 text-center">
-      <div className="flex h-16 w-16 items-center justify-center rounded-3xl bg-brand-50 text-brand-500 dark:bg-brand-500/10">
-        {icon ?? <Inbox className="h-8 w-8" aria-hidden />}
+    <div className="flex flex-col items-center justify-center gap-2.5 px-8 py-16 text-center">
+      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-accent-50 text-accent-600 dark:bg-accent-900/20 dark:text-accent-400">
+        {icon ?? <Inbox className="h-6 w-6" aria-hidden />}
       </div>
-      <h3 className="font-display text-lg font-bold text-ink dark:text-white">{title}</h3>
-      {text && <p className="max-w-sm text-sm text-slate-500 dark:text-slate-400">{text}</p>}
+      <h3 className="font-display text-lg font-semibold text-ink dark:text-ink-inverse tracking-tight">{title}</h3>
+      {text && <p className="max-w-sm text-sm text-ink-3 dark:text-ink-inverse-2">{text}</p>}
       {action}
     </div>
   );
 }
 
+/* ── Skeleton ── */
 export function Skeleton({ className }: { className?: string }) {
-  return <div className={cn('skeleton rounded-xl', className)} aria-hidden />;
+  return (
+    <div
+      className={cn(
+        'animate-pulse rounded-lg bg-base-2 dark:bg-inverse-3',
+        className,
+      )}
+      aria-hidden
+    />
+  );
 }
 
+/* ── Loading ── */
 export function LoadingState({ label = 'Chargement…' }: { label?: string }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-3 py-16" role="status" aria-label={label}>
-      <Loader2 className="h-8 w-8 animate-spin text-brand-500" aria-hidden />
-      <p className="text-sm text-slate-500 dark:text-slate-400">{label}</p>
+    <div className="flex flex-col items-center justify-center gap-2.5 py-12" role="status" aria-label={label}>
+      <Loader2 className="h-6 w-6 animate-spin text-accent-600" aria-hidden style={{ animationDuration: '0.8s' }} />
+      <p className="text-sm text-ink-3 dark:text-ink-inverse-2">{label}</p>
     </div>
   );
 }
 
+/* ── Error state ── */
 export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-3 px-6 py-14 text-center">
-      <div className="flex h-16 w-16 items-center justify-center rounded-3xl bg-red-50 text-red-500 dark:bg-red-500/10">
-        <AlertCircle className="h-8 w-8" aria-hidden />
+    <div className="flex flex-col items-center justify-center gap-2.5 px-6 py-14 text-center">
+      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-danger/10 text-danger dark:bg-danger/20">
+        <AlertCircle className="h-7 w-7" aria-hidden />
       </div>
-      <p className="max-w-sm text-sm text-slate-600 dark:text-slate-300">{message}</p>
+      <p className="max-w-sm text-sm text-ink-3 dark:text-ink-inverse-2">{message}</p>
       {onRetry && (
         <Button variant="outline" size="sm" onClick={onRetry}>
-          Réessayer
+          <RefreshCw className="h-4 w-4" aria-hidden /> Réessayer
         </Button>
       )}
     </div>
   );
 }
 
-// ---------- Stat card ----------
+/* ── Stat card ── */
 export function StatCard({
   icon,
   label,
   value,
   sub,
-  accent = 'bg-brand-500',
+  accent = 'text-accent-600',
 }: {
   icon: ReactNode;
   label: string;
@@ -375,16 +387,16 @@ export function StatCard({
   accent?: string;
 }) {
   return (
-    <Card className="p-5">
+    <Card className="p-4">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-sm font-medium text-slate-500 dark:text-slate-400">{label}</p>
-          <p className="mt-1 font-display text-3xl font-extrabold tracking-tight text-ink dark:text-white">
+          <p className="text-xs font-semibold text-ink-3 dark:text-ink-inverse-2 uppercase tracking-wider">{label}</p>
+          <p className="mt-0.5 font-display text-2xl font-extrabold tracking-tight text-ink dark:text-ink-inverse">
             {value}
           </p>
-          {sub && <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{sub}</p>}
+          {sub && <p className="mt-1 text-xs text-ink-3 dark:text-ink-inverse-2">{sub}</p>}
         </div>
-        <div className={cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-white', accent)}>
+        <div className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-white', accent.replace('text-', 'bg-') + '/90')}>
           {icon}
         </div>
       </div>
@@ -392,7 +404,7 @@ export function StatCard({
   );
 }
 
-// ---------- Avatar ----------
+/* ── Avatar ── */
 export function Avatar({ name, size = 'md' }: { name: string; size?: 'sm' | 'md' | 'lg' }) {
   const initials = name
     .trim()
@@ -400,15 +412,11 @@ export function Avatar({ name, size = 'md' }: { name: string; size?: 'sm' | 'md'
     .slice(0, 2)
     .map((w) => w[0]?.toUpperCase() ?? '')
     .join('');
-  const sizes = {
-    sm: 'h-8 w-8 text-xs',
-    md: 'h-10 w-10 text-sm',
-    lg: 'h-14 w-14 text-lg',
-  };
+  const sizes = { sm: 'h-7 w-7 text-[10px]', md: 'h-9 w-9 text-xs', lg: 'h-12 w-12 text-sm' };
   return (
     <div
       className={cn(
-        'flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-violet-500 font-bold text-white',
+        'flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-accent-500 via-accent-600 to-violet-600 font-bold text-white',
         sizes[size],
       )}
       aria-hidden
@@ -418,20 +426,47 @@ export function Avatar({ name, size = 'md' }: { name: string; size?: 'sm' | 'md'
   );
 }
 
-// ---------- Progress bar ----------
+/* ── Progress bar ── */
 export function ProgressBar({ value, className }: { value: number; className?: string }) {
   return (
     <div
-      className={cn('h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-night-3', className)}
+      className={cn('h-1.5 w-full overflow-hidden rounded-full bg-base-2 dark:bg-inverse-3', className)}
       role="progressbar"
       aria-valuenow={value}
       aria-valuemin={0}
       aria-valuemax={100}
     >
-      <div
-        className="h-full rounded-full bg-gradient-to-r from-brand-500 to-violet-500 transition-all duration-300"
-        style={{ width: `${Math.min(100, Math.max(0, value))}%` }}
-      />
+      <div className="h-full rounded-full bg-gradient-to-r from-accent-500 to-violet-600 transition-all duration-300" style={{ width: `${Math.min(100, Math.max(0, value))}%` }} />
+    </div>
+  );
+}
+
+/* ── Section header ── */
+export function SectionHeader({ title, subtitle, action }: { title: string; subtitle?: string; action?: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-0.5">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="font-display text-xl font-extrabold tracking-tight text-ink dark:text-ink-inverse">{title}</h2>
+        {action}
+      </div>
+      {subtitle && <p className="text-sm text-ink-3 dark:text-ink-inverse-2">{subtitle}</p>}
+    </div>
+  );
+}
+
+/* ── Chevron ── */
+export function Chevron({ direction = 'right' }: { direction?: 'left' | 'right' }) {
+  return direction === 'left' ? <ChevronLeft className="h-4 w-4" aria-hidden /> : <ChevronRight className="h-4 w-4" aria-hidden />;
+}
+
+/* ── Link button (for nav) ── */
+export function NavLinkItem({ active, children }: { active: boolean; children: ReactNode }) {
+  return (
+    <div className={cn(
+      'flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+      active ? 'bg-accent-600 text-white shadow-sm shadow-accent-600/20' : 'text-ink-2 hover:bg-base-2 dark:text-ink-inverse-2 dark:hover:bg-inverse-3',
+    )}>
+      {children}
     </div>
   );
 }

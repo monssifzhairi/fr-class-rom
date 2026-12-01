@@ -5,13 +5,11 @@ import {
   Clock3,
   CheckCircle2,
   AlertTriangle,
-  Star,
   MessageSquare,
   RefreshCw,
   Eye,
   Download,
-  History,
-  CalendarClock,
+  Star,
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
@@ -25,6 +23,7 @@ import {
   LoadingState,
   Modal,
   StatCard,
+  SectionHeader,
   useToasts,
   Toasts,
 } from '../components/ui';
@@ -34,6 +33,7 @@ import { FileIcon } from '../components/FileIcon';
 import { formatBytes, formatDate, isOverdue, timeUntil } from '../lib/constants';
 import { downloadFile } from '../lib/upload';
 import type { Assignment, Submission, SubmissionFile, Feedback, AppSettings } from '../lib/types';
+import { cn } from '../lib/utils';
 
 interface Row {
   assignment: Assignment;
@@ -52,59 +52,49 @@ export function StudentDashboard() {
   const [error, setError] = useState<string | null>(null);
   const [uploadTarget, setUploadTarget] = useState<Assignment | null>(null);
   const [previewFile, setPreviewFile] = useState<SubmissionFile | null>(null);
-  const [uploadError, setUploadError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     if (!profile) return;
     setLoading(true);
     setError(null);
     try {
-      const { data: assignments, error: aError } = await supabase
-        .from('assignments')
-        .select('*')
-        .eq('class_id', profile.class_id ?? '')
-        .order('deadline', { ascending: true, nullsFirst: false });
-      if (aError) throw new Error(aError.message);
+      const [aRes, sRes, settingsRes] = await Promise.all([
+        supabase.from('assignments').select('*').eq('class_id', profile.class_id ?? '').order('deadline', { ascending: true, nullsFirst: false }),
+        supabase.from('submissions').select('*').eq('student_id', profile.id),
+        supabase.from('app_settings').select('*'),
+      ]);
 
-      const { data: submissions, error: sError } = await supabase
-        .from('submissions')
-        .select('*')
-        .eq('student_id', profile.id);
-      if (sError) throw new Error(sError.message);
+      if (aRes.error) throw new Error(aRes.error.message);
+      if (sRes.error) throw new Error(sRes.error.message);
 
-      const submissionIds = (submissions ?? []).map((s) => s.id);
+      const assignments = (aRes.data ?? []) as Assignment[];
+      const submissions = (sRes.data ?? []) as Submission[];
+      const submissionIds = submissions.map((s) => s.id);
+
       let files: SubmissionFile[] = [];
       let feedbacks: Feedback[] = [];
       if (submissionIds.length > 0) {
-        const { data: fData } = await supabase
-          .from('submission_files')
-          .select('*')
-          .in('submission_id', submissionIds)
-          .order('uploaded_at', { ascending: false });
-        files = (fData ?? []) as SubmissionFile[];
-        const { data: fbData } = await supabase
-          .from('feedback')
-          .select('*')
-          .in('submission_id', submissionIds);
-        feedbacks = (fbData ?? []) as Feedback[];
+        const [fRes, fbRes] = await Promise.all([
+          supabase.from('submission_files').select('*').in('submission_id', submissionIds).order('uploaded_at', { ascending: false }),
+          supabase.from('feedback').select('*').in('submission_id', submissionIds),
+        ]);
+        files = (fRes.data ?? []) as SubmissionFile[];
+        feedbacks = (fbRes.data ?? []) as Feedback[];
       }
 
-      const { data: settingsData } = await supabase.from('app_settings').select('*');
-      if (settingsData) {
-        const map = Object.fromEntries(settingsData.map((s) => [s.key, s.value]));
-        setSettings({
-          max_file_size_mb: Number(map.max_file_size_mb ?? 50),
-          allowed_extensions: Array.isArray(map.allowed_extensions) ? map.allowed_extensions : [],
-          upload_enabled: map.upload_enabled !== false,
-          class_name: String(map.class_name ?? 'Monssif Classroom'),
-        });
-      }
+      const settingsMap = Object.fromEntries((settingsRes.data ?? []).map((s) => [s.key, s.value]));
+      setSettings({
+        max_file_size_mb: Number(settingsMap.max_file_size_mb ?? 50),
+        allowed_extensions: Array.isArray(settingsMap.allowed_extensions) ? settingsMap.allowed_extensions : [],
+        upload_enabled: settingsMap.upload_enabled !== false,
+        class_name: String(settingsMap.class_name ?? 'Monssif Classroom'),
+      });
 
-      const built: Row[] = (assignments ?? []).map((a) => {
-        const sub = (submissions ?? []).find((s) => s.assignment_id === a.id) ?? null;
+      const built: Row[] = assignments.map((a) => {
+        const sub = submissions.find((s) => s.assignment_id === a.id) ?? null;
         return {
-          assignment: a as Assignment,
-          submission: sub as Submission | null,
+          assignment: a,
+          submission: sub,
           files: sub ? files.filter((f) => f.submission_id === sub.id) : [],
           feedback: sub ? (feedbacks.find((f) => f.submission_id === sub.id) ?? null) : null,
         };
@@ -117,9 +107,7 @@ export function StudentDashboard() {
     }
   }, [profile, t]);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  useEffect(() => { void load(); }, [load]);
 
   if (loading) return <LoadingState />;
   if (error) return <ErrorState message={error} onRetry={() => void load()} />;
@@ -144,13 +132,6 @@ export function StudentDashboard() {
     return { tone: 'submitted', label: t('submitted') };
   };
 
-  const handleUploadComplete = () => {
-    push(t('uploadSuccess'));
-    setUploadTarget(null);
-    setUploadError(null);
-    void load();
-  };
-
   const handleDownload = async (file: SubmissionFile) => {
     try {
       await downloadFile(file.file_path, file.file_name);
@@ -160,205 +141,178 @@ export function StudentDashboard() {
   };
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <Toasts toasts={toasts} />
 
       {/* Welcome */}
-      <div className="overflow-hidden rounded-3xl bg-gradient-to-br from-brand-700 via-brand-600 to-violet-700 p-6 text-white shadow-lg shadow-brand-600/20 sm:p-8">
-        <p className="text-sm font-semibold uppercase tracking-[0.16em] text-brand-200">{t('tagline')}</p>
-        <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
+      <section className="overflow-hidden rounded-2xl border border-accent-200/50 bg-gradient-to-br from-accent-600 via-accent-700 to-accent-900 p-5 text-white shadow-lg shadow-accent-600/20 sm:p-7">
+        <div className="flex items-center gap-2">
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-accent-100/80">{t('tagline')}</p>
+        </div>
+        <h1 className="mt-1 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
           {t('welcome')}, <span dir="auto">{profile?.display_name}</span>
         </h1>
-        <p className="mt-2 max-w-xl text-brand-100">
+        <p className="mt-2 max-w-md text-accent-100/90">
           {submitted}/{total} {t('totalSubmissions').toLowerCase()} · {reviewed} {t('reviewed').toLowerCase()}
         </p>
-        <div className="mt-5 max-w-md">
-          <div className="h-2.5 overflow-hidden rounded-full bg-white/20">
-            <div
-              className="h-full rounded-full bg-amber-400 transition-all duration-500"
-              style={{ width: `${progress}%` }}
-            />
+        <div className="mt-4 max-w-xs">
+          <div className="h-1.5 overflow-hidden rounded-full bg-white/20">
+            <div className="h-full rounded-full bg-gradient-to-r from-accent-400 to-violet-500 transition-all duration-500" style={{ width: `${progress}%` }} />
           </div>
-          <p className="mt-2 text-xs font-semibold text-brand-100">{progress}%</p>
+          <p className="mt-1 text-xs font-semibold text-accent-100">{progress}% {t('completed')}</p>
         </div>
-      </div>
+      </section>
 
       {/* Stats */}
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      <div className="grid gap-3 sm:gap-4 lg:grid-cols-4">
         <StatCard
-          icon={<FileText className="h-5 w-5" aria-hidden />}
+          icon={<FileText className="h-4 w-4" aria-hidden />}
           label={t('totalAssignments')}
           value={String(total)}
-          accent="bg-brand-600"
+          accent="text-accent-600"
         />
         <StatCard
-          icon={<CheckCircle2 className="h-5 w-5" aria-hidden />}
+          icon={<CheckCircle2 className="h-4 w-4" aria-hidden />}
           label={t('submitted')}
           value={String(submitted)}
-          accent="bg-emerald-500"
+          accent="text-success"
         />
         <StatCard
-          icon={<AlertTriangle className="h-5 w-5" aria-hidden />}
+          icon={<AlertTriangle className="h-4 w-4" aria-hidden />}
           label={t('late')}
           value={String(late + overdue)}
-          accent="bg-red-500"
+          accent="text-danger"
         />
         <StatCard
-          icon={<Star className="h-5 w-5" aria-hidden />}
+          icon={<Star className="h-4 w-4" aria-hidden />}
           label={t('grade')}
           value={avgGrade}
           sub={t('gradeOutOf')}
-          accent="bg-amber-500"
+          accent="text-warning"
         />
       </div>
 
       {!uploadsEnabled && (
-        <div className="flex gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-200">
-          <AlertTriangle className="h-5 w-5 shrink-0" aria-hidden />
+        <div className="flex items-center gap-2 rounded-lg border border-warning-light/50 bg-warning-light/50 p-3 text-xs text-warning/90 dark:border-warning/30 dark:bg-warning/10 dark:text-warning/70">
+          <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden />
           <p>{t('uploadDisabled')}</p>
         </div>
       )}
 
       {/* Assignments */}
       <section aria-label={t('assignments')}>
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="font-display text-xl font-extrabold tracking-tight text-ink dark:text-white">
-            {t('assignments')}
-          </h2>
+        <SectionHeader title={t('assignments')} subtitle={t('deadline')} action={
           <Button variant="ghost" size="sm" onClick={() => void load()}>
-            <RefreshCw className="h-4 w-4" aria-hidden /> {t('retry')}
+            <RefreshCw className="h-3.5 w-3.5" aria-hidden /> {t('retry')}
           </Button>
-        </div>
+        } />
 
         {rows.length === 0 ? (
           <Card>
             <EmptyState
-              icon={<FileText className="h-8 w-8" aria-hidden />}
+              icon={<FileText className="h-6 w-6" aria-hidden />}
               title={t('noAssignments')}
               text={t('emptyStateText')}
             />
           </Card>
         ) : (
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-2">
             {rows.map((row, i) => {
               const status = statusOf(row);
               const closed = isOverdue(row.assignment.deadline);
               const canUpload = uploadsEnabled && row.assignment.is_active && !closed;
               return (
-                <Card key={row.assignment.id} className="animate-fade-up p-5" >
-                  <div className="flex flex-col gap-4" style={{ animationDelay: `${i * 40}ms` }}>
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div className="min-w-0 flex-1">
-                        <h3 className="font-display text-lg font-bold text-ink dark:text-white" dir="auto">
-                          {row.assignment.title}
-                        </h3>
+                <Card key={row.assignment.id} className="group animate-fade-up p-0" style={{ animationDelay: `${i * 30}ms` }}>
+                  <div className="overflow-hidden rounded-xl border border-base-line bg-base dark:border-inverse-line dark:bg-inverse-2">
+                    <div className="grid grid-cols-2 gap-0 px-4 py-4 sm:grid-cols-4 sm:px-5 sm:py-5">
+                      <div className="min-w-0">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-ink-3 dark:text-ink-inverse-2">{t('topic')}</p>
+                        <h3 className="font-display text-base font-bold text-ink dark:text-ink-inverse tracking-tight" dir="auto">{row.assignment.title}</h3>
                         {row.assignment.description && (
-                          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400" dir="auto">
-                            {row.assignment.description}
-                          </p>
+                          <p className="mt-1 text-[11px] text-ink-3 dark:text-ink-inverse-2 line-clamp-2" dir="auto">{row.assignment.description}</p>
                         )}
-                        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
-                          <span className="inline-flex items-center gap-1.5">
-                            <CalendarClock className="h-4 w-4" aria-hidden />
-                            {t('deadline')} : {formatDate(row.assignment.deadline, true)}
-                            {row.assignment.deadline && (
-                              <span className={closed ? 'font-bold text-red-600 dark:text-red-400' : 'font-semibold'}>
-                                ({timeUntil(row.assignment.deadline)})
-                              </span>
-                            )}
-                          </span>
-                          <span>
-                            {t('maxSize')} : {row.assignment.max_file_size_mb} Mo
-                          </span>
-                        </div>
                       </div>
-                      <Badge tone={status.tone}>{status.label}</Badge>
+                      <div className="flex items-end justify-end gap-2">
+                        <Badge tone={status.tone}>{status.label}</Badge>
+                      </div>
+                      <div className="flex flex-col items-end gap-1">
+                        <p className="text-[11px] font-bold text-ink dark:text-ink-inverse" dir="auto">
+                          {formatDate(row.assignment.deadline, true)}
+                        </p>
+                        <span className={cn('text-[10px] font-medium', closed ? 'text-danger' : 'text-ink-3 dark:text-ink-inverse-2')}>
+                          {closed ? t('closed') : timeUntil(row.assignment.deadline)}
+                        </span>
+                      </div>
+                      <div className="flex items-end justify-end gap-2">
+                        {canUpload ? (
+                          <Button size="sm" onClick={() => setUploadTarget(row.assignment)} className="px-3">
+                            <UploadCloud className="h-3.5 w-3.5" aria-hidden /> {t('upload')}
+                          </Button>
+                        ) : (
+                          <p className="text-[10px] text-ink-3 dark:text-ink-inverse-2">{closed ? t('deadlinePassed') : t('uploadDisabled')}</p>
+                        )}
+                      </div>
                     </div>
 
                     {/* Files */}
                     {row.files.length > 0 && (
-                      <ul className="flex flex-col gap-2">
+                      <div className="border-t border-base-line divide-y divide-base-line px-4 py-3 dark:border-inverse-line dark:divide-inverse-line">
                         {row.files.map((file) => (
-                          <li
-                            key={file.id}
-                            className="flex items-center gap-3 rounded-xl bg-surface-2 px-3 py-2.5 dark:bg-night-3"
-                          >
+                          <div key={file.id} className="flex items-center gap-2.5">
                             <FileIcon extension={file.file_extension} mimeType={file.mime_type} size="sm" />
                             <div className="min-w-0 flex-1">
-                              <p className="truncate text-sm font-semibold text-ink dark:text-white" dir="auto">
-                                {file.file_name}
-                              </p>
-                              <p className="text-xs text-slate-500 dark:text-slate-400">
-                                {formatBytes(file.file_size)} · {formatDate(file.uploaded_at, true)}
-                              </p>
+                              <p className="truncate text-sm font-semibold text-ink dark:text-ink-inverse" dir="auto">{file.file_name}</p>
+                              <p className="text-[10px] text-ink-3 dark:text-ink-inverse-2">{formatBytes(file.file_size)}</p>
                             </div>
-                            <button
-                              onClick={() => setPreviewFile(file)}
-                              className="flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-200 dark:text-slate-400 dark:hover:bg-slate-700/60"
-                              aria-label={`${t('preview')} ${file.file_name}`}
-                            >
-                              <Eye className="h-5 w-5" aria-hidden />
+                            <button onClick={() => setPreviewFile(file)} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-ink-3 hover:bg-base-2 dark:text-ink-inverse-2 dark:hover:bg-inverse-3" aria-label={`${t('preview')} ${file.file_name}`}>
+                              <Eye className="h-4 w-4" aria-hidden />
                             </button>
-                            <button
-                              onClick={() => void handleDownload(file)}
-                              className="flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-200 dark:text-slate-400 dark:hover:bg-slate-700/60"
-                              aria-label={`${t('download')} ${file.file_name}`}
-                            >
-                              <Download className="h-5 w-5" aria-hidden />
+                            <button onClick={() => void handleDownload(file)} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-ink-3 hover:bg-base-2 dark:text-ink-inverse-2 dark:hover:bg-inverse-3" aria-label={`${t('download')} ${file.file_name}`}>
+                              <Download className="h-4 w-4" aria-hidden />
                             </button>
-                          </li>
+                          </div>
                         ))}
-                      </ul>
+                      </div>
                     )}
 
                     {/* Feedback */}
                     {row.feedback && (
-                      <div className="rounded-2xl border border-brand-100 bg-brand-50 p-4 dark:border-brand-500/20 dark:bg-brand-500/10">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <MessageSquare className="h-4 w-4 text-brand-600 dark:text-brand-400" aria-hidden />
-                          <p className="text-sm font-bold text-brand-800 dark:text-brand-200">{t('feedback')}</p>
+                      <div className="border-t border-accent-100/50 bg-accent-50/50 px-4 py-3 dark:border-accent-900/30 dark:bg-accent-900/10">
+                        <div className="flex items-center gap-1.5">
+                          <MessageSquare className="h-3.5 w-3.5 text-accent-600 dark:text-accent-400" aria-hidden />
+                          <p className="text-[11px] font-bold text-accent-700 dark:text-accent-300">{t('feedback')}</p>
                           {row.feedback.grade !== null && (
-                            <span className="rounded-full bg-brand-600 px-2.5 py-0.5 text-xs font-bold text-white">
-                              {row.feedback.grade} / 20
-                            </span>
+                            <span className="rounded-full bg-accent-600 px-2 py-0.5 text-[10px] font-bold text-white">{row.feedback.grade} / 20</span>
                           )}
                         </div>
                         {row.feedback.comment && (
-                          <p className="mt-2 text-sm text-slate-700 dark:text-slate-200" dir="auto">
-                            {row.feedback.comment}
-                          </p>
+                          <p className="mt-1 text-sm text-slate-700 dark:text-slate-200" dir="auto">{row.feedback.comment}</p>
                         )}
                       </div>
                     )}
+                  </div>
 
-                    {/* Actions */}
-                    <div className="flex flex-wrap items-center gap-2">
-                      {row.submission ? (
-                        canUpload ? (
-                          <Button size="sm" onClick={() => setUploadTarget(row.assignment)}>
-                            <RefreshCw className="h-4 w-4" aria-hidden /> {t('replace')}
-                          </Button>
-                        ) : (
-                          <p className="text-xs text-slate-500 dark:text-slate-400">
-                            {closed ? t('deadlinePassed') : t('uploadDisabled')}
-                          </p>
-                        )
-                      ) : canUpload ? (
+                  <div className="px-4 py-3 flex items-center justify-between gap-2 sm:px-5 sm:py-4">
+                    {row.submission ? (
+                      canUpload ? (
                         <Button size="sm" onClick={() => setUploadTarget(row.assignment)}>
-                          <UploadCloud className="h-4 w-4" aria-hidden /> {t('upload')}
+                          <RefreshCw className="h-3.5 w-3.5" aria-hidden /> {t('replace')}
                         </Button>
                       ) : (
-                        <p className="text-xs text-slate-500 dark:text-slate-400">
-                          {closed ? t('deadlinePassed') : t('uploadDisabled')}
-                        </p>
-                      )}
-                      {row.submission && (
-                        <span className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-                          <Clock3 className="h-3.5 w-3.5" aria-hidden />
-                          {t('submittedOn')} {formatDate(row.submission.submitted_at, true)}
-                        </span>
-                      )}
-                    </div>
+                        <p className="text-[10px] text-ink-3 dark:text-ink-inverse-2">{closed ? t('deadlinePassed') : t('uploadDisabled')}</p>
+                      )
+                    ) : canUpload ? (
+                      <Button size="sm" onClick={() => setUploadTarget(row.assignment)}>
+                        <UploadCloud className="h-3.5 w-3.5" aria-hidden /> {t('upload')}
+                      </Button>
+                    ) : (
+                      <p className="text-[10px] text-ink-3 dark:text-ink-inverse-2">{closed ? t('deadlinePassed') : t('uploadDisabled')}</p>
+                    )}
+                    {row.submission && (
+                      <span className="flex items-center gap-1 text-[10px] text-ink-3 dark:text-ink-inverse-2">
+                        <Clock3 className="h-3 w-3" aria-hidden /> {t('submittedOn')} {formatDate(row.submission.submitted_at, true)}
+                      </span>
+                    )}
                   </div>
                 </Card>
               );
@@ -370,60 +324,37 @@ export function StudentDashboard() {
       {/* History */}
       {rows.some((r) => r.submission) && (
         <section aria-label={t('history')}>
-          <h2 className="mb-4 flex items-center gap-2 font-display text-xl font-extrabold tracking-tight text-ink dark:text-white">
-            <History className="h-5 w-5 text-brand-600 dark:text-brand-400" aria-hidden />
-            {t('history')}
-          </h2>
-          <Card className="divide-y divide-line dark:divide-night-line">
-            {rows
-              .filter((r) => r.submission)
-              .map((row) => (
-                <div key={row.assignment.id} className="flex items-center gap-3 px-5 py-4">
-                  <FileIcon extension={row.files[0]?.file_extension} mimeType={row.files[0]?.mime_type} size="sm" />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-semibold text-ink dark:text-white" dir="auto">
-                      {row.assignment.title}
-                    </p>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
-                      {row.files.length} {t('files').toLowerCase()} · {formatDate(row.submission?.submitted_at, true)}
-                    </p>
-                  </div>
-                  {row.submission?.grade !== null && row.submission?.grade !== undefined && (
-                    <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">
-                      {row.submission.grade} / 20
-                    </span>
-                  )}
-                  <Badge tone={statusOf(row).tone}>{statusOf(row).label}</Badge>
+          <div className="flex items-center gap-2">
+            <SectionHeader title={t('history')} />
+          </div>
+          <Card className="divide-y divide-base-line dark:divide-inverse-line">
+            {rows.filter((r) => r.submission).map((row) => (
+              <div key={row.assignment.id} className="flex items-center gap-2.5 px-5 py-3.5">
+                <FileIcon extension={row.files[0]?.file_extension} mimeType={row.files[0]?.mime_type} size="sm" />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-semibold text-ink dark:text-ink-inverse" dir="auto">{row.assignment.title}</p>
+                  <p className="text-[10px] text-ink-3 dark:text-ink-inverse-2">{row.files.length} {t('files').toLowerCase()} · {formatDate(row.submission?.submitted_at, true)}</p>
                 </div>
-              ))}
+                {row.submission?.grade !== null && row.submission?.grade !== undefined && (
+                  <span className="rounded-full bg-warning-light px-2 py-0.5 text-[10px] font-bold text-warning/90 dark:bg-warning/20 dark:text-warning/70">
+                    {row.submission.grade} / 20
+                  </span>
+                )}
+                <Badge tone={statusOf(row).tone}>{statusOf(row).label}</Badge>
+              </div>
+            ))}
           </Card>
         </section>
       )}
 
       {/* Upload modal */}
-      <Modal
-        open={!!uploadTarget}
-        onClose={() => {
-          setUploadTarget(null);
-          setUploadError(null);
-        }}
-        title={uploadTarget ? `${t('upload')} — ${uploadTarget.title}` : ''}
-      >
+      <Modal open={!!uploadTarget} onClose={() => { setUploadTarget(null); }} title={uploadTarget ? `${t('upload')} — ${uploadTarget.title}` : ''}>
         {uploadTarget && (
-          <div className="flex flex-col gap-4">
-            {uploadError && (
-              <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700 dark:bg-red-500/10 dark:text-red-300" role="alert">
-                {uploadError}
-              </p>
-            )}
-            <p className="text-sm text-slate-500 dark:text-slate-400">
+          <div className="flex flex-col gap-3">
+            <p className="text-sm text-ink-3 dark:text-ink-inverse-2">
               {t('deadline')} : {formatDate(uploadTarget.deadline, true)} · {t('maxSize')} : {uploadTarget.max_file_size_mb} Mo
             </p>
-            <UploadFlow
-              assignment={uploadTarget}
-              onComplete={handleUploadComplete}
-              onError={setUploadError}
-            />
+            <UploadFlow assignment={uploadTarget} onComplete={() => { setUploadTarget(null); push(t('uploadSuccess')); void load(); }} onError={(msg) => { push(msg, 'error'); }} />
           </div>
         )}
       </Modal>
@@ -449,6 +380,7 @@ function UploadFlow({
   onError: (msg: string) => void;
 }) {
   const { profile } = useAuth();
+  const { t } = useLanguage();
   const [submissionId, setSubmissionId] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
 
@@ -482,16 +414,14 @@ function UploadFlow({
       setReady(true);
     }
     void ensure();
-    return () => {
-      cancelled = true;
-    };
+    return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [assignment.id]);
 
   if (!ready || !submissionId) {
     return (
-      <div className="flex items-center justify-center gap-2 py-10 text-sm text-slate-500">
-        <RefreshCw className="h-5 w-5 animate-spin" aria-hidden /> Préparation…
+      <div className="flex items-center justify-center gap-2 py-10 text-sm text-ink-3 dark:text-ink-inverse-2">
+        <RefreshCw className="h-5 w-5 animate-spin" aria-hidden /> {t('loading')}
       </div>
     );
   }

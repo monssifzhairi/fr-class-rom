@@ -7,10 +7,10 @@ import {
   KeyRound,
   Ban,
   CheckCircle2,
-  Copy,
   Upload,
   AlertCircle,
   Users as UsersIcon,
+  Copy,
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
@@ -99,9 +99,7 @@ export function Users() {
     }
   }, [t]);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  useEffect(() => { void load(); }, [load]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -161,23 +159,24 @@ export function Users() {
   if (error) return <ErrorState message={error} onRetry={() => void load()} />;
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-4">
       <Toasts toasts={toasts} />
+
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink dark:text-white sm:text-3xl">
+          <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink dark:text-ink-inverse sm:text-3xl">
             {t('users')}
           </h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-sm text-ink-3 dark:text-ink-inverse-2">
             {users.length} {t('users').toLowerCase()}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={() => setBulkOpen(true)}>
-            <Upload className="h-4 w-4" aria-hidden /> {t('bulkImport')}
+            <Upload className="h-3.5 w-3.5" aria-hidden /> {t('bulkImport')}
           </Button>
           <Button onClick={() => setCreateOpen(true)}>
-            <UserPlus className="h-4 w-4" aria-hidden /> {t('createUser')}
+            <UserPlus className="h-3.5 w-3.5" aria-hidden /> {t('createUser')}
           </Button>
         </div>
       </div>
@@ -185,8 +184,8 @@ export function Users() {
       <Card className="p-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute start-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" aria-hidden />
-            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('search')} className="ps-11" aria-label={t('search')} />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3" aria-hidden />
+            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('search')} className="pl-10" aria-label={t('search')} dir="ltr" />
           </div>
           <Select label={t('role')} value={roleFilter} onChange={(e) => setRoleFilter(e.target.value)} className="sm:w-48" aria-label={t('role')}>
             <option value="all">{t('all')}</option>
@@ -199,87 +198,76 @@ export function Users() {
 
       {filtered.length === 0 ? (
         <Card>
-          <EmptyState icon={<UsersIcon className="h-8 w-8" aria-hidden />} title={t('noResults')} text={t('emptyStateText')} />
+          <EmptyState icon={<UsersIcon className="h-6 w-6" aria-hidden />} title={t('noResults')} text={t('emptyStateText')} />
         </Card>
       ) : (
-        <Card className="hidden overflow-hidden md:block">
-          <div className="overflow-x-auto">
-            <table className="w-full text-start text-sm">
-              <thead>
-                <tr className="border-b border-line text-start text-xs uppercase tracking-wider text-slate-500 dark:border-night-line dark:text-slate-400">
-                  <th className="px-4 py-3">{t('name')}</th>
-                  <th className="px-4 py-3">{t('username')}</th>
-                  <th className="px-4 py-3">{t('role')}</th>
-                  <th className="px-4 py-3">{t('class')}</th>
-                  <th className="px-4 py-3">{t('status')}</th>
-                  <th className="px-4 py-3">{t('actions')}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line dark:divide-night-line">
-                {filtered.map((u) => (
-                  <UserRow
-                    key={u.id}
-                    user={u}
-                    classLabel={className(u.class_id)}
-                    isSelf={u.id === me?.id}
-                    onToggle={() => void handleToggleActive(u)}
-                    onEdit={() => setEditing(u)}
-                    onDelete={() => setDeleting(u)}
-                    onReset={() => {
-                      setResetTarget(u);
-                      setResetPassword(generateTempPassword());
-                    }}
-                  />
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Card>
-      )}
-
-      {/* Mobile cards */}
-      <div className="flex flex-col gap-3 md:hidden">
-        {filtered.map((u) => (
-          <Card key={u.id} className="p-4">
-            <div className="flex items-start gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-violet-500 text-xs font-bold text-white">
-                {u.display_name.slice(0, 2).toUpperCase()}
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="truncate font-bold text-ink dark:text-white" dir="auto">
-                  {u.display_name}
-                </p>
-                <p className="text-xs text-slate-500 dark:text-slate-400">@{u.username}</p>
-                <div className="mt-1.5 flex flex-wrap gap-1.5">
-                  <Badge tone={u.role}>{t(u.role as UserRole)}</Badge>
-                  <Badge tone={u.is_active ? 'active' : 'inactive'}>{u.is_active ? t('active') : t('inactive')}</Badge>
-                </div>
-              </div>
+        <>
+          <Card className="hidden overflow-hidden md:block">
+            <div className="overflow-x-auto">
+              <table className="w-full text-[11px] text-start">
+                <thead>
+                  <tr className="border-b border-base-line text-[10px] uppercase tracking-wider text-ink-3 dark:border-inverse-line dark:text-ink-inverse-2">
+                    <th className="px-4 py-3">{t('name')}</th>
+                    <th className="px-4 py-3">{t('username')}</th>
+                    <th className="px-4 py-3">{t('role')}</th>
+                    <th className="px-4 py-3">{t('class')}</th>
+                    <th className="px-4 py-3">{t('status')}</th>
+                    <th className="px-4 py-3">{t('actions')}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-base-line dark:divide-inverse-line">
+                  {filtered.map((u) => (
+                    <UserRow
+                      key={u.id}
+                      user={u}
+                      classLabel={className(u.class_id)}
+                      isSelf={u.id === me?.id}
+                      onToggle={() => void handleToggleActive(u)}
+                      onEdit={() => setEditing(u)}
+                      onDelete={() => setDeleting(u)}
+                      onReset={() => { setResetTarget(u); setResetPassword(generateTempPassword()); }}
+                    />
+                  ))}
+                </tbody>
+              </table>
             </div>
-            <UserActions
-              user={u}
-              isSelf={u.id === me?.id}
-              onToggle={() => void handleToggleActive(u)}
-              onEdit={() => setEditing(u)}
-              onDelete={() => setDeleting(u)}
-              onReset={() => {
-                setResetTarget(u);
-                setResetPassword(generateTempPassword());
-              }}
-            />
           </Card>
-        ))}
-      </div>
+
+          <div className="flex flex-col gap-2 md:hidden">
+            {filtered.map((u) => (
+              <Card key={u.id} className="p-3">
+                <div className="flex items-start gap-2">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-accent-500 via-accent-600 to-violet-600 text-[9px] font-bold text-white">
+                    {u.display_name.slice(0, 2).toUpperCase()}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-bold text-ink dark:text-ink-inverse" dir="auto">{u.display_name}</p>
+                    <p className="text-[10px] text-ink-3 dark:text-ink-inverse-2">@{u.username}</p>
+                    <div className="mt-1.5 flex flex-wrap gap-1.5">
+                      <Badge tone={u.role}>{t(u.role as UserRole)}</Badge>
+                      <Badge tone={u.is_active ? 'active' : 'inactive'}>{u.is_active ? t('active') : t('inactive')}</Badge>
+                    </div>
+                  </div>
+                </div>
+                <UserActions
+                  user={u}
+                  isSelf={u.id === me?.id}
+                  onToggle={() => void handleToggleActive(u)}
+                  onEdit={() => setEditing(u)}
+                  onDelete={() => setDeleting(u)}
+                  onReset={() => { setResetTarget(u); setResetPassword(generateTempPassword()); }}
+                />
+              </Card>
+            ))}
+          </div>
+        </>
+      )}
 
       {/* Create user */}
       <Modal open={createOpen} onClose={() => setCreateOpen(false)} title={t('createUser')}>
         <CreateUserForm
           classes={classes}
-          onCreated={(cred) => {
-            setCreateOpen(false);
-            setCredentials([cred]);
-            void load();
-          }}
+          onCreated={(cred) => { setCreateOpen(false); setCredentials([cred]); void load(); }}
           onCancel={() => setCreateOpen(false)}
         />
       </Modal>
@@ -288,11 +276,7 @@ export function Users() {
       <Modal open={bulkOpen} onClose={() => setBulkOpen(false)} title={t('bulkImport')}>
         <BulkImportForm
           classes={classes}
-          onCreated={(creds) => {
-            setBulkOpen(false);
-            setCredentials(creds);
-            void load();
-          }}
+          onCreated={(creds) => { setBulkOpen(false); setCredentials(creds); void load(); }}
           onCancel={() => setBulkOpen(false)}
         />
       </Modal>
@@ -303,10 +287,7 @@ export function Users() {
           <EditUserForm
             user={editing}
             classes={classes}
-            onSaved={() => {
-              setEditing(null);
-              void load();
-            }}
+            onSaved={() => { setEditing(null); void load(); }}
             onCancel={() => setEditing(null)}
           />
         )}
@@ -314,37 +295,31 @@ export function Users() {
 
       {/* Delete confirm */}
       <Modal open={!!deleting} onClose={() => setDeleting(null)} title={t('confirmDelete')}>
-        <div className="flex flex-col gap-4">
-          <p className="text-sm text-slate-600 dark:text-slate-300">
+        <div className="flex flex-col gap-3">
+          <p className="text-sm text-ink-3 dark:text-ink-inverse-2">
             {t('confirmDeleteText')} « {deleting?.display_name} » (@{deleting?.username}) ?
           </p>
           <div className="flex justify-end gap-2">
-            <Button variant="ghost" onClick={() => setDeleting(null)}>
-              {t('cancel')}
-            </Button>
-            <Button variant="danger" onClick={() => void handleDelete()}>
-              {t('delete')}
-            </Button>
+            <Button variant="ghost" onClick={() => setDeleting(null)}>{t('cancel')}</Button>
+            <Button variant="danger" onClick={() => void handleDelete()}>{t('delete')}</Button>
           </div>
         </div>
       </Modal>
 
       {/* Reset password */}
       <Modal open={!!resetTarget} onClose={() => setResetTarget(null)} title={t('resetPassword')}>
-        <div className="flex flex-col gap-4">
-          <p className="text-sm text-slate-600 dark:text-slate-300">
+        <div className="flex flex-col gap-3">
+          <p className="text-sm text-ink-3 dark:text-ink-inverse-2">
             {resetTarget?.display_name} (@{resetTarget?.username})
           </p>
           <Input
             label={t('newTempPassword')}
             value={resetPassword}
             onChange={(e) => setResetPassword(e.target.value)}
-            hint="L’élève devra changer ce mot de passe à la prochaine connexion."
+            hint={t('tempPasswordHint')}
           />
           <div className="flex justify-end gap-2">
-            <Button variant="ghost" onClick={() => setResetTarget(null)}>
-              {t('cancel')}
-            </Button>
+            <Button variant="ghost" onClick={() => setResetTarget(null)}>{t('cancel')}</Button>
             <Button onClick={() => void handleReset()}>{t('resetPassword')}</Button>
           </div>
         </div>
@@ -353,37 +328,33 @@ export function Users() {
       {/* Credentials */}
       <Modal open={!!credentials} onClose={() => setCredentials(null)} title={t('tempCredentials')}>
         {credentials && (
-          <div className="flex flex-col gap-4">
-            <div className="flex gap-3 rounded-2xl bg-amber-50 p-4 text-sm text-amber-800 dark:bg-amber-500/10 dark:text-amber-200">
-              <AlertCircle className="h-5 w-5 shrink-0" aria-hidden />
+          <div className="flex flex-col gap-3">
+            <div className="flex items-center gap-2 rounded-lg bg-warning-light p-3 text-xs text-warning/90 dark:bg-warning/20 dark:text-warning/70">
+              <AlertCircle className="h-4 w-4 shrink-0" aria-hidden />
               <p>{t('credentialsWarning')}</p>
             </div>
             <ul className="flex flex-col gap-2">
               {credentials.map((c) => (
-                <li key={c.username} className="rounded-2xl border border-line p-4 dark:border-night-line">
-                  <p className="font-bold text-ink dark:text-white" dir="auto">
-                    {c.display_name} <span className="font-normal text-slate-500">(@{c.username})</span>
+                <li key={c.username} className="rounded-lg border border-base-line p-3 dark:border-inverse-line">
+                  <p className="font-bold text-ink dark:text-ink-inverse" dir="auto">
+                    {c.display_name} <span className="font-normal text-ink-3 dark:text-ink-inverse-2">(@{c.username})</span>
                   </p>
                   <div className="mt-2 flex items-center gap-2">
-                    <code className="flex-1 rounded-lg bg-surface-2 px-3 py-2 text-sm font-mono dark:bg-night-3">
+                    <code className="flex-1 rounded-lg bg-base-2 px-3 py-2 text-[11px] font-mono text-ink dark:bg-inverse-3 dark:text-ink-inverse-2">
                       {c.temp_password}
                     </code>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        void navigator.clipboard.writeText(`${c.username} / ${c.temp_password}`);
-                        push(t('copied'));
-                      }}
-                    >
-                      <Copy className="h-4 w-4" aria-hidden /> {t('copy')}
+                    <Button variant="outline" size="sm" onClick={() => {
+                      void navigator.clipboard.writeText(`${c.username} / ${c.temp_password}`);
+                      push(t('copied'));
+                    }}>
+                      <Copy className="h-3.5 w-3.5" aria-hidden /> {t('copy')}
                     </Button>
                   </div>
                 </li>
               ))}
             </ul>
             <Button onClick={() => setCredentials(null)} className="self-end">
-              <CheckCircle2 className="h-4 w-4" aria-hidden /> {t('confirm')}
+              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden /> {t('confirm')}
             </Button>
           </div>
         )}
@@ -411,27 +382,19 @@ function UserRow({
 }) {
   const { t } = useLanguage();
   return (
-    <tr className="hover:bg-surface-2 dark:hover:bg-night-3">
+    <tr className="hover:bg-base-2 dark:hover:bg-inverse-3">
       <td className="px-4 py-3">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-violet-500 text-[11px] font-bold text-white">
+        <div className="flex items-center gap-2">
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-accent-500 via-accent-600 to-violet-600 text-[9px] font-bold text-white">
             {user.display_name.slice(0, 2).toUpperCase()}
           </div>
-          <span className="font-semibold text-ink dark:text-white" dir="auto">
-            {user.display_name}
-          </span>
+          <span className="font-semibold text-ink dark:text-ink-inverse" dir="auto">{user.display_name}</span>
         </div>
       </td>
-      <td className="px-4 py-3 text-slate-500 dark:text-slate-400">@{user.username}</td>
-      <td className="px-4 py-3">
-        <Badge tone={user.role}>{t(user.role as UserRole)}</Badge>
-      </td>
-      <td className="px-4 py-3 text-slate-500 dark:text-slate-400" dir="auto">
-        {classLabel}
-      </td>
-      <td className="px-4 py-3">
-        <Badge tone={user.is_active ? 'active' : 'inactive'}>{user.is_active ? t('active') : t('inactive')}</Badge>
-      </td>
+      <td className="px-4 py-3 text-ink-3 dark:text-ink-inverse-2">@{user.username}</td>
+      <td className="px-4 py-3"><Badge tone={user.role}>{t(user.role as UserRole)}</Badge></td>
+      <td className="px-4 py-3 text-ink-3 dark:text-ink-inverse-2" dir="auto">{classLabel}</td>
+      <td className="px-4 py-3"><Badge tone={user.is_active ? 'active' : 'inactive'}>{user.is_active ? t('active') : t('inactive')}</Badge></td>
       <td className="px-4 py-3">
         <UserActions
           user={user}
@@ -466,11 +429,11 @@ function UserActions({
 }) {
   const { t } = useLanguage();
   const btn =
-    'flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-night-3';
+    'flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-ink-3 hover:bg-base-2 dark:text-ink-inverse-2 dark:hover:bg-inverse-3';
   return (
-    <div className={compact ? 'flex items-center gap-1' : 'mt-3 flex items-center gap-1 border-t border-line pt-3 dark:border-night-line'}>
+    <div className={compact ? 'flex items-center gap-1' : 'mt-2 flex items-center gap-1 border-t border-base-line pt-2 dark:border-inverse-line'}>
       <button onClick={onEdit} className={btn} aria-label={`${t('edit')} ${user.display_name}`} title={t('edit')}>
-        <Pencil className="h-4 w-4" aria-hidden />
+        <Pencil className="h-3.5 w-3.5" aria-hidden />
       </button>
       <button
         onClick={onReset}
@@ -478,7 +441,7 @@ function UserActions({
         aria-label={`${t('resetPassword')} ${user.display_name}`}
         title={t('resetPassword')}
       >
-        <KeyRound className="h-4 w-4" aria-hidden />
+        <KeyRound className="h-3.5 w-3.5" aria-hidden />
       </button>
       <button
         onClick={onToggle}
@@ -487,16 +450,16 @@ function UserActions({
         aria-label={user.is_active ? `${t('disable')} ${user.display_name}` : `${t('enable')} ${user.display_name}`}
         title={user.is_active ? t('disable') : t('enable')}
       >
-        {user.is_active ? <Ban className="h-4 w-4" aria-hidden /> : <CheckCircle2 className="h-4 w-4" aria-hidden />}
+        {user.is_active ? <Ban className="h-3.5 w-3.5" aria-hidden /> : <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />}
       </button>
       <button
         onClick={onDelete}
         disabled={isSelf}
-        className={`${btn} hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-40 dark:hover:bg-red-500/10`}
+        className={`${btn} hover:bg-danger/10 hover:text-danger disabled:cursor-not-allowed disabled:opacity-40 dark:hover:bg-danger/20`}
         aria-label={`${t('delete')} ${user.display_name}`}
         title={t('delete')}
       >
-        <Trash2 className="h-4 w-4" aria-hidden />
+        <Trash2 className="h-3.5 w-3.5" aria-hidden />
       </button>
     </div>
   );
@@ -552,10 +515,10 @@ function CreateUserForm({
   };
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3">
       <Input label={t('username')} value={username} onChange={(e) => setUsername(e.target.value)} placeholder="eleve.dupont" hint={t('usernameRules')} />
       <Input label={t('displayName')} value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="Dupont Sara" />
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-2">
         <Select label={t('role')} value={role} onChange={(e) => setRole(e.target.value as UserRole)}>
           <option value="student">{t('student')}</option>
           <option value="teacher">{t('teacher')}</option>
@@ -564,9 +527,7 @@ function CreateUserForm({
         <Select label={t('class')} value={classId} onChange={(e) => setClassId(e.target.value)}>
           <option value="">—</option>
           {classes.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
+            <option key={c.id} value={c.id}>{c.name}</option>
           ))}
         </Select>
       </div>
@@ -575,19 +536,17 @@ function CreateUserForm({
         value={tempPassword}
         onChange={(e) => setTempPassword(e.target.value)}
         placeholder={t('generate') + '…'}
-        hint="Laissez vide pour générer automatiquement."
+        hint={t('tempPasswordHint')}
       />
       {error && (
-        <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700 dark:bg-red-500/10 dark:text-red-300" role="alert">
+        <p className="rounded-lg bg-danger-light p-2.5 text-sm text-danger dark:bg-danger/20 dark:text-danger/400" role="alert">
           {error}
         </p>
       )}
       <div className="flex justify-end gap-2">
-        <Button variant="ghost" onClick={onCancel}>
-          {t('cancel')}
-        </Button>
+        <Button variant="ghost" onClick={onCancel}>{t('cancel')}</Button>
         <Button onClick={() => void handleCreate()} loading={saving}>
-          <UserPlus className="h-4 w-4" aria-hidden /> {t('createAccount')}
+          <UserPlus className="h-3.5 w-3.5" aria-hidden /> {t('createAccount')}
         </Button>
       </div>
     </div>
@@ -649,8 +608,8 @@ function BulkImportForm({
   };
 
   return (
-    <div className="flex flex-col gap-4">
-      <p className="text-sm text-slate-500 dark:text-slate-400">{t('bulkHint')}</p>
+    <div className="flex flex-col gap-3">
+      <p className="text-sm text-ink-3 dark:text-ink-inverse-2">{t('bulkHint')}</p>
       <Textarea
         label={t('bulkImport')}
         value={text}
@@ -662,22 +621,18 @@ function BulkImportForm({
       <Select label={t('class')} value={classId} onChange={(e) => setClassId(e.target.value)}>
         <option value="">—</option>
         {classes.map((c) => (
-          <option key={c.id} value={c.id}>
-            {c.name}
-          </option>
+          <option key={c.id} value={c.id}>{c.name}</option>
         ))}
       </Select>
       {error && (
-        <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700 dark:bg-red-500/10 dark:text-red-300" role="alert">
+        <p className="rounded-lg bg-danger-light p-2.5 text-sm text-danger dark:bg-danger/20 dark:text-danger/400" role="alert">
           {error}
         </p>
       )}
       <div className="flex justify-end gap-2">
-        <Button variant="ghost" onClick={onCancel}>
-          {t('cancel')}
-        </Button>
+        <Button variant="ghost" onClick={onCancel}>{t('cancel')}</Button>
         <Button onClick={() => void handleImport()} loading={saving}>
-          <Upload className="h-4 w-4" aria-hidden /> {t('importUsers')}
+          <Upload className="h-3.5 w-3.5" aria-hidden /> {t('importUsers')}
         </Button>
       </div>
     </div>
@@ -721,9 +676,9 @@ function EditUserForm({
   };
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3">
       <Input label={t('displayName')} value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-2">
         <Select label={t('role')} value={role} onChange={(e) => setRole(e.target.value as UserRole)}>
           <option value="student">{t('student')}</option>
           <option value="teacher">{t('teacher')}</option>
@@ -732,21 +687,17 @@ function EditUserForm({
         <Select label={t('class')} value={classId} onChange={(e) => setClassId(e.target.value)}>
           <option value="">—</option>
           {classes.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
+            <option key={c.id} value={c.id}>{c.name}</option>
           ))}
         </Select>
       </div>
       {error && (
-        <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700 dark:bg-red-500/10 dark:text-red-300" role="alert">
+        <p className="rounded-lg bg-danger-light p-2.5 text-sm text-danger dark:bg-danger/20 dark:text-danger/400" role="alert">
           {error}
         </p>
       )}
       <div className="flex justify-end gap-2">
-        <Button variant="ghost" onClick={onCancel}>
-          {t('cancel')}
-        </Button>
+        <Button variant="ghost" onClick={onCancel}>{t('cancel')}</Button>
         <Button onClick={() => void handleSave()} loading={saving}>
           {t('save')}
         </Button>

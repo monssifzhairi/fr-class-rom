@@ -66,47 +66,44 @@ export function Settings() {
   };
 
   const themeOptions: { value: Theme; label: string; icon: React.ReactNode }[] = [
-    { value: 'light', label: t('light'), icon: <Sun className="h-5 w-5" aria-hidden /> },
-    { value: 'dark', label: t('dark'), icon: <Moon className="h-5 w-5" aria-hidden /> },
-    { value: 'system', label: t('system'), icon: <MonitorSmartphone className="h-5 w-5" aria-hidden /> },
+    { value: 'light', label: t('light'), icon: <Sun className="h-4 w-4" aria-hidden /> },
+    { value: 'dark', label: t('dark'), icon: <Moon className="h-4 w-4" aria-hidden /> },
+    { value: 'system', label: t('system'), icon: <MonitorSmartphone className="h-4 w-4" aria-hidden /> },
   ];
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       <Toasts toasts={toasts} />
+
       <div>
-        <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink dark:text-white sm:text-3xl">
+        <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink dark:text-ink-inverse sm:text-3xl">
           {t('settings')}
         </h1>
-        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{t('accountSettings')}</p>
+        <p className="mt-1 text-sm text-ink-3 dark:text-ink-inverse-2">{t('accountSettings')}</p>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-3 lg:grid-cols-2">
         {/* Account */}
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <User className="h-5 w-5 text-brand-600 dark:text-brand-400" aria-hidden /> {t('account')}
+              <User className="h-4 w-4 text-accent-600 dark:text-accent-400" aria-hidden /> {t('account')}
             </CardTitle>
           </CardHeader>
-          <form onSubmit={handleSaveProfile} className="flex flex-col gap-4 px-5 pb-5">
-            <div className="flex items-center gap-4 rounded-2xl bg-surface-2 p-4 dark:bg-night-3">
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-violet-500 text-lg font-bold text-white">
+          <form onSubmit={handleSaveProfile} className="flex flex-col gap-3 px-5 pb-5">
+            <div className="flex items-center gap-3 rounded-lg bg-base-2 p-3 dark:bg-inverse-3">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-accent-500 via-accent-600 to-violet-600 text-sm font-bold text-white">
                 {(profile?.display_name ?? '?').slice(0, 2).toUpperCase()}
               </div>
               <div className="min-w-0">
-                <p className="truncate font-display text-lg font-bold text-ink dark:text-white" dir="auto">
-                  {profile?.display_name}
-                </p>
-                <p className="text-sm text-slate-500 dark:text-slate-400">
-                  @{profile?.username} · {t(profile?.role as 'admin' | 'teacher' | 'student')}
-                </p>
+                <p className="font-display text-base font-bold text-ink dark:text-ink-inverse tracking-tight" dir="auto">{profile?.display_name}</p>
+                <p className="text-[11px] text-ink-3 dark:text-ink-inverse-2 uppercase tracking-wider">@{profile?.username} · {t(profile?.role as 'admin' | 'teacher' | 'student')}</p>
               </div>
             </div>
             <Input label={t('displayName')} value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
-            <Input label={t('username')} value={profile?.username ?? ''} disabled hint="L’identifiant ne peut pas être modifié." />
+            <Input label={t('username')} value={profile?.username ?? ''} disabled hint={t('usernameCannotChange')} />
             <Button type="submit" loading={savingProfile} className="self-start">
-              <Save className="h-4 w-4" aria-hidden /> {t('save')}
+              <Save className="h-3.5 w-3.5" aria-hidden /> {t('save')}
             </Button>
           </form>
         </Card>
@@ -115,10 +112,10 @@ export function Settings() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Lock className="h-5 w-5 text-brand-600 dark:text-brand-400" aria-hidden /> {t('security')}
+              <Lock className="h-4 w-4 text-accent-600 dark:text-accent-400" aria-hidden /> {t('security')}
             </CardTitle>
           </CardHeader>
-          <form onSubmit={handleChangePassword} className="flex flex-col gap-4 px-5 pb-5">
+          <form onSubmit={handleChangePassword} className="flex flex-col gap-3 px-5 pb-5">
             <div className="relative">
               <Input
                 label={t('newPassword')}
@@ -127,15 +124,15 @@ export function Settings() {
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder={t('newPasswordPlaceholder')}
                 autoComplete="new-password"
-                className="pe-11"
+                className="pe-10"
               />
               <button
                 type="button"
                 onClick={() => setShow((v) => !v)}
-                className="absolute end-3 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                className="absolute right-3 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-ink-3 hover:text-ink hover:bg-base-2 dark:hover:bg-inverse-3"
                 aria-label={show ? t('hidePassword') : t('showPassword')}
               >
-                {show ? <EyeOff className="h-5 w-5" aria-hidden /> : <Eye className="h-5 w-5" aria-hidden />}
+                {show ? <EyeOff className="h-4 w-4" aria-hidden /> : <Eye className="h-4 w-4" aria-hidden />}
               </button>
             </div>
             <Input
@@ -147,12 +144,12 @@ export function Settings() {
               autoComplete="new-password"
             />
             {error && (
-              <p className="flex items-center gap-2 rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-700 dark:bg-red-500/10 dark:text-red-300" role="alert">
-                <AlertCircle className="h-4 w-4 shrink-0" aria-hidden /> {error}
+              <p className="flex items-center gap-1.5 rounded-lg bg-danger-light p-2.5 text-sm font-medium text-danger dark:bg-danger/20 dark:text-danger/400" role="alert">
+                <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden /> {error}
               </p>
             )}
             <Button type="submit" loading={changing} className="self-start">
-              <Lock className="h-4 w-4" aria-hidden /> {t('changePassword')}
+              <Lock className="h-3.5 w-3.5" aria-hidden /> {t('changePassword')}
             </Button>
           </form>
         </Card>
@@ -161,12 +158,12 @@ export function Settings() {
         <Card className="lg:col-span-2">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Globe className="h-5 w-5 text-brand-600 dark:text-brand-400" aria-hidden /> {t('preferences')}
+              <Globe className="h-4 w-4 text-accent-600 dark:text-accent-400" aria-hidden /> {t('preferences')}
             </CardTitle>
           </CardHeader>
-          <div className="grid gap-6 px-5 pb-5 sm:grid-cols-2">
+          <div className="grid gap-4 px-5 pb-5 sm:grid-cols-2">
             <div>
-              <p className="mb-2 text-sm font-semibold text-slate-700 dark:text-slate-200">{t('theme')}</p>
+              <p className="mb-2 text-sm font-semibold text-ink-2 dark:text-ink-inverse-2">{t('theme')}</p>
               <div className="grid grid-cols-3 gap-2">
                 {themeOptions.map((opt) => (
                   <button
@@ -174,10 +171,10 @@ export function Settings() {
                     onClick={() => setTheme(opt.value)}
                     aria-pressed={theme === opt.value}
                     className={cn(
-                      'flex flex-col items-center gap-1.5 rounded-2xl border-2 px-3 py-3 text-sm font-semibold transition-colors',
+                      'flex flex-col items-center gap-1.5 rounded-lg border-2 px-3 py-2.5 text-xs font-semibold transition-colors',
                       theme === opt.value
-                        ? 'border-brand-600 bg-brand-50 text-brand-700 dark:border-brand-400 dark:bg-brand-500/10 dark:text-brand-300'
-                        : 'border-line text-slate-500 hover:border-slate-300 dark:border-night-line dark:text-slate-400 dark:hover:border-slate-600',
+                        ? 'border-accent-600 bg-accent-50 text-accent-700 dark:border-accent-400 dark:bg-accent-900/20 dark:text-accent-300'
+                        : 'border-base-line text-ink-3 hover:border-ink-3 dark:border-inverse-3 dark:text-ink-inverse-2 dark:hover:border-inverse-2',
                     )}
                   >
                     {opt.icon}
@@ -187,16 +184,16 @@ export function Settings() {
               </div>
             </div>
             <div>
-              <p className="mb-2 text-sm font-semibold text-slate-700 dark:text-slate-200">{t('language')}</p>
+              <p className="mb-2 text-sm font-semibold text-ink-2 dark:text-ink-inverse-2">{t('language')}</p>
               <div className="grid grid-cols-2 gap-2">
                 <button
                   onClick={() => setLang('fr')}
                   aria-pressed={lang === 'fr'}
                   className={cn(
-                    'rounded-2xl border-2 px-3 py-3 text-sm font-semibold transition-colors',
+                    'rounded-lg border-2 px-3 py-2.5 text-xs font-semibold transition-colors',
                     lang === 'fr'
-                      ? 'border-brand-600 bg-brand-50 text-brand-700 dark:border-brand-400 dark:bg-brand-500/10 dark:text-brand-300'
-                      : 'border-line text-slate-500 hover:border-slate-300 dark:border-night-line dark:text-slate-400 dark:hover:border-slate-600',
+                      ? 'border-accent-600 bg-accent-50 text-accent-700 dark:border-accent-400 dark:bg-accent-900/20 dark:text-accent-300'
+                      : 'border-base-line text-ink-3 hover:border-ink-3 dark:border-inverse-3 dark:text-ink-inverse-2 dark:hover:border-inverse-2',
                   )}
                 >
                   Français
@@ -205,16 +202,16 @@ export function Settings() {
                   onClick={() => setLang('ar')}
                   aria-pressed={lang === 'ar'}
                   className={cn(
-                    'rounded-2xl border-2 px-3 py-3 text-sm font-semibold transition-colors',
+                    'rounded-lg border-2 px-3 py-2.5 text-xs font-semibold transition-colors',
                     lang === 'ar'
-                      ? 'border-brand-600 bg-brand-50 text-brand-700 dark:border-brand-400 dark:bg-brand-500/10 dark:text-brand-300'
-                      : 'border-line text-slate-500 hover:border-slate-300 dark:border-night-line dark:text-slate-400 dark:hover:border-slate-600',
+                      ? 'border-accent-600 bg-accent-50 text-accent-700 dark:border-accent-400 dark:bg-accent-900/20 dark:text-accent-300'
+                      : 'border-base-line text-ink-3 hover:border-ink-3 dark:border-inverse-3 dark:text-ink-inverse-2 dark:hover:border-inverse-2',
                   )}
                 >
                   العربية
                 </button>
               </div>
-              <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+              <p className="mt-2 text-[10px] text-ink-3 dark:text-ink-inverse-2">
                 {lang === 'ar' ? 'سيتم التبديل إلى الاتجاه من اليمين إلى اليسار (RTL).' : 'L’interface passera en RTL pour l’arabe.'}
               </p>
             </div>

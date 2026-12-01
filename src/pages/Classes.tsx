@@ -46,9 +46,7 @@ export function Classes() {
     }
   }, [t]);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  useEffect(() => { void load(); }, [load]);
 
   const handleDelete = async () => {
     if (!deleting) return;
@@ -66,89 +64,78 @@ export function Classes() {
   if (error) return <ErrorState message={error} onRetry={() => void load()} />;
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-4">
       <Toasts toasts={toasts} />
+
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink dark:text-white sm:text-3xl">
+          <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink dark:text-ink-inverse sm:text-3xl">
             {t('classes')}
           </h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-sm text-ink-3 dark:text-ink-inverse-2">
             {classes.length} {t('classes').toLowerCase()}
           </p>
         </div>
         <Button
-          onClick={() => {
-            setEditing(null);
-            setFormOpen(true);
-          }}
+          onClick={() => { setEditing(null); setFormOpen(true); }}
         >
-          <Plus className="h-4 w-4" aria-hidden /> {t('newClass')}
+          <Plus className="h-3.5 w-3.5" aria-hidden /> {t('newClass')}
         </Button>
       </div>
 
       {classes.length === 0 ? (
         <Card>
           <EmptyState
-            icon={<School className="h-8 w-8" aria-hidden />}
+            icon={<School className="h-6 w-6" aria-hidden />}
             title={t('emptyStateTitle')}
             text={t('emptyStateText')}
             action={
               <Button
-                onClick={() => {
-                  setEditing(null);
-                  setFormOpen(true);
-                }}
+                onClick={() => { setEditing(null); setFormOpen(true); }}
               >
-                <Plus className="h-4 w-4" aria-hidden /> {t('newClass')}
+                <Plus className="h-3.5 w-3.5" aria-hidden /> {t('newClass')}
               </Button>
             }
           />
         </Card>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
           {classes.map((c, i) => {
             const memberCount = profiles.filter((p) => p.class_id === c.id).length;
             return (
-              <Card key={c.id} className="animate-fade-up p-5" >
-                <div className="flex flex-col gap-3" style={{ animationDelay: `${i * 40}ms` }}>
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-400">
-                      <School className="h-6 w-6" aria-hidden />
+              <Card key={c.id} className="group animate-fade-up p-0" style={{ animationDelay: `${i * 30}ms` }}>
+                <div className="overflow-hidden rounded-xl border border-base-line bg-base dark:border-inverse-line dark:bg-inverse-2">
+                  <div className="grid grid-cols-2 gap-0 px-4 py-4 sm:px-5 sm:py-5">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-start justify-between gap-2">
+                        <button
+                          onClick={() => { setEditing(c); setFormOpen(true); }}
+                          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-ink-3 hover:bg-base-2 dark:text-ink-inverse-2 dark:hover:bg-inverse-3"
+                          aria-label={`${t('edit')} ${c.name}`}
+                        >
+                          <Pencil className="h-3.5 w-3.5" aria-hidden />
+                        </button>
+                        <button
+                          onClick={() => setDeleting(c)}
+                          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-ink-3 hover:bg-danger/10 hover:text-danger dark:text-ink-inverse-2 dark:hover:bg-danger/20"
+                          aria-label={`${t('delete')} ${c.name}`}
+                        >
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden />
+                        </button>
+                      </div>
+                      <h3 className="mt-2 font-display text-lg font-bold text-ink dark:text-ink-inverse tracking-tight" dir="auto">{c.name}</h3>
+                      {c.description && (
+                        <p className="mt-1 text-[11px] text-ink-3 dark:text-ink-inverse-2 line-clamp-2" dir="auto">{c.description}</p>
+                      )}
                     </div>
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        onClick={() => {
-                          setEditing(c);
-                          setFormOpen(true);
-                        }}
-                        className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-night-3"
-                        aria-label={`${t('edit')} ${c.name}`}
-                      >
-                        <Pencil className="h-4 w-4" aria-hidden />
-                      </button>
-                      <button
-                        onClick={() => setDeleting(c)}
-                        className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-red-50 hover:text-red-600 dark:text-slate-400 dark:hover:bg-red-500/10"
-                        aria-label={`${t('delete')} ${c.name}`}
-                      >
-                        <Trash2 className="h-4 w-4" aria-hidden />
-                      </button>
+                    <div className="flex items-end justify-end gap-2">
+                      <p className="text-[10px] font-bold text-ink dark:text-ink-inverse">{memberCount}</p>
+                      <span className="text-[10px] text-ink-3 dark:text-ink-inverse-2">{t('fileCount')}</span>
                     </div>
                   </div>
-                  <div>
-                    <h3 className="font-display text-lg font-bold text-ink dark:text-white" dir="auto">
-                      {c.name}
-                    </h3>
-                    {c.description && (
-                      <p className="mt-1 text-sm text-slate-500 dark:text-slate-400" dir="auto">
-                        {c.description}
-                      </p>
-                    )}
+                  <div className="border-t border-base-line px-4 py-3 dark:border-inverse-line">
+                    <p className="text-[10px] text-ink-3 dark:text-ink-inverse-2">{t('createdOn')} {formatDate(c.created_at)}</p>
                   </div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
-                    {memberCount} {t('users').toLowerCase()} · {t('createdOn')} {formatDate(c.created_at)}
-                  </p>
                 </div>
               </Card>
             );
@@ -159,30 +146,19 @@ export function Classes() {
       <Modal open={formOpen} onClose={() => setFormOpen(false)} title={editing ? `${t('edit')} — ${editing.name}` : t('newClass')}>
         <ClassForm
           classRoom={editing}
-          onSaved={() => {
-            setFormOpen(false);
-            setEditing(null);
-            void load();
-          }}
-          onCancel={() => {
-            setFormOpen(false);
-            setEditing(null);
-          }}
+          onSaved={() => { setFormOpen(false); setEditing(null); void load(); }}
+          onCancel={() => { setFormOpen(false); setEditing(null); }}
         />
       </Modal>
 
       <Modal open={!!deleting} onClose={() => setDeleting(null)} title={t('confirmDelete')}>
-        <div className="flex flex-col gap-4">
-          <p className="text-sm text-slate-600 dark:text-slate-300">
+        <div className="flex flex-col gap-3">
+          <p className="text-sm text-ink-3 dark:text-ink-inverse-2">
             {t('confirmDeleteText')} « {deleting?.name} » ?
           </p>
           <div className="flex justify-end gap-2">
-            <Button variant="ghost" onClick={() => setDeleting(null)}>
-              {t('cancel')}
-            </Button>
-            <Button variant="danger" onClick={() => void handleDelete()}>
-              {t('delete')}
-            </Button>
+            <Button variant="ghost" onClick={() => setDeleting(null)}>{t('cancel')}</Button>
+            <Button variant="danger" onClick={() => void handleDelete()}>{t('delete')}</Button>
           </div>
         </div>
       </Modal>
@@ -234,18 +210,16 @@ function ClassForm({
   };
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3">
       <Input label={t('className')} value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex. 1ère année — Groupe A" />
       <Textarea label={t('description')} value={description} onChange={(e) => setDescription(e.target.value)} rows={3} />
       {error && (
-        <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700 dark:bg-red-500/10 dark:text-red-300" role="alert">
+        <p className="rounded-lg bg-danger-light p-2.5 text-sm text-danger dark:bg-danger/20 dark:text-danger/400" role="alert">
           {error}
         </p>
       )}
       <div className="flex justify-end gap-2">
-        <Button variant="ghost" onClick={onCancel}>
-          {t('cancel')}
-        </Button>
+        <Button variant="ghost" onClick={onCancel}>{t('cancel')}</Button>
         <Button onClick={() => void handleSave()} loading={saving}>
           {classRoom ? t('save') : t('create')}
         </Button>

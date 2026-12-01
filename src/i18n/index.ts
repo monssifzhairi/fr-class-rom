@@ -217,6 +217,10 @@ export const translations = {
     step1: 'Connectez-vous avec l’identifiant fourni par votre administrateur.',
     step2: 'Choisissez votre mot de passe personnel à la première connexion.',
     step3: 'Déposez votre exposé avant la date limite et suivez sa correction.',
+    completed: 'Terminé',
+    usernameCannotChange: "L'identifiant ne peut pas être modifié.",
+    maxFileSizeHint: 'Limite globale par fichier (Mo). Les exposés peuvent définir une limite propre.',
+    tempPasswordHint: "L'élève devra changer ce mot de passe à la prochaine connexion.",
   },
   ar: {
     tagline: 'One class. All projects. One place.',
@@ -434,6 +438,10 @@ export const translations = {
     step1: 'سجّل الدخول بالمعرّف الذي وفّره المسؤول.',
     step2: 'اختر كلمة مرور شخصية عند أول تسجيل دخول.',
     step3: 'أودع عرضك قبل الموعد النهائي وتابع تصحيحه.',
+    completed: 'مكتمل',
+    usernameCannotChange: 'لا يمكن تغيير المعرف.',
+    maxFileSizeHint: 'الحد الأقصى لكل ملف (ميغا). يمكن للعروض تحديد حد خاص بها.',
+    tempPasswordHint: 'سيضطر التلميذ إلى تغيير كلمة المرور هذه عند الاتصال التالي.',
   },
 } as const;
 

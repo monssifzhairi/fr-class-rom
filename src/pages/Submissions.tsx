@@ -7,9 +7,9 @@ import {
   AlertTriangle,
   Clock3,
   Archive,
-  Star,
   MessageSquare,
   Users,
+  Star,
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
@@ -34,6 +34,7 @@ import { formatBytes, formatDate, isOverdue } from '../lib/constants';
 import { downloadFile } from '../lib/upload';
 import { downloadAsZip } from '../lib/zip';
 import type { Assignment, Submission, SubmissionFile, Feedback, Profile } from '../lib/types';
+import { cn } from '../lib/utils';
 
 type Filter = 'all' | 'submitted' | 'reviewed' | 'late' | 'missing';
 
@@ -91,9 +92,7 @@ export function Submissions() {
     }
   }, [profile, t]);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  useEffect(() => { void load(); }, [load]);
 
   const studentById = useMemo(() => new Map(students.map((s) => [s.id, s])), [students]);
   const assignmentById = useMemo(() => new Map(assignments.map((a) => [a.id, a])), [assignments]);
@@ -106,10 +105,7 @@ export function Submissions() {
     }
     return map;
   }, [files]);
-  const feedbackBySubmission = useMemo(
-    () => new Map(feedbacks.map((f) => [f.submission_id, f])),
-    [feedbacks],
-  );
+  const feedbackBySubmission = useMemo(() => new Map(feedbacks.map((f) => [f.submission_id, f])), [feedbacks]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -127,11 +123,9 @@ export function Submissions() {
     });
   }, [submissions, search, filter, assignmentFilter, studentById, assignmentById]);
 
-  // Missing: students without submission for the selected assignment (or all assignments)
   const missingRows = useMemo(() => {
     const rows: { student: Profile; assignment: Assignment }[] = [];
-    const targetAssignments =
-      assignmentFilter === 'all' ? assignments : assignments.filter((a) => a.id === assignmentFilter);
+    const targetAssignments = assignmentFilter === 'all' ? assignments : assignments.filter((a) => a.id === assignmentFilter);
     for (const a of targetAssignments) {
       const submittedIds = new Set(submissions.filter((s) => s.assignment_id === a.id).map((s) => s.student_id));
       for (const st of students) {
@@ -140,8 +134,6 @@ export function Submissions() {
     }
     return rows;
   }, [assignments, submissions, students, assignmentFilter]);
-
-  const showMissing = filter === 'missing' || filter === 'all';
 
   const toggleSelect = (id: string) => {
     setSelected((prev) => {
@@ -195,13 +187,14 @@ export function Submissions() {
   if (error) return <ErrorState message={error} onRetry={() => void load()} />;
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-4">
       <Toasts toasts={toasts} />
+
       <div>
-        <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink dark:text-white sm:text-3xl">
+        <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink dark:text-ink-inverse sm:text-3xl">
           {t('submissions')}
         </h1>
-        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+        <p className="mt-1 text-sm text-ink-3 dark:text-ink-inverse-2">
           {filtered.length} {t('totalSubmissions').toLowerCase()} · {missingRows.length} {t('missing').toLowerCase()}
         </p>
       </div>
@@ -210,13 +203,14 @@ export function Submissions() {
       <Card className="p-4">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute start-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" aria-hidden />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3" aria-hidden />
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={`${t('search')} ${t('byStudent')} / ${t('byTopic')}`}
-              className="ps-11"
+              className="pl-10"
               aria-label={t('search')}
+              dir="ltr"
             />
           </div>
           <Select
@@ -228,9 +222,7 @@ export function Submissions() {
           >
             <option value="all">{t('all')}</option>
             {assignments.map((a) => (
-              <option key={a.id} value={a.id}>
-                {a.title}
-              </option>
+              <option key={a.id} value={a.id}>{a.title}</option>
             ))}
           </Select>
           <div className="flex flex-wrap gap-1.5" role="group" aria-label={t('filterBy')}>
@@ -239,11 +231,12 @@ export function Submissions() {
                 key={f}
                 onClick={() => setFilter(f)}
                 aria-pressed={filter === f}
-                className={`rounded-full px-3.5 py-2 text-xs font-bold transition-colors ${
+                className={cn(
+                  'rounded-full px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider transition-colors border',
                   filter === f
-                    ? 'bg-brand-600 text-white'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-night-3 dark:text-slate-300 dark:hover:bg-slate-700/60'
-                }`}
+                    ? 'bg-accent-600 text-white border-accent-600'
+                    : 'bg-base-2 text-ink-3 border-base-line hover:bg-base-3 dark:bg-inverse-3 dark:text-ink-inverse-2 dark:border-inverse-line dark:hover:bg-inverse-hover',
+                )}
               >
                 {f === 'all' ? t('all') : t(f as 'submitted' | 'reviewed' | 'late' | 'missing')}
               </button>
@@ -251,12 +244,10 @@ export function Submissions() {
           </div>
         </div>
         {selected.size > 0 && (
-          <div className="mt-3 flex flex-wrap items-center gap-2 rounded-2xl bg-brand-50 px-4 py-3 dark:bg-brand-500/10">
-            <span className="text-sm font-bold text-brand-700 dark:text-brand-300">
-              {selected.size} {t('selected')}
-            </span>
+          <div className="mt-3 flex items-center gap-2 rounded-lg bg-accent-50 px-3 py-2 dark:bg-accent-900/20">
+            <span className="text-sm font-bold text-accent-700 dark:text-accent-300">{selected.size} {t('selected')}</span>
             <Button size="sm" onClick={handleZip} loading={zipping}>
-              <Archive className="h-4 w-4" aria-hidden /> {t('downloadZip')}
+              <Archive className="h-3.5 w-3.5" aria-hidden /> {t('downloadZip')}
             </Button>
             <Button size="sm" variant="ghost" onClick={() => setSelected(new Set())}>
               {t('cancel')}
@@ -265,24 +256,25 @@ export function Submissions() {
         )}
       </Card>
 
-      {/* Table (desktop) / cards (mobile) */}
+      {/* Content */}
       {filtered.length === 0 && missingRows.length === 0 ? (
         <Card>
           <EmptyState title={t('noResults')} text={t('emptyStateText')} />
         </Card>
       ) : (
         <>
+          {/* Desktop table */}
           <Card className="hidden overflow-hidden md:block">
             <div className="overflow-x-auto">
-              <table className="w-full text-start text-sm">
+              <table className="w-full text-[11px] text-start">
                 <thead>
-                  <tr className="border-b border-line text-start text-xs uppercase tracking-wider text-slate-500 dark:border-night-line dark:text-slate-400">
+                  <tr className="border-b border-base-line text-[10px] uppercase tracking-wider text-ink-3 dark:border-inverse-line dark:text-ink-inverse-2">
                     <th className="px-4 py-3">
                       <input
                         type="checkbox"
                         checked={filtered.length > 0 && selected.size === filtered.length}
                         onChange={toggleSelectAll}
-                        className="h-4 w-4 accent-brand-600"
+                        className="h-3.5 w-3.5 accent-accent-600"
                         aria-label={t('selectAll')}
                       />
                     </th>
@@ -294,46 +286,36 @@ export function Submissions() {
                     <th className="px-4 py-3">{t('actions')}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-line dark:divide-night-line">
+                <tbody className="divide-y divide-base-line dark:divide-inverse-line">
                   {filtered.map((s) => {
                     const student = studentById.get(s.student_id);
                     const assignment = assignmentById.get(s.assignment_id);
                     return (
-                      <tr key={s.id} className="hover:bg-surface-2 dark:hover:bg-night-3">
+                      <tr key={s.id} className="hover:bg-base-2 dark:hover:bg-inverse-3">
                         <td className="px-4 py-3">
                           <input
                             type="checkbox"
                             checked={selected.has(s.id)}
                             onChange={() => toggleSelect(s.id)}
-                            className="h-4 w-4 accent-brand-600"
+                            className="h-3.5 w-3.5 accent-accent-600"
                             aria-label={student?.display_name ?? ''}
                           />
                         </td>
                         <td className="px-4 py-3">
-                          <div className="flex items-center gap-2.5">
-                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-violet-500 text-[11px] font-bold text-white">
+                          <div className="flex items-center gap-2">
+                            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-accent-500 via-accent-600 to-violet-600 text-[9px] font-bold text-white">
                               {(student?.display_name ?? '?').slice(0, 2).toUpperCase()}
                             </div>
-                            <span className="font-semibold text-ink dark:text-white" dir="auto">
-                              {student?.display_name ?? '—'}
-                            </span>
+                            <span className="font-semibold text-ink dark:text-ink-inverse" dir="auto">{student?.display_name ?? '—'}</span>
                           </div>
                         </td>
-                        <td className="px-4 py-3 text-slate-600 dark:text-slate-300" dir="auto">
-                          {assignment?.title ?? '—'}
-                        </td>
-                        <td className="px-4 py-3 text-slate-500 dark:text-slate-400">
-                          {formatDate(s.submitted_at, true)}
-                        </td>
-                        <td className="px-4 py-3">
-                          <Badge tone={s.status}>{t(s.status as 'submitted' | 'reviewed' | 'late')}</Badge>
-                        </td>
-                        <td className="px-4 py-3 font-bold text-ink dark:text-white">
-                          {s.grade !== null ? `${s.grade} / 20` : '—'}
-                        </td>
+                        <td className="px-4 py-3 text-ink-3 dark:text-ink-inverse-2" dir="auto">{assignment?.title ?? '—'}</td>
+                        <td className="px-4 py-3 text-ink-3 dark:text-ink-inverse-2">{formatDate(s.submitted_at, true)}</td>
+                        <td className="px-4 py-3"><Badge tone={s.status}>{t(s.status as 'submitted' | 'reviewed' | 'late')}</Badge></td>
+                        <td className="px-4 py-3 font-bold text-ink dark:text-ink-inverse">{s.grade !== null ? `${s.grade} / 20` : '—'}</td>
                         <td className="px-4 py-3">
                           <Button variant="ghost" size="sm" onClick={() => setDetail(s)}>
-                            <Eye className="h-4 w-4" aria-hidden /> {t('viewDetails')}
+                            <Eye className="h-3.5 w-3.5" aria-hidden /> {t('viewDetails')}
                           </Button>
                         </td>
                       </tr>
@@ -345,42 +327,34 @@ export function Submissions() {
           </Card>
 
           {/* Mobile cards */}
-          <div className="flex flex-col gap-3 md:hidden">
+          <div className="flex flex-col gap-2 md:hidden">
             {filtered.map((s) => {
               const student = studentById.get(s.student_id);
               const assignment = assignmentById.get(s.assignment_id);
               return (
-                <Card key={s.id} className="p-4">
-                  <div className="flex items-start gap-3">
+                <Card key={s.id} className="p-3">
+                  <div className="flex items-start gap-2">
                     <input
                       type="checkbox"
                       checked={selected.has(s.id)}
                       onChange={() => toggleSelect(s.id)}
-                      className="mt-1 h-4 w-4 accent-brand-600"
+                      className="mt-1 h-3.5 w-3.5 accent-accent-600"
                       aria-label={student?.display_name ?? ''}
                     />
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-violet-500 text-xs font-bold text-white">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-accent-500 via-accent-600 to-violet-600 text-[9px] font-bold text-white">
                       {(student?.display_name ?? '?').slice(0, 2).toUpperCase()}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate font-bold text-ink dark:text-white" dir="auto">
-                        {student?.display_name ?? '—'}
-                      </p>
-                      <p className="truncate text-xs text-slate-500 dark:text-slate-400" dir="auto">
-                        {assignment?.title ?? '—'}
-                      </p>
-                      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                        {formatDate(s.submitted_at, true)}
-                      </p>
+                      <p className="truncate font-bold text-ink dark:text-ink-inverse" dir="auto">{student?.display_name ?? '—'}</p>
+                      <p className="truncate text-[10px] text-ink-3 dark:text-ink-inverse-2" dir="auto">{assignment?.title ?? '—'}</p>
+                      <p className="mt-0.5 text-[10px] text-ink-3 dark:text-ink-inverse-2">{formatDate(s.submitted_at, true)}</p>
                     </div>
                     <Badge tone={s.status}>{t(s.status as 'submitted' | 'reviewed' | 'late')}</Badge>
                   </div>
-                  <div className="mt-3 flex items-center justify-between">
-                    <span className="text-sm font-bold text-ink dark:text-white">
-                      {s.grade !== null ? `${s.grade} / 20` : '—'}
-                    </span>
+                  <div className="mt-2 flex items-center justify-between">
+                    <span className="text-sm font-bold text-ink dark:text-ink-inverse">{s.grade !== null ? `${s.grade} / 20` : '—'}</span>
                     <Button variant="outline" size="sm" onClick={() => setDetail(s)}>
-                      <Eye className="h-4 w-4" aria-hidden /> {t('viewDetails')}
+                      <Eye className="h-3.5 w-3.5" aria-hidden /> {t('viewDetails')}
                     </Button>
                   </div>
                 </Card>
@@ -389,27 +363,21 @@ export function Submissions() {
           </div>
 
           {/* Missing */}
-          {showMissing && missingRows.length > 0 && (
+          {filter !== 'reviewed' && missingRows.length > 0 && (
             <Card>
-              <div className="flex items-center gap-2 px-5 pt-5 pb-3">
-                <Users className="h-5 w-5 text-red-500" aria-hidden />
-                <h2 className="font-display text-lg font-bold text-ink dark:text-white">
-                  {t('missingList')} ({missingRows.length})
-                </h2>
+              <div className="flex items-center gap-2 px-5 pt-4 pb-2">
+                <Users className="h-4 w-4 text-danger" aria-hidden />
+                <h2 className="font-display text-lg font-bold text-ink dark:text-ink-inverse">{t('missingList')} ({missingRows.length})</h2>
               </div>
-              <ul className="divide-y divide-line dark:divide-night-line">
+              <ul className="divide-y divide-base-line dark:divide-inverse-line">
                 {missingRows.slice(0, 20).map((row, i) => (
-                  <li key={`${row.student.id}-${row.assignment.id}-${i}`} className="flex items-center gap-3 px-5 py-3">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[11px] font-bold text-slate-500 dark:bg-night-3 dark:text-slate-400">
+                  <li key={`${row.student.id}-${row.assignment.id}-${i}`} className="flex items-center gap-2.5 px-5 py-2.5">
+                    <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-base-2 text-[9px] font-bold text-ink-3 dark:bg-inverse-3 dark:text-ink-inverse-2">
                       {row.student.display_name.slice(0, 2).toUpperCase()}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-semibold text-ink dark:text-white" dir="auto">
-                        {row.student.display_name}
-                      </p>
-                      <p className="truncate text-xs text-slate-500 dark:text-slate-400" dir="auto">
-                        {row.assignment.title}
-                      </p>
+                      <p className="truncate text-sm font-semibold text-ink dark:text-ink-inverse" dir="auto">{row.student.display_name}</p>
+                      <p className="truncate text-[10px] text-ink-3 dark:text-ink-inverse-2" dir="auto">{row.assignment.title}</p>
                     </div>
                     <Badge tone={isOverdue(row.assignment.deadline) ? 'late' : 'missing'}>
                       {isOverdue(row.assignment.deadline) ? t('late') : t('missing')}
@@ -431,10 +399,7 @@ export function Submissions() {
             assignment={assignmentById.get(detail.assignment_id)}
             files={filesBySubmission.get(detail.id) ?? []}
             feedback={feedbackBySubmission.get(detail.id) ?? null}
-            onSaved={() => {
-              void load();
-              setDetail(null);
-            }}
+            onSaved={() => { void load(); setDetail(null); }}
             onPreview={setPreviewFile}
             onDownload={handleDownload}
           />
@@ -487,20 +452,12 @@ function SubmissionDetail({
     try {
       const { error: subError } = await supabase
         .from('submissions')
-        .update({
-          grade: gradeNum,
-          status: markReviewed ? 'reviewed' : submission.status,
-        })
+        .update({ grade: gradeNum, status: markReviewed ? 'reviewed' : submission.status })
         .eq('id', submission.id);
       if (subError) throw new Error(subError.message);
 
       const { error: fbError } = await supabase.from('feedback').upsert(
-        {
-          submission_id: submission.id,
-          teacher_id: profile.id,
-          comment: comment.trim() || null,
-          grade: gradeNum,
-        },
+        { submission_id: submission.id, teacher_id: profile.id, comment: comment.trim() || null, grade: gradeNum },
         { onConflict: 'submission_id' },
       );
       if (fbError) throw new Error(fbError.message);
@@ -514,61 +471,39 @@ function SubmissionDetail({
   };
 
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-violet-500 text-sm font-bold text-white">
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-accent-500 via-accent-600 to-violet-600 text-[11px] font-bold text-white">
           {(student?.display_name ?? '?').slice(0, 2).toUpperCase()}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="font-display text-lg font-bold text-ink dark:text-white" dir="auto">
-            {student?.display_name ?? '—'}
-          </p>
-          <p className="text-sm text-slate-500 dark:text-slate-400" dir="auto">
-            {assignment?.title ?? '—'}
-          </p>
-          <p className="mt-0.5 inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-            <Clock3 className="h-3.5 w-3.5" aria-hidden />
-            {t('submittedOn')} {formatDate(submission.submitted_at, true)}
+          <p className="font-display text-lg font-bold text-ink dark:text-ink-inverse tracking-tight" dir="auto">{student?.display_name ?? '—'}</p>
+          <p className="text-sm text-ink-3 dark:text-ink-inverse-2" dir="auto">{assignment?.title ?? '—'}</p>
+          <p className="mt-0.5 inline-flex items-center gap-1 text-[10px] text-ink-3 dark:text-ink-inverse-2">
+            <Clock3 className="h-3 w-3" aria-hidden /> {t('submittedOn')} {formatDate(submission.submitted_at, true)}
           </p>
         </div>
         <Badge tone={submission.status}>{t(submission.status as 'submitted' | 'reviewed' | 'late')}</Badge>
       </div>
 
       <div>
-        <h3 className="mb-2 text-sm font-bold text-ink dark:text-white">
-          {t('files')} ({files.length})
-        </h3>
+        <h3 className="mb-2 text-sm font-bold text-ink dark:text-ink-inverse">{t('files')} ({files.length})</h3>
         {files.length === 0 ? (
-          <p className="rounded-2xl bg-surface-2 px-4 py-6 text-center text-sm text-slate-500 dark:bg-night-3 dark:text-slate-400">
-            {t('noFile')}
-          </p>
+          <p className="rounded-lg bg-base-2 px-4 py-6 text-center text-sm text-ink-3 dark:bg-inverse-3 dark:text-ink-inverse-2">{t('noFile')}</p>
         ) : (
-          <ul className="flex flex-col gap-2">
+          <ul className="flex flex-col gap-1.5">
             {files.map((file) => (
-              <li
-                key={file.id}
-                className="flex items-center gap-3 rounded-xl bg-surface-2 px-3 py-2.5 dark:bg-night-3"
-              >
+              <li key={file.id} className="flex items-center gap-2 rounded-lg bg-base-2 px-3 py-2 dark:bg-inverse-3">
                 <FileIcon extension={file.file_extension} mimeType={file.mime_type} size="sm" />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold text-ink dark:text-white" dir="auto">
-                    {file.file_name}
-                  </p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">{formatBytes(file.file_size)}</p>
+                  <p className="truncate text-sm font-semibold text-ink dark:text-ink-inverse" dir="auto">{file.file_name}</p>
+                  <p className="text-[10px] text-ink-3 dark:text-ink-inverse-2">{formatBytes(file.file_size)}</p>
                 </div>
-                <button
-                  onClick={() => onPreview(file)}
-                  className="flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-200 dark:text-slate-400 dark:hover:bg-slate-700/60"
-                  aria-label={`${t('preview')} ${file.file_name}`}
-                >
-                  <Eye className="h-5 w-5" aria-hidden />
+                <button onClick={() => onPreview(file)} className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-ink-3 hover:bg-base-3 dark:text-ink-inverse-2 dark:hover:bg-inverse-hover" aria-label={`${t('preview')} ${file.file_name}`}>
+                  <Eye className="h-3.5 w-3.5" aria-hidden />
                 </button>
-                <button
-                  onClick={() => onDownload(file)}
-                  className="flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-200 dark:text-slate-400 dark:hover:bg-slate-700/60"
-                  aria-label={`${t('download')} ${file.file_name}`}
-                >
-                  <Download className="h-5 w-5" aria-hidden />
+                <button onClick={() => onDownload(file)} className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-ink-3 hover:bg-base-3 dark:text-ink-inverse-2 dark:hover:bg-inverse-hover" aria-label={`${t('download')} ${file.file_name}`}>
+                  <Download className="h-3.5 w-3.5" aria-hidden />
                 </button>
               </li>
             ))}
@@ -576,50 +511,33 @@ function SubmissionDetail({
         )}
       </div>
 
-      <div className="rounded-2xl border border-line p-4 dark:border-night-line">
-        <h3 className="mb-3 flex items-center gap-2 text-sm font-bold text-ink dark:text-white">
-          <Star className="h-4 w-4 text-amber-500" aria-hidden /> {t('review')}
+      <div className="rounded-lg border border-base-line p-4 dark:border-inverse-line">
+        <h3 className="mb-3 flex items-center gap-2 text-sm font-bold text-ink dark:text-ink-inverse">
+          <Star className="h-3.5 w-3.5 text-warning/90" aria-hidden /> {t('review')}
         </h3>
-        <div className="flex flex-col gap-3">
-          <Input
-            label={t('gradeOutOf')}
-            type="number"
-            min={0}
-            max={20}
-            step="0.5"
-            value={grade}
-            onChange={(e) => setGrade(e.target.value)}
-            placeholder="15.5"
-          />
-          <Textarea
-            label={t('feedback')}
-            value={comment}
-            onChange={(e) => setComment(e.target.value)}
-            placeholder={t('feedbackPlaceholder')}
-            rows={4}
-          />
+        <div className="flex flex-col gap-2">
+          <Input label={t('gradeOutOf')} type="number" min={0} max={20} step="0.5" value={grade} onChange={(e) => setGrade(e.target.value)} placeholder="15.5" />
+          <Textarea label={t('feedback')} value={comment} onChange={(e) => setComment(e.target.value)} placeholder={t('feedbackPlaceholder')} rows={4} />
           {error && (
-            <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700 dark:bg-red-500/10 dark:text-red-300" role="alert">
-              {error}
-            </p>
+            <p className="rounded-lg bg-danger-light p-2.5 text-sm text-danger dark:bg-danger/20 dark:text-danger/400" role="alert">{error}</p>
           )}
-          <div className="flex flex-wrap justify-end gap-2">
+          <div className="flex justify-end gap-2">
             <Button variant="outline" onClick={() => void handleSave(false)} loading={saving}>
-              <MessageSquare className="h-4 w-4" aria-hidden /> {t('saveReview')}
+              <MessageSquare className="h-3.5 w-3.5" aria-hidden /> {t('saveReview')}
             </Button>
             <Button onClick={() => void handleSave(true)} loading={saving}>
-              <CheckCircle2 className="h-4 w-4" aria-hidden /> {t('markReviewed')}
+              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden /> {t('markReviewed')}
             </Button>
           </div>
         </div>
       </div>
 
       {feedback && (
-        <p className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-          <AlertTriangle className="h-3.5 w-3.5" aria-hidden />
-          {t('updatedOn')} {formatDate(feedback.updated_at, true)}
+        <p className="flex items-center gap-1 text-[10px] text-ink-3 dark:text-ink-inverse-2">
+          <AlertTriangle className="h-3 w-3" aria-hidden /> {t('updatedOn')} {formatDate(feedback.updated_at, true)}
         </p>
       )}
     </div>
   );
 }
+
