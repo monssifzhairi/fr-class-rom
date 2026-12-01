@@ -1,0 +1,412 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ============================================================================
+   MONSSIF CLASSROOM — DESIGN SYSTEM
+   Two color identities: Graphite & Champagne (default) & Emerald & Ivory
+   Three appearance modes: Light / Dark / System
+   Premium minimal educational SaaS.
+   ============================================================================ */
+
+/* ════════════════════════════════════════════════════════════════════════════
+   THEME 02 — GRAPHITE & CHAMPAGNE (DEFAULT)
+   ════════════════════════════════════════════════════════════════════════════ */
+
+[data-color-identity="graphite"] {
+  /* ── shadcn/ui core ── */
+  --background: 24 10% 12%;
+  --foreground: 240 10% 94%;
+  --card: 24 10% 16%;
+  --card-foreground: 240 10% 94%;
+  --popover: 24 10% 16%;
+  --popover-foreground: 240 10% 94%;
+
+  /* Primary — Champagne #C7B99F */
+  --primary: 40 30% 78%;
+  --primary-foreground: 24 20% 8%;
+  --primary-hover: 40 30% 70%;
+
+  --secondary: 24 10% 22%;
+  --secondary-foreground: 240 10% 94%;
+
+  --muted: 24 10% 22%;
+  --muted-foreground: 240 6% 68%;
+
+  --accent: 40 30% 78%;
+  --accent-foreground: 24 20% 8%;
+
+  --destructive: 0 65% 58%;
+  --destructive-foreground: 0 0% 100%;
+
+  --success: 140 45% 52%;
+  --success-foreground: 0 0% 100%;
+
+  --warning: 38 92% 50%;
+  --warning-foreground: 0 0% 100%;
+
+  --border: 24 8% 28%;
+  --input: 24 8% 28%;
+  --ring: 40 30% 78%;
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --radius-full: 9999px;
+
+  /* ── Custom semantic colors (Graphite & Champagne) ── */
+  --color-surface: #191919;
+  --color-sidebar: #1E1E1C;
+  --color-elevated: #30302E;
+  --color-border-light: #3A3935;
+  --color-text-primary: #F4F0E8;
+  --color-text-secondary: #B7B2A8;
+  --color-accent-champagne: #C7B99F;
+  --color-accent-secondary: #A99A80;
+}
+
+[data-color-identity="graphite"].dark {
+  --background: 24 10% 8%;
+  --foreground: 240 10% 94%;
+  --card: 24 10% 12%;
+  --card-foreground: 240 10% 94%;
+  --border: 24 8% 24%;
+  --input: 24 8% 24%;
+}
+
+[data-color-identity="graphite"]:not(.dark) {
+  /* Light palette — Graphite & Champagne */
+  --background: 24 8% 94%;
+  --foreground: 24 15% 18%;
+  --card: 0 0% 100%;
+  --card-foreground: 24 15% 18%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 24 15% 18%;
+
+  --primary: 40 30% 58%;
+  --primary-foreground: 24 15% 8%;
+  --primary-hover: 40 30% 52%;
+
+  --secondary: 24 6% 90%;
+  --secondary-foreground: 24 15% 18%;
+
+  --muted: 24 6% 90%;
+  --muted-foreground: 24 8% 52%;
+
+  --accent: 40 30% 58%;
+  --accent-foreground: 24 15% 8%;
+
+  --destructive: 0 65% 52%;
+  --destructive-foreground: 0 0% 100%;
+
+  --success: 140 45% 48%;
+  --success-foreground: 0 0% 100%;
+
+  --warning: 38 92% 50%;
+  --warning-foreground: 0 0% 100%;
+
+  --border: 24 8% 86%;
+  --input: 24 8% 86%;
+  --ring: 40 30% 58%;
+
+  --color-surface: #F4F0E8;
+  --color-sidebar: #FFFFFF;
+  --color-elevated: #EBE7DE;
+  --color-border-light: #E5E0D6;
+  --color-text-primary: #242321;
+  --color-text-secondary: #77746D;
+  --color-accent-champagne: #8C806D;
+  --color-accent-secondary: #A99A80;
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   THEME 01 — EMERALD & IVORY
+   ════════════════════════════════════════════════════════════════════════════ */
+
+[data-color-identity="emerald"] {
+  /* ── shadcn/ui core ── */
+  --background: 150 25% 10%;
+  --foreground: 150 15% 94%;
+  --card: 150 25% 14%;
+  --card-foreground: 150 15% 94%;
+  --popover: 150 25% 14%;
+  --popover-foreground: 150 15% 94%;
+
+  /* Primary — Emerald #477A62 */
+  --primary: 155 30% 50%;
+  --primary-foreground: 0 0% 100%;
+  --primary-hover: 155 30% 44%;
+
+  --secondary: 150 25% 18%;
+  --secondary-foreground: 150 15% 94%;
+
+  --muted: 150 25% 18%;
+  --muted-foreground: 150 10% 62%;
+
+  --accent: 155 30% 50%;
+  --accent-foreground: 0 0% 100%;
+
+  --destructive: 0 65% 58%;
+  --destructive-foreground: 0 0% 100%;
+
+  --success: 140 45% 52%;
+  --success-foreground: 0 0% 100%;
+
+  --warning: 38 92% 50%;
+  --warning-foreground: 0 0% 100%;
+
+  --border: 150 20% 22%;
+  --input: 150 20% 22%;
+  --ring: 155 30% 50%;
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --radius-full: 9999px;
+
+  /* ── Custom semantic colors (Emerald & Ivory) ── */
+  --color-surface: #14251F;
+  --color-sidebar: #192E25;
+  --color-elevated: #29483A;
+  --color-border-light: #354A40;
+  --color-text-primary: #F5F3EC;
+  --color-text-secondary: #AEBDB2;
+  --color-accent-emerald: #477A62;
+  --color-accent-secondary: #B8CDBB;
+}
+
+[data-color-identity="emerald"].dark {
+  --background: 150 25% 8%;
+  --foreground: 150 15% 94%;
+  --card: 150 25% 12%;
+  --card-foreground: 150 15% 94%;
+  --border: 150 20% 18%;
+  --input: 150 20% 18%;
+}
+
+[data-color-identity="emerald"]:not(.dark) {
+  /* Light palette — Emerald & Ivory */
+  --background: 150 15% 94%;
+  --foreground: 150 25% 15%;
+  --card: 0 0% 100%;
+  --card-foreground: 150 25% 15%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 150 25% 15%;
+
+  --primary: 155 30% 44%;
+  --primary-foreground: 0 0% 100%;
+  --primary-hover: 155 30% 38%;
+
+  --secondary: 150 15% 90%;
+  --secondary-foreground: 150 25% 15%;
+
+  --muted: 150 15% 90%;
+  --muted-foreground: 150 12% 48%;
+
+  --accent: 155 30% 44%;
+  --accent-foreground: 0 0% 100%;
+
+  --destructive: 0 65% 52%;
+  --destructive-foreground: 0 0% 100%;
+
+  --success: 140 45% 48%;
+  --success-foreground: 0 0% 100%;
+
+  --warning: 38 92% 50%;
+  --warning-foreground: 0 0% 100%;
+
+  --border: 150 20% 88%;
+  --input: 150 20% 88%;
+  --ring: 155 30% 44%;
+
+  --color-surface: #F5F3EC;
+  --color-sidebar: #FFFFFF;
+  --color-elevated: #EAEDE5;
+  --color-border-light: #DFE6DD;
+  --color-text-primary: #1C2922;
+  --color-text-secondary: #748276;
+  --color-accent-emerald: #477A62;
+  --color-accent-secondary: #B8CDBB;
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   TYPOGRAPHY
+   ════════════════════════════════════════════════════════════════════════════ */
+
+@theme {
+  --font-sans: "Inter", "Noto Sans Arabic", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: "Inter", "Noto Sans Arabic", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* ── Shadows ── */
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.03);
+  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.04), 0 1px 2px -1px rgb(0 0 0 / 0.03);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.04), 0 2px 4px -2px rgb(0 0 0 / 0.03);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.05), 0 4px 6px -4px rgb(0 0 0 / 0.04);
+  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.06), 0 8px 10px -6px rgb(0 0 0 / 0.05);
+
+  /* ── Transitions ── */
+  --transition-fast: 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-base: 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-slow: 300ms cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* ── Animations ── */
+  --animate-fade-up: fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-fade-in: fade-in 0.25s ease both;
+  --animate-slide-up: slide-up 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-scale-in: scale-in 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-pulse-soft: pulse-soft 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  --animate-sweep: sweep 2.5s cubic-bezier(0.23, 1, 0.32, 1) infinite;
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   KEYFRAMES
+   ════════════════════════════════════════════════════════════════════════════ */
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes scale-in {
+  from { opacity: 0; transform: scale(0.96); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes pulse-soft {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+@keyframes sweep {
+  0% { transform: translateX(-100%) scaleX(0); }
+  40% { transform: translateX(100%) scaleX(0.4); }
+  100% { transform: translateX(100%) scaleX(0); }
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   BASE
+   ════════════════════════════════════════════════════════════════════════════ */
+
+html {
+  scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  color: hsl(var(--foreground));
+  background: hsl(var(--background));
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  margin: 0;
+}
+
+[dir="rtl"] body {
+  font-family: "Noto Sans Arabic", "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+html[dir="rtl"] {
+  direction: rtl;
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   FOCUS
+   ════════════════════════════════════════════════════════════════════════════ */
+
+:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   SKIP LINK
+   ════════════════════════════════════════════════════════════════════════════ */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+.sr-only:not(:focus):not(:active) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+a.sr-only.focus:not-sr-only {
+  position: absolute;
+  left: 1rem;
+  top: 1rem;
+  z-index: 100;
+  padding: 0.5rem 1rem;
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  border-radius: var(--radius-md);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   SCROLLBAR
+   ════════════════════════════════════════════════════════════════════════════ */
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: rgb(100 116 139 / 0.25);
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover { background: rgb(100 116 139 / 0.4); }
+
+/* ════════════════════════════════════════════════════════════════════════════
+   SAFE AREAS
+   ════════════════════════════════════════════════════════════════════════════ */
+
+.pb-safe { padding-bottom: max(env(safe-area-inset-bottom), 0.5rem); }
+.pt-safe { padding-top: max(env(safe-area-inset-top), 0.5rem); }
+
+/* ════════════════════════════════════════════════════════════════════════════
+   NUMBER INPUT
+   ════════════════════════════════════════════════════════════════════════════ */
+
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+/* ════════════════════════════════════════════════════════════════════════════
+   SELECTION
+   ════════════════════════════════════════════════════════════════════════════ */
+
+::selection { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
+
+/* ════════════════════════════════════════════════════════════════════════════
+   RTL HELPERS
+   ════════════════════════════════════════════════════════════════════════════ */
+
+[dir="rtl"] .rtl-flip { transform: scaleX(-1); }
+[dir="rtl"] .text-left { text-align: right; }
+[dir="rtl"] .text-right { text-align: left; }
