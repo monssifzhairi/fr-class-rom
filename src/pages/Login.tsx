@@ -38,7 +38,7 @@ export function Login() {
 
   return (
     <div className="flex min-h-dvh bg-background">
-      {/* Brand panel (desktop) */}
+      {/* Brand panel (desktop) — compact editorial */}
       <div className="hidden w-[42%] overflow-hidden bg-primary lg:flex lg:flex-col lg:justify-between lg:p-10">
         <div className="relative flex items-center gap-2">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary-foreground text-primary">
@@ -54,34 +54,16 @@ export function Login() {
           </div>
         </div>
 
-        <div className="mt-16 relative">
+        <div className="mt-10 relative">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary-foreground/90">
             {t('tagline')}
           </p>
-          <h1 className="mt-3 font-display text-5xl font-bold leading-[1.02] tracking-tight text-primary-foreground">
+          <h1 className="mt-3 font-display text-3xl font-bold leading-[1.02] tracking-tight text-primary-foreground">
             {t('heroTitle')}
           </h1>
-          <p className="mt-6 max-w-md text-lg leading-relaxed text-primary-foreground/90">
+          <p className="mt-5 max-w-md text-lg leading-relaxed text-primary-foreground/90">
             {t('heroText')}
           </p>
-
-          <div className="mt-10 flex flex-col gap-3">
-            {[
-              { icon: AlertCircle, title: t('feature1Title'), text: t('feature1Text') },
-              { icon: AlertCircle, title: t('feature2Title'), text: t('feature2Text') },
-              { icon: AlertCircle, title: t('feature3Title'), text: t('feature3Text') },
-            ].map((f) => (
-              <div key={f.title} className="flex gap-3 rounded-xl bg-primary-foreground/10 p-3 border border-primary-foreground/20">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-foreground text-primary">
-                  <f.icon className="h-5 w-5" aria-hidden />
-                </div>
-                <div>
-                  <p className="font-display font-semibold text-primary-foreground">{f.title}</p>
-                  <p className="mt-0.5 text-sm text-primary-foreground/90">{f.text}</p>
-                </div>
-              </div>
-            ))}
-          </div>
         </div>
 
         <p className="relative text-xs text-primary-foreground/70 mt-auto">
@@ -130,7 +112,7 @@ export function Login() {
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">
               {t('tagline')}
             </p>
-            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-foreground">
+            <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-foreground">
               {t('loginTitle')}
             </h2>
             <p className="mt-2 text-sm text-muted-foreground">
@@ -146,19 +128,19 @@ export function Login() {
 
             <form onSubmit={handleSubmit} className="mt-7 flex flex-col gap-3">
               <div className="relative">
-                <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+                <User className="pointer-events-none absolute ps-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
                 <Input
                   label={t('username')}
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder={t('usernamePlaceholder')}
                   autoComplete="username"
-                  className="pl-10"
+                  className="ps-10"
                   disabled={!isSupabaseConfigured}
                 />
               </div>
               <div className="relative">
-                <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+                <Lock className="pointer-events-none absolute ps-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
                 <Input
                   label={t('password')}
                   type={showPassword ? 'text' : 'password'}
@@ -166,7 +148,7 @@ export function Login() {
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
                   autoComplete="current-password"
-                  className="pl-10 pr-10"
+                  className="ps-10 pe-10"
                   disabled={!isSupabaseConfigured}
                 />
                 <button

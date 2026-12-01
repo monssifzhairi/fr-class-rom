@@ -15,7 +15,6 @@ import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import {
-  Badge,
   Button,
   Card,
   CardContent,
@@ -23,10 +22,12 @@ import {
   ErrorState,
   LoadingState,
   Modal,
-  StatCard,
   SectionHeader,
   useToasts,
   Toasts,
+  TallyStrip,
+  DeadlineRail,
+  StatusPill,
 } from '@/components/ui';
 import { FileUpload } from '@/components/FileUpload';
 import { FilePreview } from '@/components/FilePreview';
@@ -115,12 +116,10 @@ export function StudentDashboard() {
 
   const total = rows.length;
   const submitted = rows.filter((r) => r.submission).length;
-  const reviewed = rows.filter((r) => r.submission?.status === 'reviewed').length;
   const late = rows.filter((r) => r.submission?.status === 'late').length;
   const overdue = rows.filter((r) => !r.submission && isOverdue(r.assignment.deadline)).length;
   const grades = rows.map((r) => r.submission?.grade).filter((g): g is number => g !== null && g !== undefined);
   const avgGrade = grades.length > 0 ? (grades.reduce((a, b) => a + b, 0) / grades.length).toFixed(1) : '—';
-  const progress = total > 0 ? Math.round((submitted / total) * 100) : 0;
   const uploadsEnabled = settings?.upload_enabled !== false;
 
   const statusOf = (row: Row): { tone: string; label: string } => {
@@ -141,57 +140,39 @@ export function StudentDashboard() {
     }
   };
 
+  const deadlineItems = rows.map((row) => ({
+    id: row.assignment.id,
+    title: row.assignment.title,
+    deadline: row.assignment.deadline,
+    status: (row.submission ? 'submitted' : isOverdue(row.assignment.deadline) ? 'closed' : 'open') as 'open' | 'closed' | 'submitted',
+  }));
+
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <Toasts toasts={toasts} />
 
-      {/* Welcome */}
-      <section className="overflow-hidden rounded-2xl border border-border bg-primary p-6 text-primary-foreground shadow-sm">
+      {/* Compact page header */}
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-border/60 pb-4">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">{t('dashboard')}</p>
+          <h1 className="mt-1 font-display text-2xl font-bold tracking-tight text-foreground">{t('welcome')}, <span dir="auto">{profile?.display_name}</span></h1>
+        </div>
         <div className="flex items-center gap-2">
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary-foreground/90">{t('tagline')}</p>
+          <a href="/dashboard" className="text-sm font-medium text-foreground hover:text-primary transition-colors">
+            {t('goHome')}
+          </a>
         </div>
-        <h1 className="mt-1 font-display text-3xl font-bold tracking-tight sm:text-4xl">
-          {t('welcome')}, <span className="text-primary-foreground" dir="auto">{profile?.display_name}</span>
-        </h1>
-        <p className="mt-2 max-w-md text-primary-foreground/90">
-          {submitted}/{total} {t('totalSubmissionsLower')} · {reviewed} {t('reviewedLower')}
-        </p>
-        <div className="mt-4 max-w-xs">
-          <div className="h-1.5 overflow-hidden rounded-full bg-primary-foreground/20">
-            <div className="h-full rounded-full bg-primary-foreground transition-all duration-500" style={{ width: `${progress}%` }} />
-          </div>
-          <p className="mt-1 text-xs font-semibold text-primary-foreground/90">{progress}% {t('completed')}</p>
-        </div>
-      </section>
-
-      {/* Stats */}
-      <div className="grid gap-4 sm:gap-6 lg:grid-cols-4">
-        <StatCard
-          icon={<FileText className="h-4 w-4" aria-hidden />}
-          label={t('totalAssignments')}
-          value={String(total)}
-          accent="text-primary"
-        />
-        <StatCard
-          icon={<CheckCircle2 className="h-4 w-4" aria-hidden />}
-          label={t('submitted')}
-          value={String(submitted)}
-          accent="text-success-foreground bg-success/10"
-        />
-        <StatCard
-          icon={<AlertTriangle className="h-4 w-4" aria-hidden />}
-          label={t('late')}
-          value={String(late + overdue)}
-          accent="text-destructive-foreground bg-destructive/10"
-        />
-        <StatCard
-          icon={<Star className="h-4 w-4" aria-hidden />}
-          label={t('grade')}
-          value={avgGrade}
-          sub={t('gradeOutOf')}
-          accent="text-warning-foreground bg-warning/10"
-        />
       </div>
+
+      {/* Tally Strip — compact stat strip */}
+      <TallyStrip
+        items={[
+          { label: t('totalAssignments'), value: total, sub: t('totalAssignmentsLower'), icon: <FileText className="h-4 w-4" aria-hidden />, tone: 'default' },
+          { label: t('submitted'), value: submitted, sub: t('submittedLower'), icon: <CheckCircle2 className="h-4 w-4" aria-hidden />, tone: 'success' },
+          { label: t('late'), value: late + overdue, sub: t('lateLower'), icon: <AlertTriangle className="h-4 w-4" aria-hidden />, tone: 'destructive' },
+          { label: t('grade'), value: avgGrade, sub: t('gradeOutOf'), icon: <Star className="h-4 w-4" aria-hidden />, tone: 'warning' },
+        ]}
+      />
 
       {!uploadsEnabled && (
         <div className="flex items-center gap-2 rounded-xl border border-warning/30 bg-warning/5 p-3 text-xs text-warning-foreground">
@@ -199,6 +180,9 @@ export function StudentDashboard() {
           <p>{t('uploadDisabled')}</p>
         </div>
       )}
+
+      {/* Deadline Rail */}
+      <DeadlineRail items={deadlineItems} />
 
       {/* Assignments */}
       <section aria-label={t('assignments')}>
@@ -236,7 +220,7 @@ export function StudentDashboard() {
                       )}
                     </div>
                     <div className="flex items-end justify-end gap-2">
-                      <Badge className={status.tone === 'destructive' ? 'bg-destructive/10 text-destructive border border-destructive/20' : status.tone === 'primary' ? 'bg-primary/10 text-primary-foreground border border-primary/20' : 'bg-secondary text-secondary-foreground border border-border'}>{status.label}</Badge>
+                      <StatusPill status={status.tone === 'destructive' ? 'late' : status.tone === 'primary' ? 'reviewed' : 'submitted'} labelOverride={status.label} />
                     </div>
                     <div className="flex flex-col items-end gap-1">
                       <p className="text-[11px] font-bold text-foreground" dir="auto">{formatDate(row.assignment.deadline, true)}</p>
@@ -334,7 +318,7 @@ export function StudentDashboard() {
                 {row.submission?.grade !== null && row.submission?.grade !== undefined && (
                   <span className="rounded-full bg-warning/10 px-2 py-0.5 text-[10px] font-bold text-warning-foreground">{row.submission.grade} / 20</span>
                 )}
-                <Badge className="bg-secondary text-secondary-foreground border border-border">{statusOf(row).label}</Badge>
+                <StatusPill status={row.submission!.status as 'submitted' | 'reviewed' | 'late'} />
               </div>
             ))}
           </Card>

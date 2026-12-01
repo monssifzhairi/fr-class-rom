@@ -548,3 +548,10 @@ export function SkeletonCard({ className }: { className?: string }) {
 export function SkeletonTableRow({ className }: { className?: string }) {
   return <ShadcnSkeleton className={cn('h-12 w-full', className)} />;
 }
+
+// Signature components (Phase A)
+export { DeadlineRail } from './DeadlineRail';
+export { TallyStrip } from './TallyStrip';
+export { FileSpine } from './FileSpine';
+export { SubmissionReceipt } from './SubmissionReceipt';
+export { StatusPill } from './StatusPill';

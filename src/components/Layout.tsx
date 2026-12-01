@@ -101,11 +101,11 @@ export function Layout({ children }: { children: ReactNode }) {
 
   const sidebarContent = (
     <div className="flex h-full flex-col">
-      <div className="px-4 py-5 border-b border-border/50">
+      <div className="ps-4 pe-4 py-5 border-b border-border/50">
         <Logo />
       </div>
 
-      <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 py-3" aria-label="Navigation principale">
+      <nav className="flex-1 space-y-0.5 overflow-y-auto ps-3 pe-3 py-3" aria-label="Navigation principale">
         {navItems.map((item) => (
           <NavLink
             key={item.to}
@@ -113,9 +113,9 @@ export function Layout({ children }: { children: ReactNode }) {
             onClick={() => setMenuOpen(false)}
             className={({ isActive }) =>
               cn(
-                'flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition-colors border-transparent',
+                'flex items-center gap-2.5 rounded-xl ps-3 pe-3 py-2 text-sm font-medium transition-colors border-transparent',
                 isActive
-                  ? 'bg-primary/10 text-primary-foreground border-l-2 border-primary pl-2.5'
+                  ? 'bg-primary/10 text-primary-foreground border-start-2 border-primary ps-2'
                   : 'text-muted-foreground hover:bg-accent/50 hover:text-foreground',
               )
             }
@@ -156,7 +156,7 @@ export function Layout({ children }: { children: ReactNode }) {
     <div className="min-h-dvh bg-background text-foreground">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[70] focus:rounded-lg focus:bg-primary focus:px-3 focus:py-1.5 focus:text-sm focus:font-semibold focus:text-primary-foreground"
+        className="sr-only focus:not-sr-only focus:absolute focus:ps-4 focus:pt-4 focus:z-[70] focus:rounded-lg focus:bg-primary focus:px-3 focus:py-1.5 focus:text-sm focus:font-semibold focus:text-primary-foreground"
       >
         {t('skipToContent')}
       </a>
