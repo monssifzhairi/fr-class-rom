@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from 'react';
+import { useState, useEffect, type ReactNode } from 'react';
+
 import { NavLink, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -58,6 +59,20 @@ export function Layout({ children }: { children: ReactNode }) {
   const { lang, setLang, t } = useLanguage();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [showInstall, setShowInstall] = useState(false);
+  const [installPrompt, setInstallPrompt] = useState<any>(null);
+
+  useEffect(() => {
+    const handler = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt((e as any).detail);
+      // Show install prompt after a short delay, not immediately
+      const timer = setTimeout(() => setShowInstall(true), 5000);
+      return () => clearTimeout(timer);
+    };
+    window.addEventListener('beforeinstallprompt', handler);
+    return () => window.removeEventListener('beforeinstallprompt', handler);
+  }, []);
 
   const role = profile?.role ?? 'student';
 
@@ -216,6 +231,25 @@ export function Layout({ children }: { children: ReactNode }) {
         <main id="main-content" className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-28 sm:px-6 lg:pb-10">
           {children}
         </main>
+
+        {/* PWA Install Prompt */}
+        {showInstall && (
+          <div className="fixed bottom-[90px] left-1/2 -translate-x-1/2 z-[80] flex items-center gap-2 rounded-lg border border-base-line bg-base px-4 py-2.5 shadow-xl animate-slide-up dark:border-inverse-line dark:bg-inverse-2">
+            <span className="text-sm text-ink-2 dark:text-ink-inverse-2">Installer MONSSIF CLASSROOM ?</span>
+            <button
+              onClick={() => { if (installPrompt) installPrompt.prompt(); setShowInstall(false); }}
+              className="flex h-8 items-center justify-center rounded-lg px-3 text-sm font-semibold text-accent-600 hover:bg-accent-50 dark:text-accent-400 dark:hover:bg-accent-900/20"
+            >
+              Installer
+            </button>
+            <button
+              onClick={() => setShowInstall(false)}
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-ink-3 hover:bg-base-2 dark:text-ink-inverse-2 dark:hover:bg-inverse-3"
+            >
+              <X className="h-4 w-4" aria-hidden />
+            </button>
+          </div>
+        )}
 
         {/* Mobile bottom nav */}
         <nav
