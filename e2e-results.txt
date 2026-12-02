@@ -1,0 +1,23 @@
+=== 1. OPTIONS preflight ===
+HTTP/2 200 
+access-control-allow-origin: *
+access-control-allow-headers: authorization, x-client-info, apikey, content-type
+access-control-allow-methods: POST, OPTIONS
+ok
+=== 2. Extraction clé anon (publique, bundle production) ===
+ANON_OK
+=== 3. Login admin ===
+ADMIN_LOGIN_FAILED
+=== 4. Création compte test (test.deploy2026) ===
+CREATE_HTTP=401
+CREATE_USER: {"id": null, "username": null, "role": null, "class_id": null}
+CREATE_ERROR: None
+=== 5. Login du compte test ===
+TEST_LOGIN_FAILED
+=== 6. Profil vu par le compte test (RLS) ===
+{"code":"PGRST301","details":null,"hint":null,"message":"Empty JWT is sent in Authorization header"}
+=== 7. Suppression du compte test ===
+DELETE_HTTP=401
+{"code":"UNAUTHORIZED_INVALID_JWT_FORMAT","message":"Auth header is not 'Bearer {token}'"}
+=== 8. Profil après suppression (vue admin) ===
+{"code":"PGRST301","details":null,"hint":null,"message":"Empty JWT is sent in Authorization header"}
