@@ -46,11 +46,14 @@ jobs:
             [ -n "$ANON" ] && echo "ANON_OK" || echo "ANON_FAILED"
 
             echo "=== Login compte test ==="
-            TOKEN=$(curl -sS --max-time 30 -X POST "$SB/auth/v1/token?grant_type=password" \
+            curl -sS --max-time 30 -X POST "$SB/auth/v1/token?grant_type=password" \
               -H "apikey: $ANON" -H "Content-Type: application/json" \
-              -d '{"email":"test.upload@classroom.local","password":"Test-Upload-2026!"}' \
-              | python3 -c "import sys,json;print(json.load(sys.stdin).get('access_token',''))")
-            [ -n "$TOKEN" ] && echo "LOGIN_OK" || { echo "LOGIN_FAILED"; cat upload-repro-results.txt 2>/dev/null; }
+              -d '{"email":"test.upload@classroom.local","password":"Test-Upload-2026!"}' -o /tmp/login.json
+            TOKEN=$(python3 -c "import json;print(json.load(open('/tmp/login.json')).get('access_token',''))" 2>/dev/null)
+            if [ -n "$TOKEN" ]; then echo "LOGIN_OK"; else
+              echo "LOGIN_FAILED"
+              python3 -c "import json;b=json.load(open('/tmp/login.json'));print('AUTH_BODY:', {k:v for k,v in b.items() if 'token' not in k})"
+            fi
 
             echo "=== Création soumission de test ==="
             SUB_ID=$(curl -sS --max-time 30 -X POST "$SB/rest/v1/submissions?select=id" \
