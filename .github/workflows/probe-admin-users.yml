@@ -1,0 +1,35 @@
+name: Probe admin-users endpoint (diagnostic)
+
+# Diagnostic en lecture seule : vérifie le preflight CORS et les réponses
+# HTTP de l'Edge Function admin-users depuis un réseau public.
+# N'envoie aucune donnée valide et ne crée aucun compte (requêtes sans JWT).
+
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Preflight OPTIONS (comme le navigateur)
+        run: |
+          echo "=== OPTIONS preflight ==="
+          curl -sS -i --max-time 30 -X OPTIONS \
+            "https://fkqvcrrhfffhizsvmlex.supabase.co/functions/v1/admin-users" \
+            -H "Origin: https://monssif-classroom-git-arena-0be8e37e-fr-class-rom-monssif1.vercel.app" \
+            -H "Access-Control-Request-Method: POST" \
+            -H "Access-Control-Request-Headers: authorization, apikey, content-type" || true
+      - name: POST sans JWT (doit répondre 401 JSON, pas un échec réseau)
+        run: |
+          echo "=== POST sans Authorization ==="
+          curl -sS -i --max-time 30 -X POST \
+            "https://fkqvcrrhfffhizsvmlex.supabase.co/functions/v1/admin-users" \
+            -H "Origin: https://monssif-classroom-git-arena-0be8e37e-fr-class-rom-monssif1.vercel.app" \
+            -H "Content-Type: application/json" \
+            -d '{"action":"__diagnostic__"}' || true
+      - name: GET (contrôle passerelle)
+        run: |
+          echo "=== GET sans Authorization ==="
+          curl -sS -i --max-time 30 \
+            "https://fkqvcrrhfffhizsvmlex.supabase.co/functions/v1/admin-users" \
+            -H "Origin: https://monssif-classroom-git-arena-0be8e37e-fr-class-rom-monssif1.vercel.app" || true
