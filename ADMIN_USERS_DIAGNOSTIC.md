@@ -35,3 +35,12 @@ supabase functions deploy admin-users --project-ref fkqvcrrhfffhizsvmlex
 ```
 
 puis revérifier la sonde : l'`OPTIONS` doit répondre `200` avec `Access-Control-Allow-Origin`, et un `POST` admin valide doit créer le compte. Aucun changement de schéma ni de RLS n'est requis. Tant que ce redéploiement n'est pas approuvé et exécuté, la création de comptes restera en échec — mais l'utilisateur verra désormais un message français explicite au lieu de `Failed to fetch`.
+
+## Résultat du déploiement approuvé (2 décembre 2026)
+
+- Import basculé vers `npm:@supabase/supabase-js@2` (commit `0eaf21e`), durcissement `linkedError` inclus (commit `0ea8bf7`).
+- Déployé via le connecteur : fonction `admin-users`, projet `fkqvcrrhfffhizsvmlex`, **version 2**, `verify_jwt: true` confirmé après déploiement (`get_edge_function` : nouvel import et garde `linkedError` présents dans le corps déployé). Aucun changement schéma/RLS/secrets/Storage/autres fonctions.
+- **Preflight vérifié** (`e2e-results.txt`, runner GitHub Actions) : `OPTIONS → HTTP 200`, `Access-Control-Allow-Origin: *`, `Access-Control-Allow-Headers: authorization, x-client-info, apikey, content-type`, `Access-Control-Allow-Methods: POST, OPTIONS`, corps `ok`. Le worker démarre : le `BOOT_ERROR` a disparu.
+- **Test de création de bout en bout : non exécuté, bloqué par les identifiants, pas par la fonction.** Le mot de passe admin de démarrage publié dans le README est refusé (`Invalid login credentials`), de même que ceux des comptes `professeur` et `eleve.demo` ; la base confirme `must_change_password = false` pour les trois comptes : les mots de passe ont été changés à la première connexion, comme prévu. Sans JWT admin actuel, l'appel authentifié n'a pas pu être émis ; les réponses 401 observées dans `e2e-results.txt` correspondent à l'absence de jeton.
+- Aucun compte test n'a été créé : vérifié en base, `test.deploy2026` absent (0 ligne). Rien à nettoyer.
+- Reste à faire par l'administrateur connecté : un essai réel Admin → Créer un compte depuis l'interface (Preview ou production, la fonction est partagée), qui doit désormais réussir ; supprimer ensuite le compte de test via l'interface si créé manuellement.
