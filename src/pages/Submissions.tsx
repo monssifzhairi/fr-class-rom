@@ -195,7 +195,7 @@ export function Submissions() {
           {t('submissions')}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          {filtered.length} {t('totalSubmissions').toLowerCase()} · {missingRows.length} {t('missing').toLowerCase()}
+          {filtered.length} {t('totalSubmissionsLower')} · {missingRows.length} {t('missingLower')}
         </p>
       </div>
 
@@ -203,12 +203,12 @@ export function Submissions() {
       <Card className="p-4">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+            <Search className="pointer-events-none absolute ps-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={`${t('search')} ${t('byStudent')} / ${t('byTopic')}`}
-              className="pl-10"
+              className="ps-10"
               aria-label={t('search')}
               dir="ltr"
             />

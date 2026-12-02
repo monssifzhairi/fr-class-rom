@@ -2,6 +2,10 @@ import * as React from 'react';
 import * as SheetPrimitive from '@radix-ui/react-dialog';
 import { cn } from '@/lib/utils';
 
+function isRTL(): boolean {
+  return typeof document !== 'undefined' && document.documentElement.dir === 'rtl';
+}
+
 const Sheet = SheetPrimitive.Root;
 
 const SheetTrigger = SheetPrimitive.Trigger;
@@ -25,7 +29,7 @@ const SheetContent = React.forwardRef<
       {...props}
     >
       {children}
-      <SheetPrimitive.Close className="absolute right-2 top-2 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
+      <SheetPrimitive.Close className={cn('absolute top-2 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground', isRTL() ? 'left-2' : 'right-2')}>
         <span className="sr-only">Close</span>
         <X className="h-4 w-4" />
       </SheetPrimitive.Close>
@@ -40,7 +44,7 @@ const SheetHeader = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <div
     ref={ref}
-    className={cn('flex flex-col space-y-1.5 text-center sm:text-left', className)}
+    className={cn('flex flex-col space-y-1.5 text-center sm:text-start', className)}
     {...props}
   />
 ));
@@ -53,7 +57,7 @@ const SheetFooter = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      'mt-4 flex flex-row-reverse justify-end gap-2',
+      'mt-4 flex flex-wrap justify-end gap-2',
       className,
     )}
     {...props}

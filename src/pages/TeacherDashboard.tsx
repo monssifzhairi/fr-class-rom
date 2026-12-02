@@ -11,7 +11,7 @@ import { Link } from 'react-router-dom';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { Badge, Button, Card, CardContent, EmptyState, ErrorState, LoadingState, StatCard, SectionHeader, Chevron } from '@/components/ui';
+import { Button, EmptyState, ErrorState, LoadingState, SectionHeader, Chevron, TallyStrip, StatusPill } from '@/components/ui';
 import { formatDate, isOverdue } from '@/lib/constants';
 import type { Assignment, Submission, Profile } from '@/lib/types';
 
@@ -53,7 +53,6 @@ export function TeacherDashboard() {
 
   const totalExpected = assignments.length * students.length;
   const submittedCount = submissions.length;
-  const reviewedCount = submissions.filter((s) => s.status === 'reviewed').length;
   const lateCount = submissions.filter((s) => s.status === 'late').length;
   const missingCount = Math.max(0, totalExpected - submittedCount);
   const overdueCount = assignments.filter((a) => isOverdue(a.deadline)).length;
@@ -66,77 +65,73 @@ export function TeacherDashboard() {
   const assignmentTitle = (id: string) => assignments.find((a) => a.id === id)?.title ?? '—';
 
   return (
-    <div className="flex flex-col gap-6">
-      <section className="overflow-hidden rounded-2xl border border-border bg-primary p-6 text-primary-foreground shadow-sm">
-        <div className="flex items-center gap-2">
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary-foreground/90">{t('tagline')}</p>
+    <div className="flex flex-col gap-5">
+      {/* Compact page header */}
+      <div className="border-b border-border/60 pb-3 mb-1">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
+          <div className="flex flex-col gap-1">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              {t('dashboard')}
+            </p>
+            <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">
+              {t('welcome')}, <span dir="auto">{profile?.display_name}</span>
+            </h1>
+          </div>
+          <div className="flex items-center gap-2">
+            <a href="/dashboard" className="text-sm font-medium text-foreground hover:text-primary transition-colors">
+              {t('goHome')}
+            </a>
+          </div>
         </div>
-        <h1 className="mt-1 font-display text-3xl font-bold tracking-tight sm:text-4xl">
-          {t('welcome')}, <span className="text-primary-foreground" dir="auto">{profile?.display_name}</span>
-        </h1>
-        <p className="mt-2 max-w-md text-primary-foreground/90">
-          {submittedCount}/{totalExpected} {t('totalSubmissions').toLowerCase()} · {reviewedCount} {t('reviewed').toLowerCase()}
-        </p>
-      </section>
-
-      <div className="grid gap-4 sm:gap-6 lg:grid-cols-4">
-        <StatCard
-          icon={<Users className="h-4 w-4" aria-hidden />}
-          label={t('totalStudents')}
-          value={String(students.length)}
-          accent="text-primary"
-        />
-        <StatCard
-          icon={<FileText className="h-4 w-4" aria-hidden />}
-          label={t('totalAssignments')}
-          value={String(assignments.length)}
-          sub={`${overdueCount} ${t('overdue').toLowerCase()}`}
-          accent="text-primary"
-        />
-        <StatCard
-          icon={<ClipboardCheck className="h-4 w-4" aria-hidden />}
-          label={t('totalSubmissions')}
-          value={String(submittedCount)}
-          sub={`${lateCount} ${t('late').toLowerCase()}`}
-          accent="text-success-foreground bg-success/10"
-        />
-        <StatCard
-          icon={<AlertTriangle className="h-4 w-4" aria-hidden />}
-          label={t('missing')}
-          value={String(missingCount)}
-          accent="text-destructive-foreground bg-destructive/10"
-        />
       </div>
 
+      {/* Tally Strip — compact stat strip */}
+      <TallyStrip
+        items={[
+          { label: t('totalStudents'), value: students.length, sub: '', icon: <Users className="h-4 w-4" aria-hidden />, tone: 'default' },
+          { label: t('totalAssignments'), value: assignments.length, sub: `${overdueCount} ${t('overdueLower')}`, icon: <FileText className="h-4 w-4" aria-hidden />, tone: 'default' },
+          { label: t('totalSubmissions'), value: submittedCount, sub: `${lateCount} ${t('lateLower')}`, icon: <ClipboardCheck className="h-4 w-4" aria-hidden />, tone: 'success' },
+          { label: t('missing'), value: missingCount, sub: '', icon: <AlertTriangle className="h-4 w-4" aria-hidden />, tone: 'destructive' },
+        ]}
+      />
+
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card className="mt-4">
-          <div className="flex items-center justify-between px-5 pt-5 pb-3 border-b border-border">
-            <SectionHeader title={t('recentActivity')} />
+        {/* Recent submissions */}
+        <section className="lg:col-span-2">
+          <div className="flex items-center justify-between gap-2 border-b border-border/60 pb-2 mb-3">
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                {t('recentActivity')}
+              </p>
+            </div>
             <Link to="/submissions">
               <Button variant="ghost" size="sm">
                 {t('viewDetails')} <Chevron direction="right" />
               </Button>
             </Link>
           </div>
+
           {recent.length === 0 ? (
-            <CardContent className="p-8 text-center">
+            <div className="rounded-lg border border-border/60 bg-secondary/40 p-4 text-center">
               <EmptyState title={t('noSubmissions')} text={t('emptyStateText')} />
-            </CardContent>
+            </div>
           ) : (
-            <ul className="divide-y divide-border">
+            <ul className="divide-y divide-border/60">
               {recent.map((s) => (
-                <li key={s.id} className="flex items-center gap-3 px-5 py-4">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground text-[10px] font-bold">
+                <li key={s.id} className="flex items-center gap-3 px-3 py-3.5">
+                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-secondary text-[9px] font-bold text-muted-foreground">
                     {studentName(s.student_id).slice(0, 2).toUpperCase()}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-foreground" dir="auto">{studentName(s.student_id)}</p>
-                    <p className="truncate text-[10px] text-muted-foreground" dir="auto">{assignmentTitle(s.assignment_id)}</p>
+                    <p className="truncate text-sm font-semibold text-foreground" dir="auto">
+                      {studentName(s.student_id)}
+                    </p>
+                    <p className="truncate text-[10px] text-muted-foreground" dir="auto">
+                      {assignmentTitle(s.assignment_id)}
+                    </p>
                   </div>
                   <div className="flex shrink-0 flex-col items-end gap-1">
-                    <Badge className={s.status === 'reviewed' ? 'bg-primary/10 text-primary-foreground border border-primary/20' : s.status === 'late' ? 'bg-destructive/10 text-destructive border border-destructive/20' : 'bg-secondary text-secondary-foreground border border-border'}>
-                      {t(s.status as 'submitted' | 'reviewed' | 'late')}
-                    </Badge>
+                    <StatusPill status={s.status as 'submitted' | 'reviewed' | 'late'} />
                     <span className="inline-flex items-center gap-1 text-[10px] text-muted-foreground">
                       <Clock3 className="h-3 w-3" aria-hidden /> {formatDate(s.submitted_at, true)}
                     </span>
@@ -145,10 +140,11 @@ export function TeacherDashboard() {
               ))}
             </ul>
           )}
-        </Card>
+        </section>
 
-        <Card className="mt-4">
-          <div className="flex items-center justify-between px-5 pt-5 pb-3 border-b border-border">
+        {/* Assignments overview */}
+        <section className="lg:col-span-2">
+          <div className="flex items-center justify-between gap-2 border-b border-border/60 pb-2 mb-3">
             <SectionHeader title={t('assignments')} />
             <Link to="/assignments">
               <Button variant="ghost" size="sm">
@@ -156,33 +152,36 @@ export function TeacherDashboard() {
               </Button>
             </Link>
           </div>
+
           {assignments.length === 0 ? (
-            <CardContent className="p-8 text-center">
+            <div className="rounded-lg border border-border/60 bg-secondary/40 p-4 text-center">
               <EmptyState title={t('noAssignments')} text={t('emptyStateText')} />
-            </CardContent>
+            </div>
           ) : (
-            <ul className="divide-y divide-border">
+            <ul className="divide-y divide-border/60">
               {assignments.slice(0, 6).map((a) => {
                 const count = submissions.filter((s) => s.assignment_id === a.id).length;
                 const closed = isOverdue(a.deadline);
                 return (
-                  <li key={a.id} className="flex items-center gap-3 px-5 py-4">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <li key={a.id} className="flex items-center gap-3 px-3 py-3.5">
+                    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
                       <FileText className="h-4 w-4" aria-hidden />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-semibold text-foreground" dir="auto">{a.title}</p>
-                      <p className="text-[10px] text-muted-foreground">{count}/{students.length} {t('submitted').toLowerCase()} · {formatDate(a.deadline, true)}</p>
+                      <p className="truncate text-sm font-semibold text-foreground" dir="auto">
+                        {a.title}
+                      </p>
+                      <p className="text-[10px] text-muted-foreground">
+                        {count}/{students.length} {t('submittedLower')} · {formatDate(a.deadline, true)}
+                      </p>
                     </div>
-                    <Badge className={closed ? 'bg-destructive/10 text-destructive border border-destructive/20' : 'bg-success/10 text-success border border-success/20'}>
-                      {closed ? t('closed') : t('open')}
-                    </Badge>
+                    <StatusPill status={closed ? 'closed' : 'open'} />
                   </li>
                 );
               })}
             </ul>
           )}
-        </Card>
+        </section>
       </div>
 
       <div className="flex flex-wrap gap-3">

@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { GraduationCap, User, Lock, Eye, EyeOff, AlertCircle, Sun, Moon } from 'lucide-react';
+import { User, Lock, Eye, EyeOff, AlertCircle, Sun, Moon } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useTheme } from '../contexts/ThemeContext';
@@ -37,167 +37,122 @@ export function Login() {
   };
 
   return (
-    <div className="flex min-h-dvh bg-background">
-      {/* Brand panel (desktop) */}
-      <div className="hidden w-[42%] overflow-hidden bg-primary lg:flex lg:flex-col lg:justify-between lg:p-10">
-        <div className="relative flex items-center gap-2">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary-foreground text-primary">
-            <GraduationCap className="h-6 w-6" aria-hidden />
+    <div className="cinematic-bg min-h-dvh text-foreground">
+      <div className="flex min-h-dvh flex-col items-center justify-center px-4">
+        {/* Brand wordmark */}
+        <div className="flex flex-col items-center gap-2 mb-12">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/25">
+            <User className="h-7 w-7" aria-hidden />
           </div>
-          <div>
-            <p className="font-display text-sm font-bold leading-tight tracking-tight text-primary-foreground">
+          <div className="text-center">
+            <p className="cinematic-wordmark text-5xl font-extrabold tracking-tighter text-foreground">
               MONSSIF
             </p>
-            <p className="text-[9px] font-bold uppercase tracking-[0.22em] text-primary-foreground/90">
+            <p className="text-xs font-semibold tracking-widest text-muted-foreground uppercase">
               Classroom
             </p>
+            <p className="text-[10px] font-medium tracking-[0.15em] text-muted-foreground/70 uppercase">
+              MONSSIF // DIGITAL LAB
+            </p>
           </div>
         </div>
 
-        <div className="mt-16 relative">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary-foreground/90">
+        {/* Form card */}
+        <div className="w-full max-w-md space-y-6 animate-fade-up">
+          <p className="text-xs font-bold uppercase tracking-wider text-primary">
             {t('tagline')}
           </p>
-          <h1 className="mt-3 font-display text-5xl font-bold leading-[1.02] tracking-tight text-primary-foreground">
-            {t('heroTitle')}
-          </h1>
-          <p className="mt-6 max-w-md text-lg leading-relaxed text-primary-foreground/90">
-            {t('heroText')}
+          <h2 className="font-display text-2xl font-bold tracking-tight text-foreground">
+            {t('loginTitle')}
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            {t('loginSubtitle')}
           </p>
 
-          <div className="mt-10 flex flex-col gap-3">
-            {[
-              { icon: AlertCircle, title: t('feature1Title'), text: t('feature1Text') },
-              { icon: AlertCircle, title: t('feature2Title'), text: t('feature2Text') },
-              { icon: AlertCircle, title: t('feature3Title'), text: t('feature3Text') },
-            ].map((f) => (
-              <div key={f.title} className="flex gap-3 rounded-xl bg-primary-foreground/10 p-3 border border-primary-foreground/20">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-foreground text-primary">
-                  <f.icon className="h-5 w-5" aria-hidden />
-                </div>
-                <div>
-                  <p className="font-display font-semibold text-primary-foreground">{f.title}</p>
-                  <p className="mt-0.5 text-sm text-primary-foreground/90">{f.text}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <p className="relative text-xs text-primary-foreground/70 mt-auto">
-          © {currentYear} MONSSIF CLASSROOM
-        </p>
-      </div>
-
-      {/* Form panel */}
-      <div className="flex flex-1 flex-col">
-        <div className="flex items-center justify-between px-5 py-4 sm:px-10">
-          <div className="flex items-center gap-2 lg:hidden">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-              <GraduationCap className="h-5 w-5" aria-hidden />
+          {!isSupabaseConfigured && (
+            <div className="flex items-center gap-2 rounded-lg border border-warning/30 bg-warning/5 p-3 text-sm font-medium text-warning-foreground">
+              <AlertCircle className="h-4 w-4 shrink-0" aria-hidden />
+              <p>{t('configurationText')}</p>
             </div>
-            <div>
-              <p className="font-display text-sm font-bold leading-tight text-foreground">
-                MONSSIF
-              </p>
-              <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-primary">
-                Classroom
-              </p>
+          )}
+
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            <div className="relative">
+              <User className="pointer-events-none absolute ps-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+              <Input
+                label={t('username')}
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                placeholder={t('usernamePlaceholder')}
+                autoComplete="username"
+                className="ps-10"
+                disabled={!isSupabaseConfigured}
+              />
             </div>
-          </div>
-          <div className="ms-auto flex items-center gap-1.5">
-            <button
-              onClick={() => setLang(lang === 'fr' ? 'ar' : 'fr')}
-              className="flex h-10 items-center gap-1.5 rounded-xl px-3 text-sm font-semibold text-foreground hover:bg-accent/50"
-              aria-label={t('language')}
-            >
-              <span className={lang === 'fr' ? 'text-primary' : ''}>FR</span>
-              <span className="text-muted-foreground">/</span>
-              <span className={lang === 'ar' ? 'text-primary' : ''}>ع</span>
-            </button>
-            <button
-              onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-foreground hover:bg-accent/50"
-              aria-label={t('toggleTheme')}
-            >
-              {theme === 'dark' ? <Sun className="h-5 w-5" aria-hidden /> : <Moon className="h-5 w-5" aria-hidden />}
-            </button>
-          </div>
-        </div>
+            <div className="relative">
+              <Lock className="pointer-events-none absolute ps-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+              <Input
+                label={t('password')}
+                type={showPassword ? 'text' : 'password'}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                autoComplete="current-password"
+                className="ps-10 pe-10"
+                disabled={!isSupabaseConfigured}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                className="absolute pe-3 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent/50"
+                aria-label={showPassword ? t('hidePassword') : t('showPassword')}
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" aria-hidden /> : <Eye className="h-4 w-4" aria-hidden />}
+              </button>
+            </div>
 
-        <div className="flex flex-1 items-center justify-center px-4 py-12 sm:px-6">
-          <div className="w-full max-w-md animate-fade-up">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">
-              {t('tagline')}
-            </p>
-            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-foreground">
-              {t('loginTitle')}
-            </h2>
-            <p className="mt-2 text-sm text-muted-foreground">
-              {t('loginSubtitle')}
-            </p>
-
-            {!isSupabaseConfigured && (
-              <div className="mt-6 flex items-center gap-2 rounded-xl border border-warning/30 bg-warning/5 p-3 text-sm font-medium text-warning-foreground">
-                <AlertCircle className="h-4 w-4 shrink-0" aria-hidden />
-                <p>{t('configurationText')}</p>
-              </div>
+            {error && (
+              <p className="flex items-center gap-1.5 rounded-lg bg-destructive/5 p-2.5 text-sm font-medium text-destructive" role="alert">
+                <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden /> {error}
+              </p>
             )}
 
-            <form onSubmit={handleSubmit} className="mt-7 flex flex-col gap-3">
-              <div className="relative">
-                <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-                <Input
-                  label={t('username')}
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  placeholder={t('usernamePlaceholder')}
-                  autoComplete="username"
-                  className="pl-10"
-                  disabled={!isSupabaseConfigured}
-                />
-              </div>
-              <div className="relative">
-                <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-                <Input
-                  label={t('password')}
-                  type={showPassword ? 'text' : 'password'}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  autoComplete="current-password"
-                  className="pl-10 pr-10"
-                  disabled={!isSupabaseConfigured}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((v) => !v)}
-                  className="absolute right-3 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-accent/50"
-                  aria-label={showPassword ? t('hidePassword') : t('showPassword')}
-                >
-                  {showPassword ? <EyeOff className="h-4 w-4" aria-hidden /> : <Eye className="h-4 w-4" aria-hidden />}
-                </button>
-              </div>
+            <Button type="submit" size="lg" loading={loading} disabled={!isSupabaseConfigured} className="w-full">
+              {t('login')}
+            </Button>
 
-              {error && (
-                <p className="flex items-center gap-1.5 rounded-xl bg-destructive/5 p-2.5 text-sm font-medium text-destructive" role="alert">
-                  <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden /> {error}
-                </p>
-              )}
-
-              <Button type="submit" size="lg" loading={loading} disabled={!isSupabaseConfigured} className="mt-1 w-full">
-                {t('login')}
-              </Button>
-
-              <p className="mt-3 text-center text-sm text-muted-foreground">
-                {t('demoHint')}
-              </p>
-              <p className="text-center text-[10px] text-muted-foreground">
-                {t('forgotPassword')}
-              </p>
-            </form>
-          </div>
+            <p className="mt-2 text-center text-sm text-muted-foreground">
+              {t('demoHint')}
+            </p>
+            <p className="text-center text-[10px] text-muted-foreground">
+              {t('forgotPassword')}
+            </p>
+          </form>
         </div>
+
+        {/* Top-right controls */}
+        <div className="absolute top-4 right-4 flex items-center gap-1.5">
+          <button
+            onClick={() => setLang(lang === 'fr' ? 'ar' : 'fr')}
+            className="flex h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold text-foreground hover:bg-accent/50"
+            aria-label={t('language')}
+          >
+            <span className={lang === 'fr' ? 'text-primary' : ''}>FR</span>
+            <span className="text-muted-foreground">/</span>
+            <span className={lang === 'ar' ? 'text-primary' : ''}>ع</span>
+          </button>
+          <button
+            onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-foreground hover:bg-accent/50"
+            aria-label={t('toggleTheme')}
+          >
+            {theme === 'dark' ? <Sun className="h-5 w-5" aria-hidden /> : <Moon className="h-5 w-5" aria-hidden />}
+          </button>
+        </div>
+
+        <p className="mt-8 text-xs text-muted-foreground/70">
+          © {currentYear} MONSSIF CLASSROOM
+        </p>
       </div>
     </div>
   );

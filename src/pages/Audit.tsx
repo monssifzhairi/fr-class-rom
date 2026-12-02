@@ -49,7 +49,7 @@ export function Audit() {
           {t('audit')}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          {logs.length} {t('auditAction').toLowerCase()}
+          {logs.length} {t('auditActionLower')}
         </p>
       </div>
 

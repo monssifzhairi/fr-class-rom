@@ -21,6 +21,24 @@ function getStoredLang(): Lang {
   return 'fr';
 }
 
+/**
+ * Apply language and direction before first paint.
+ * Called from the inline script in index.html to prevent flash.
+ */
+export function applyLangBeforePaint(): void {
+  if (typeof document === 'undefined') return;
+  const el = document.documentElement;
+  let lang: Lang = 'fr';
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (stored === 'fr' || stored === 'ar') lang = stored;
+  } catch {
+    lang = 'fr';
+  }
+  el.lang = lang;
+  el.dir = lang === 'ar' ? 'rtl' : 'ltr';
+}
+
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>(getStoredLang);
 

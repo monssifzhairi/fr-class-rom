@@ -62,7 +62,7 @@ export function ForceChangePassword() {
           <p className="mt-5 text-xs font-bold uppercase tracking-[0.2em] text-primary">
             {t('tagline')}
           </p>
-          <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-foreground">
+          <h1 className="mt-2 font-display text-2xl font-bold tracking-tight text-foreground">
             {t('changePasswordTitle')}
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">{t('changePasswordSubtitle')}</p>
@@ -81,7 +81,7 @@ export function ForceChangePassword() {
 
           <form onSubmit={handleSubmit} className="mt-5 flex flex-col gap-3">
             <div className="relative">
-              <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+              <Lock className="pointer-events-none absolute ps-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
               <Input
                 label={t('newPassword')}
                 type={show ? 'text' : 'password'}
@@ -89,12 +89,12 @@ export function ForceChangePassword() {
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder={t('newPasswordPlaceholder')}
                 autoComplete="new-password"
-                className="pl-10 pe-10"
+                className="ps-10 pe-10"
               />
               <button
                 type="button"
                 onClick={() => setShow((v) => !v)}
-                className="absolute right-3 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-accent/50"
+                className="absolute pe-3 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-accent/50"
                 aria-label={show ? t('hidePassword') : t('showPassword')}
               >
                 {show ? <EyeOff className="h-4 w-4" aria-hidden /> : <Eye className="h-4 w-4" aria-hidden />}

@@ -395,7 +395,7 @@ export interface ToastItem {
 
 export function Toasts({ toasts }: { toasts: ToastItem[] }) {
   return (
-    <div className="pointer-events-none fixed bottom-[100px] left-1/2 z-[70] flex w-full max-w-xs -translate-x-1/2 flex-col gap-2 px-4 sm:bottom-6 sm:max-w-sm" aria-live="polite">
+    <div className="pointer-events-none fixed bottom-[100px] inset-x-1/2 z-[70] flex w-full max-w-xs -translate-x-1/2 flex-col gap-2 px-4 sm:bottom-6 sm:max-w-sm" aria-live="polite">
       {toasts.map((toast) => (
         <div
           key={toast.id}
@@ -452,7 +452,11 @@ export function EmptyState({
 export function LoadingState({ label = 'Chargement…' }: { label?: string }) {
   return (
     <div className="flex flex-col items-center justify-center gap-2.5 py-12" role="status" aria-label={label}>
-      <Loader2 className="h-6 w-6 animate-spin text-accent-foreground" aria-hidden style={{ animationDuration: '0.8s' }} />
+      <div className="cinematic-spinner relative h-6 w-6" aria-hidden>
+        <div className="absolute inset-0 rounded-full border-2 border-accent border-t-transparent" />
+        <div className="absolute inset-0 rounded-full border-2 border-accent/50" />
+        <div className="absolute inset-0 rounded-full border-2 border-accent/30" />
+      </div>
       <p className="text-sm text-muted-foreground">{label}</p>
     </div>
   );
@@ -548,3 +552,18 @@ export function SkeletonCard({ className }: { className?: string }) {
 export function SkeletonTableRow({ className }: { className?: string }) {
   return <ShadcnSkeleton className={cn('h-12 w-full', className)} />;
 }
+
+// Signature components (Phase A)
+export { DeadlineRail } from './DeadlineRail';
+export { TallyStrip } from './TallyStrip';
+export { FileSpine } from './FileSpine';
+export { SubmissionReceipt } from './SubmissionReceipt';
+export { StatusPill } from './StatusPill';
+
+// Phase A — shared layout & data components
+export { PageHeader } from './PageHeader';
+export { DataTable } from './DataTable';
+export { ListRow } from './ListRow';
+export { Section } from './Section';
+export { ConfirmDialog } from './ConfirmDialog';
+export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from './ui/tooltip';

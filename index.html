@@ -4,29 +4,43 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#4f46e5" />
+    <meta name="theme-color" content="#191919" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Monssif Classroom" />
     <meta name="description" content="MONSSIF CLASSROOM — One class. All projects. One place. Plateforme de dépôt des exposés de la classe." />
     <title>MONSSIF CLASSROOM — One class. All projects. One place.</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Noto+Kufi+Arabic:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
-    <link rel="mask-icon" href="/favicon.svg" color="#4f46e5" />
+    <link rel="mask-icon" href="/favicon.svg" color="#C7B99F" />
     <script>
       // Apply saved theme before first paint to avoid flash
       (function () {
         try {
-          var t = localStorage.getItem('mc-theme');
-          if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-            document.documentElement.classList.add('dark');
+          var el = document.documentElement;
+          var color = localStorage.getItem('mc-color-identity') || 'graphite';
+          if (color !== 'graphite' && color !== 'emerald') color = 'graphite';
+          el.dataset.colorIdentity = color;
+
+          var theme = localStorage.getItem('mc-theme');
+          var isDark = theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (isDark) {
+            el.classList.add('dark');
+            el.style.colorScheme = 'dark';
+          } else {
+            el.style.colorScheme = 'light';
           }
+        } catch (e) {}
+      })();
+
+      // Apply saved language/direction before first paint to avoid flash
+      (function () {
+        try {
+          var el = document.documentElement;
+          var lang = localStorage.getItem('mc-lang') || 'fr';
+          if (lang !== 'fr' && lang !== 'ar') lang = 'fr';
+          el.lang = lang;
+          el.dir = lang === 'ar' ? 'rtl' : 'ltr';
         } catch (e) {}
       })();
     </script>

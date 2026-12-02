@@ -12,6 +12,7 @@ import { StudentDashboard } from './pages/StudentDashboard';
 import { TeacherDashboard } from './pages/TeacherDashboard';
 import { AdminDashboard } from './pages/AdminDashboard';
 import { Assignments } from './pages/Assignments';
+import { AssignmentDetail } from './pages/AssignmentDetail';
 import { Submissions } from './pages/Submissions';
 import { Users } from './pages/Users';
 import { Classes } from './pages/Classes';
@@ -60,21 +61,28 @@ function NotFound() {
 
 function AppInner() {
   const [introComplete, setIntroComplete] = useState(false);
-  const { loading: authLoading, session, profile } = useAuth();
+  const { loading: authLoading } = useAuth();
 
-  // Mark intro complete once auth has resolved and a short brand moment has passed
+  const authResolved = !authLoading;
+
+  // Complete intro when auth loading resolves — whether or not a session exists.
+  // Unauthenticated users fall through to the Login page via PublicRoute.
+  // No artificial delays; the intro only lasts while auth is being restored.
   useEffect(() => {
-    if (!authLoading && session && profile && !introComplete) {
-      const timer = setTimeout(() => setIntroComplete(true), 1200);
-      return () => clearTimeout(timer);
+    if (authResolved && !introComplete) {
+      setIntroComplete(true);
     }
-  }, [authLoading, session, profile, introComplete]);
+  }, [authResolved, introComplete]);
 
-  const showIntro = !introComplete && (!authLoading || !session || !profile);
+  const showIntro = !introComplete;
 
   return (
     <div className="relative min-h-dvh bg-background">
-      <MonssifIntro visible={showIntro} onFinish={() => setIntroComplete(true)} />
+      <MonssifIntro
+        visible={showIntro}
+        onFinish={() => setIntroComplete(true)}
+        isReady={authResolved}
+      />
 
       {!showIntro && (
         <Routes>
@@ -91,6 +99,7 @@ function AppInner() {
             <Route path="/" element={<Navigate to="/dashboard" replace />} />
             <Route path="/dashboard" element={<DashboardRouter />} />
             <Route path="/assignments" element={<Assignments />} />
+            <Route path="/assignments/:id" element={<AssignmentDetail />} />
             <Route element={<RoleGuard roles={['admin', 'teacher']} />}>
               <Route path="/submissions" element={<Submissions />} />
             </Route>

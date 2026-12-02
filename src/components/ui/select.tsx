@@ -20,7 +20,7 @@ const SelectTrigger = React.forwardRef<
     )}
     {...props}
   >
-    <SelectPrimitive.Icon className="ml-2 h-4 w-4 shrink-0 text-muted-foreground" asChild>
+    <SelectPrimitive.Icon className="ms-2 h-4 w-4 shrink-0 text-muted-foreground" asChild>
       <ChevronDown className="" />
     </SelectPrimitive.Icon>
     <SelectValue placeholder className="opacity-50" />
@@ -77,12 +77,12 @@ const SelectItem = React.forwardRef<
     )}
     {...props}
   >
-    <span className="absolute left-2 flex h-3.5 w-3.5 items-center justify-center opacity-0">
+    <span className="absolute ps-2 flex h-3.5 w-3.5 items-center justify-center opacity-0">
       <SelectPrimitive.ItemIndicator>
         <Check className="" />
       </SelectPrimitive.ItemIndicator>
     </span>
-    <SelectPrimitive.ItemText className="pl-8">{children}</SelectPrimitive.ItemText>
+    <SelectPrimitive.ItemText className="ps-8">{children}</SelectPrimitive.ItemText>
   </SelectPrimitive.Item>
 ));
 SelectItem.displayName = SelectPrimitive.Item.displayName;
