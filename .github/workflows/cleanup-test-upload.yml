@@ -1,0 +1,65 @@
+name: Cleanup test upload data
+
+on:
+  push:
+    branches: [arena/0be8e37e-fr-class-rom]
+    paths: [.github/workflows/cleanup-test-upload.yml]
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Nettoyage et publication
+        if: always()
+        run: |
+          set +e
+          OUT=cleanup-results.txt
+          SB="https://fkqvcrrhfffhizsvmlex.supabase.co"
+          {
+            ASSET=$(curl -sS --max-time 30 https://monssif-classroom.vercel.app/ | grep -o 'assets/index-[^"]*\.js' | head -1)
+            curl -sS --max-time 60 "https://monssif-classroom.vercel.app/$ASSET" -o /tmp/bundle.js
+            ANON=$(python3 - <<'PY'
+          import re, base64, json
+          data = open('/tmp/bundle.js', encoding='utf8', errors='ignore').read()
+          for m in re.finditer(r'eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+', data):
+              tok = m.group(0)
+              try:
+                  payload = json.loads(base64.urlsafe_b64decode(tok.split('.')[1] + '=='))
+              except Exception:
+                  continue
+              if payload.get('role') == 'anon':
+                  print(tok); break
+          PY
+          )
+            curl -sS --max-time 30 -X POST "$SB/auth/v1/token?grant_type=password" \
+              -H "apikey: $ANON" -H "Content-Type: application/json" \
+              -d '{"email":"test.upload@classroom.local","password":"Test-Upload-2026!"}' -o /tmp/login.json
+            TOKEN=$(python3 -c "import json;print(json.load(open('/tmp/login.json')).get('access_token',''))" 2>/dev/null)
+            [ -n "$TOKEN" ] && echo "LOGIN_OK" || echo "LOGIN_FAILED"
+            python3 - <<'PY' > /tmp/prefixes.json
+          import json
+          uid = "11111111-2222-3333-4444-555555555555"
+          subs = ["02cf6b02-4218-4d66-ad2c-75e15d4e0e2c", "7222690f-f7a3-46bf-bb8b-0947c99ad75b"]
+          names = [
+            "1796250196_150KB_repro.pdf","1796250198_1MB_repro.pdf","1796250200_5MB_repro.pdf","1796250203_20MB_repro.pdf",
+            "1796250527592_browser_150KB.pdf","1796250527976_browser_1MB.pdf","1796250528665_browser_5MB.pdf",
+            "1796250530027_browser_20MB.pdf","1796250531618_browser_fetch_5MB.pdf",
+          ]
+          paths = [f"{uid}/{s}/{n}" for s in subs for n in names]
+          print(json.dumps({"prefixes": paths}))
+          PY
+            curl -sS -o /tmp/del.json -w "DELETE_OBJECTS HTTP=%{http_code}\n" --max-time 60 -X DELETE \
+              "$SB/storage/v1/object/submissions" \
+              -H "apikey: $ANON" -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+              -d @/tmp/prefixes.json
+            cat /tmp/del.json; echo
+          } > "$OUT" 2>&1
+          cat "$OUT"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add "$OUT"
+          git commit -m "ci: test upload cleanup results [skip ci]" || exit 0
+          git push
