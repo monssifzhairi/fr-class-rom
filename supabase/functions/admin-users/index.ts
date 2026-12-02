@@ -43,13 +43,18 @@ async function audit(
   targetId: string,
   details: Record<string, unknown>,
 ) {
-  await service.from('audit_logs').insert({
-    actor_id: actorId,
-    action,
-    target_type: targetType,
-    target_id: targetId,
-    details,
-  });
+  try {
+    await service.from('audit_logs').insert({
+      actor_id: actorId,
+      action,
+      target_type: targetType,
+      target_id: targetId,
+      details,
+    });
+  } catch (e) {
+    // Audit failure must never mask a successful user creation.
+    console.error('audit log insert failed:', e);
+  }
 }
 
 async function verifyAdmin(req: Request, service: any): Promise<{ userId: string } | { error: Response }> {
@@ -94,41 +99,81 @@ async function createSingleUser(
     if (!cls) return { error: 'Classe introuvable.' };
   }
 
-  const { data: existing } = await service.from('profiles').select('id').eq('username', username).maybeSingle();
+  const { data: existing, error: checkError } = await service.from('profiles').select('id').eq('username', username).maybeSingle();
+  if (checkError) return { error: 'Impossible de vérifier l’unicité de l’identifiant. Réessayez.' };
   if (existing) return { error: 'Ce nom d’utilisateur est déjà utilisé.' };
 
   const tempPassword = input.temp_password?.trim() || generateTempPassword();
   if (tempPassword.length < 8) return { error: 'Le mot de passe temporaire doit contenir au moins 8 caractères.' };
 
-  const { data: created, error: createError } = await service.auth.admin.createUser({
-    email: syntheticEmail(username),
-    password: tempPassword,
-    email_confirm: true,
-    user_metadata: { username, display_name: displayName },
-  });
-  if (createError || !created?.user) {
-    return { error: createError?.message ?? 'Impossible de créer le compte.' };
-  }
+  let authUserId: string | null = null;
+  try {
+    const { data: created, error: createError } = await service.auth.admin.createUser({
+      email: syntheticEmail(username),
+      password: tempPassword,
+      email_confirm: true,
+      user_metadata: { username, display_name: displayName },
+    });
+    if (createError || !created?.user) {
+      // Handle "email already registered" — possible orphaned auth user from a prior partial failure.
+      if (createError?.message?.includes('already registered') || createError?.message?.includes('déjà enregistré')) {
+        try {
+          const { data: users } = await service.auth.admin.listUsers();
+          const orphan = users?.users?.find((u: any) => u.email === syntheticEmail(username));
+          if (orphan) {
+            await service.auth.admin.deleteUser(orphan.id);
+            // Retry creation once after cleanup.
+            const { data: created2, error: createError2 } = await service.auth.admin.createUser({
+              email: syntheticEmail(username),
+              password: tempPassword,
+              email_confirm: true,
+              user_metadata: { username, display_name: displayName },
+            });
+            if (createError2 || !created2?.user) {
+              return { error: createError2?.message ?? 'Impossible de créer le compte.' };
+            }
+            authUserId = created2.user.id;
+          } else {
+            return { error: 'Ce compte existe déjà mais est incomplet. Contactez l’administrateur.' };
+          }
+        } catch {
+          return { error: 'Ce compte existe déjà mais est incomplet. Contactez l’administrateur.' };
+        }
+      } else {
+        return { error: createError?.message ?? 'Impossible de créer le compte.' };
+      }
+    } else {
+      authUserId = created.user.id;
+    }
 
-  const { error: profileError } = await service.from('profiles').insert({
-    id: created.user.id,
-    username,
-    display_name: displayName,
-    role,
-    class_id: classId,
-    is_active: true,
-    must_change_password: true,
-  });
-  if (profileError) {
-    await service.auth.admin.deleteUser(created.user.id);
-    return { error: `Profil non créé : ${profileError.message}` };
-  }
+    const { error: profileError } = await service.from('profiles').insert({
+      id: (created?.user ?? { id: authUserId }).id,
+      username,
+      display_name: displayName,
+      role,
+      class_id: classId,
+      is_active: true,
+      must_change_password: true,
+    });
+    if (profileError) {
+      await service.auth.admin.deleteUser(authUserId!).catch(() => {});
+      return { error: `Profil non créé : ${profileError.message}` };
+    }
 
-  await audit(service, actorId, 'user.create', 'profile', created.user.id, { username, role });
-  return {
-    user: { id: created.user.id, username, display_name: displayName, role, class_id: classId },
-    temp_password: tempPassword,
-  };
+    // Audit failure must not mask a successful creation.
+    await audit(service, actorId, 'user.create', 'profile', authUserId!, { username, role }).catch(() => {});
+
+    return {
+      user: { id: authUserId!, username, display_name: displayName, role, class_id: classId },
+      temp_password: tempPassword,
+    };
+  } catch (e) {
+    // Cleanup: if we created an auth user but something failed downstream, delete it.
+    if (authUserId) {
+      await service.auth.admin.deleteUser(authUserId).catch(() => {});
+    }
+    return { error: 'Erreur lors de la création du compte. Réessayez.' };
+  }
 }
 
 Deno.serve(async (req) => {

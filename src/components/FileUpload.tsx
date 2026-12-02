@@ -58,12 +58,15 @@ export function FileUpload({
 
   const handleUpload = async () => {
     if (!user) return;
-    const valid = pending.filter((p) => !p.error && p.status !== 'done');
-    if (valid.length === 0) return;
+    const validIndices = pending
+      .map((p, i) => ({ p, i }))
+      .filter(({ p }) => !p.error && p.status !== 'done')
+      .map(({ i }) => i);
+    if (validIndices.length === 0) return;
     setUploading(true);
 
-    for (const item of valid) {
-      const idx = pending.indexOf(item);
+    for (const idx of validIndices) {
+      const item = pending[idx];
       setPending((prev) => prev.map((p, i) => (i === idx ? { ...p, status: 'uploading' } : p)));
       const uniqueName = `${Date.now()}_${safeFileName(item.file.name)}`;
       const storagePath = `${user.id}/${submissionId}/${uniqueName}`;
