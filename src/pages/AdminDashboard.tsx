@@ -5,9 +5,7 @@ import {
   FileText,
   ClipboardCheck,
   HardDrive,
-  ArrowRight,
   UserCircle,
-  ScrollText,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -59,7 +57,7 @@ export function AdminDashboard() {
   const byRole = (role: string) => profiles.filter((p) => p.role === role).length;
 
   const userSub = `${byRole('student')} ${t('studentLower')} · ${byRole('teacher')} ${t('teacherLower')}`;
-  const storageSub = `${fileCount} ${t('filesLower')}`;
+  const storageSub = `${fileCount} ${fileCount === 1 ? t('fileSingular') : t('filesLower')}`;
 
   const roles = ['admin', 'teacher', 'student'] as const;
 
@@ -67,11 +65,11 @@ export function AdminDashboard() {
   if (error) return <ErrorState message={error} onRetry={() => void load()} />;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <Toasts toasts={toasts} />
 
       {/* Compact editorial page header */}
-      <div className="border-b border-border/60 pb-3 mb-1">
+      <div className="border-b border-border pb-3 mb-1">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
           <div className="flex flex-col gap-1">
             <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
@@ -85,11 +83,6 @@ export function AdminDashboard() {
             <Link to="/users">
               <Button size="sm">
                 <Users className="h-3.5 w-3.5" aria-hidden /> {t('users')}
-              </Button>
-            </Link>
-            <Link to="/classes">
-              <Button variant="outline" size="sm">
-                <UserCircle className="h-3.5 w-3.5" aria-hidden /> {t('newClass')}
               </Button>
             </Link>
           </div>
@@ -115,7 +108,7 @@ export function AdminDashboard() {
           {roles.map((role) => (
             <div
               key={role}
-              className="flex items-center gap-2 rounded-lg border border-border/60 bg-secondary/40 px-3 py-2"
+              className="flex items-center gap-2 rounded-lg border border-border bg-secondary/40 px-3 py-2"
             >
               <UserCircle className="h-4 w-4 text-primary" aria-hidden />
               <span className="text-sm font-medium text-foreground">{t(role as 'admin' | 'teacher' | 'student')}</span>
@@ -129,17 +122,14 @@ export function AdminDashboard() {
 
       {/* Recent activity — editorial timeline */}
       <section className="flex flex-col gap-3">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center justify-between gap-2 border-b border-border pb-2">
           <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
             {t('recentActivity')}
           </p>
-          <Link to="/audit" className="text-sm font-semibold text-foreground hover:text-primary transition-colors">
-            {t('viewDetails')} <ArrowRight className="ps-1 h-3 w-3" aria-hidden />
-          </Link>
         </div>
 
         {audit.length === 0 ? (
-          <div className="rounded-lg border border-border/60 bg-secondary/40 p-4 text-center">
+          <div className="rounded-lg border border-border bg-secondary/30 p-4 text-center">
             <p className="text-[10px] text-muted-foreground">{t('emptyStateText')}</p>
           </div>
         ) : (
@@ -172,16 +162,11 @@ export function AdminDashboard() {
         )}
       </section>
 
-      {/* Bottom actions */}
-      <div className="mt-2 flex items-center gap-2 pt-3 border-t border-border/60">
+      {/* Bottom actions — create assignment only; audit is in the sidebar */}
+      <div className="mt-3 flex items-center gap-2 pt-3 border-t border-border">
         <Link to="/assignments">
           <Button variant="outline" size="sm">
             <FileText className="h-3.5 w-3.5" aria-hidden /> {t('createAssignment')}
-          </Button>
-        </Link>
-        <Link to="/audit">
-          <Button variant="ghost" size="sm">
-            <ScrollText className="h-3.5 w-3.5" aria-hidden /> {t('audit')}
           </Button>
         </Link>
       </div>
