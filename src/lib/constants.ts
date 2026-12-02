@@ -22,18 +22,18 @@ export const EXTENSION_MIME_MAP: Record<string, string[]> = {
 export const DEFAULT_MAX_FILE_SIZE_MB = 50;
 export const MAX_FILE_SIZE_MB_HARD_CAP = 500;
 
-export const ROLE_LABELS: Record<string, { fr: string; ar: string }> = {
-  admin: { fr: 'Administrateur', ar: 'مسؤول' },
-  teacher: { fr: 'Enseignant', ar: 'أستاذ' },
-  student: { fr: 'Élève', ar: 'تلميذ' },
+export const ROLE_LABELS: Record<string, string> = {
+  admin: 'Administrateur',
+  teacher: 'Enseignant',
+  student: 'Élève',
 };
 
-export const STATUS_LABELS: Record<string, { fr: string; ar: string }> = {
-  submitted: { fr: 'Rendu', ar: 'تم التسليم' },
-  reviewed: { fr: 'Corrigé', ar: 'تم التصحيح' },
-  late: { fr: 'En retard', ar: 'متأخر' },
-  missing: { fr: 'Manquant', ar: 'مفقود' },
-  pending: { fr: 'À rendre', ar: 'للإنجاز' },
+export const STATUS_LABELS: Record<string, string> = {
+  submitted: 'Rendu',
+  reviewed: 'Corrigé',
+  late: 'En retard',
+  missing: 'Manquant',
+  pending: 'À rendre',
 };
 
 export function getFileExtension(fileName: string): string {

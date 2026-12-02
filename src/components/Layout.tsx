@@ -271,7 +271,7 @@ export function Layout({ children }: { children: ReactNode }) {
           aria-label="Navigation mobile"
         >
           <div className="mx-auto flex max-w-md items-center justify-around px-2">
-            {navItems.slice(0, 5).map((item) => (
+            {navItems.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
