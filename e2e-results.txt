@@ -8,6 +8,14 @@ ok
 ANON_OK
 === 3. Login admin ===
 ADMIN_LOGIN_FAILED
+AUTH_ERROR: Invalid login credentials
+--- Diagnostic : les autres comptes de démarrage répondent-ils ? ---
+LOGIN professeur@classroom.local -> HTTP 400
+LOGIN professeur@classroom.local -> HTTP 400
+LOGIN professeur@classroom.local -> HTTP 400
+LOGIN eleve.demo@classroom.local -> HTTP 400
+LOGIN eleve.demo@classroom.local -> HTTP 400
+LOGIN eleve.demo@classroom.local -> HTTP 400
 === 4. Création compte test (test.deploy2026) ===
 CREATE_HTTP=401
 CREATE_USER: {"id": null, "username": null, "role": null, "class_id": null}
