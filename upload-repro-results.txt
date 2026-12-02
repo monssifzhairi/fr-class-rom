@@ -1,32 +1,31 @@
 === Extraction clé anon (publique, bundle production) ===
 ANON_OK
 === Login compte test ===
-LOGIN_FAILED
-AUTH_BODY: {'code': 500, 'error_code': 'unexpected_failure', 'msg': 'Database error querying schema', 'error_id': '01a238d4-83b9-705d-92dd-93a65f3c0ba4'}
+LOGIN_OK
 === Création soumission de test ===
-SUBMISSION=
+SUBMISSION=02cf6b02-4218-4d66-ad2c-75e15d4e0e2c
 === Uploads (même requête que l'app) ===
-150KB (153600 octets) -> HTTP=400 TIME=0.239472s SIZE_UP=153600 BODY: {"statusCode":"403","error":"Unauthorized","message":"Invalid Compact JWS","code":"AccessDenied"}
+150KB (153600 octets) -> HTTP=200 TIME=0.341839s SIZE_UP=153600 BODY: {"Key":"submissions/11111111-2222-3333-4444-555555555555/02cf6b02-4218-4d66-ad2c-75e15d4e0e2c/1796250196_150KB_repro.pdf","Id":"667fb209-7ae8-4c1b-ae10-511e71049c34","version":"a40ccb93-2889-490e-b35d-82aecfa3f480"}
 --- insertion submission_files 150KB ---
-150KB INSERT -> HTTP=401 BODY: {"code":"PGRST301","details":null,"hint":null,"message":"Empty JWT is sent in Authorization header"}
+150KB INSERT -> HTTP=201 BODY: 
 --- URL signée + lecture 150KB ---
-SIGNED_URL_FAILED
-1MB (1048576 octets) -> HTTP=400 TIME=0.228140s SIZE_UP=1048576 BODY: {"statusCode":"403","error":"Unauthorized","message":"Invalid Compact JWS","code":"AccessDenied"}
+SIGNED_GET HTTP=206 DOWNLOADED=1024
+1MB (1048576 octets) -> HTTP=200 TIME=1.067043s SIZE_UP=1048576 BODY: {"Key":"submissions/11111111-2222-3333-4444-555555555555/02cf6b02-4218-4d66-ad2c-75e15d4e0e2c/1796250198_1MB_repro.pdf","Id":"fd6fe56d-8489-4b25-9ffc-696575c77da0","version":"bcd169d1-9c9b-4193-b646-150ec1666503"}
 --- insertion submission_files 1MB ---
-1MB INSERT -> HTTP=401 BODY: {"code":"PGRST301","details":null,"hint":null,"message":"Empty JWT is sent in Authorization header"}
+1MB INSERT -> HTTP=201 BODY: 
 --- URL signée + lecture 1MB ---
-SIGNED_URL_FAILED
-5MB (5242880 octets) -> HTTP=400 TIME=0.273065s SIZE_UP=5242880 BODY: {"statusCode":"403","error":"Unauthorized","message":"Invalid Compact JWS","code":"AccessDenied"}
+SIGNED_GET HTTP=206 DOWNLOADED=1024
+5MB (5242880 octets) -> HTTP=200 TIME=1.414917s SIZE_UP=5242880 BODY: {"Key":"submissions/11111111-2222-3333-4444-555555555555/02cf6b02-4218-4d66-ad2c-75e15d4e0e2c/1796250200_5MB_repro.pdf","Id":"0a66010e-ca7e-41a6-be27-c47acac748fb","version":"8ac59718-af71-4c7d-a26f-639b7dd621c1"}
 --- insertion submission_files 5MB ---
-5MB INSERT -> HTTP=401 BODY: {"code":"PGRST301","details":null,"hint":null,"message":"Empty JWT is sent in Authorization header"}
+5MB INSERT -> HTTP=201 BODY: 
 --- URL signée + lecture 5MB ---
-SIGNED_URL_FAILED
-20MB (20971520 octets) -> HTTP=400 TIME=1.256243s SIZE_UP=20971520 BODY: {"statusCode":"403","error":"Unauthorized","message":"Invalid Compact JWS","code":"AccessDenied"}
+SIGNED_GET HTTP=206 DOWNLOADED=1024
+20MB (20971520 octets) -> HTTP=200 TIME=1.963531s SIZE_UP=20971520 BODY: {"Key":"submissions/11111111-2222-3333-4444-555555555555/02cf6b02-4218-4d66-ad2c-75e15d4e0e2c/1796250203_20MB_repro.pdf","Id":"dbb6956b-8ba4-4766-be7f-8c20b87244e3","version":"01e87265-1639-4c4c-9ff5-a56a31c021b6"}
 --- insertion submission_files 20MB ---
-20MB INSERT -> HTTP=401 BODY: {"code":"PGRST301","details":null,"hint":null,"message":"Empty JWT is sent in Authorization header"}
+20MB INSERT -> HTTP=201 BODY: 
 --- URL signée + lecture 20MB ---
-SIGNED_URL_FAILED
+SIGNED_GET HTTP=206 DOWNLOADED=1024
 === Nettoyage objets créés ===
 DELETE_OBJECTS HTTP=400
 {"statusCode":"400","error":"Error","message":"body must have required property 'prefixes'","code":"InvalidRequest"}
-DELETE_SUBMISSION HTTP=401
+DELETE_SUBMISSION HTTP=204
