@@ -132,6 +132,7 @@ export const translations = {
     configurationRequired: 'Configuration requise',
     configurationText: 'Les variables Supabase (VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY) ne sont pas définies. Consultez le README pour la configuration.',
     demoHint: 'Aucun compte ? Contactez votre administrateur de classe.',
+    demoPreview: 'Prévisualiser la démo',
     changePasswordTitle: 'Nouveau mot de passe',
     changePasswordSubtitle: 'Choisissez un mot de passe personnel. Il remplacera votre mot de passe temporaire.',
     continue: 'Continuer',

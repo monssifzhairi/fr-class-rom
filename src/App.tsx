@@ -19,6 +19,10 @@ import { Users } from './pages/Users';
 import { Classes } from './pages/Classes';
 import { Audit } from './pages/Audit';
 import { Settings } from './pages/Settings';
+import { Demo } from './pages/Demo';
+import { DemoStudent } from './pages/DemoStudent';
+import { DemoTeacher } from './pages/DemoTeacher';
+import { DemoAdmin } from './pages/DemoAdmin';
 import { FileSearch } from 'lucide-react';
 
 function DashboardRouter() {
@@ -97,6 +101,11 @@ function AppInner() {
               }
             />
             <Route path="/change-password" element={<ForceChangeGuard />} />
+            {/* Demo preview routes — public, no Supabase auth, mock data only */}
+            <Route path="/demo" element={<Demo />} />
+            <Route path="/demo/student" element={<DemoStudent />} />
+            <Route path="/demo/teacher" element={<DemoTeacher />} />
+            <Route path="/demo/admin" element={<DemoAdmin />} />
             <Route element={<ProtectedRoute />}>
               <Route path="/" element={<Navigate to="/dashboard" replace />} />
               <Route path="/dashboard" element={<DashboardRouter />} />

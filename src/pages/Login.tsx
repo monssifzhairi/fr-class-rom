@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { User, Lock, Eye, EyeOff, AlertCircle, Sun, MonitorSmartphone } from 'lucide-react';
+import { User, Lock, Eye, EyeOff, AlertCircle, Sun, MonitorSmartphone, ShieldCheck, Play } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useTheme } from '../contexts/ThemeContext';
@@ -126,6 +126,15 @@ export function Login() {
 
             <Button type="submit" size="lg" loading={loading} disabled={!isSupabaseConfigured} className="w-full">
               {t('login')}
+            </Button>
+
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => navigate('/demo')}
+              className="w-full"
+            >
+              <ShieldCheck className="h-3.5 w-3.5" aria-hidden /> <Play className="h-3.5 w-3.5" aria-hidden /> {t('demoPreview')}
             </Button>
 
             <p className="mt-2 text-center text-sm text-muted-foreground">
