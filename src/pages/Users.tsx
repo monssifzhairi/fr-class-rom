@@ -38,31 +38,7 @@ interface CreatedCredential {
   temp_password: string;
 }
 
-async function callAdminFunction(action: string, payload: Record<string, unknown>) {
-  const { data: sessionData } = await supabase.auth.getSession();
-  const token = sessionData.session?.access_token;
-  const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/admin-users`;
-  const response = await fetch(url, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
-      apikey: import.meta.env.VITE_SUPABASE_ANON_KEY as string,
-    },
-    body: JSON.stringify({ action, ...payload }),
-  });
-  const body = (await response.json().catch(() => ({}))) as {
-    error?: string;
-    user?: { id: string; username: string; display_name: string; role: string };
-    temp_password?: string;
-    created?: { user: { username: string; display_name: string }; temp_password: string }[];
-    errors?: { username: string; error: string }[];
-    warning?: string;
-    ok?: boolean;
-  };
-  if (!response.ok) throw new Error(body.error ?? 'Erreur inconnue.');
-  return body;
-}
+import { callAdminFunction } from '@/lib/adminUsers';
 
 export function Users() {
   const { profile: me } = useAuth();
