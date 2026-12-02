@@ -1,0 +1,31 @@
+name: Reproduce upload in real browser
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [arena/0be8e37e-fr-class-rom]
+    paths: [.github/workflows/repro-browser.yml, scripts/browser-repro.mjs]
+
+jobs:
+  repro:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Reproduction navigateur et publication
+        if: always()
+        run: |
+          set +e
+          npm install --no-save playwright@1.49.1
+          npx playwright install --with-deps chromium
+          node scripts/browser-repro.mjs || echo "SCRIPT_FAILED" >> browser-repro-results.txt
+          cat browser-repro-results.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add browser-repro-results.txt
+          git commit -m "ci: browser upload reproduction results [skip ci]" || exit 0
+          git push
