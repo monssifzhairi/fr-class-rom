@@ -1,0 +1,123 @@
+name: Reproduce upload size issue
+
+# Reproduction authentifiée (compte test dédié test.upload) :
+# même forme de requête que l'app (POST brut vers Storage, X-Upsert),
+# pour 150 Ko, 1 Mo, 5 Mo et 20 Mo, puis insertion submission_files,
+# URL signée et nettoyage des objets créés.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [arena/0be8e37e-fr-class-rom]
+    paths: [.github/workflows/repro-upload.yml]
+
+jobs:
+  repro:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reproduction et publication du résultat
+        run: |
+          OUT=upload-repro-results.txt
+          SB="https://fkqvcrrhfffhizsvmlex.supabase.co"
+          UID_TEST="11111111-2222-3333-4444-555555555555"
+          ASSIGNMENT="67a38e42-ce61-40a1-9f9b-3bbbadfc61d9"
+          {
+            echo "=== Extraction clé anon (publique, bundle production) ==="
+            ASSET=$(curl -sS --max-time 30 https://monssif-classroom.vercel.app/ | grep -o 'assets/index-[^"]*\.js' | head -1)
+            curl -sS --max-time 60 "https://monssif-classroom.vercel.app/$ASSET" -o /tmp/bundle.js
+            ANON=$(python3 - <<'PY'
+          import re, base64, json
+          data = open('/tmp/bundle.js', encoding='utf8', errors='ignore').read()
+          for m in re.finditer(r'eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+', data):
+              tok = m.group(0)
+              try:
+                  payload = json.loads(base64.urlsafe_b64decode(tok.split('.')[1] + '=='))
+              except Exception:
+                  continue
+              if payload.get('role') == 'anon':
+                  print(tok); break
+          PY
+          )
+            [ -n "$ANON" ] && echo "ANON_OK" || echo "ANON_FAILED"
+
+            echo "=== Login compte test ==="
+            TOKEN=$(curl -sS --max-time 30 -X POST "$SB/auth/v1/token?grant_type=password" \
+              -H "apikey: $ANON" -H "Content-Type: application/json" \
+              -d '{"email":"test.upload@classroom.local","password":"Test-Upload-2026!"}' \
+              | python3 -c "import sys,json;print(json.load(sys.stdin).get('access_token',''))")
+            [ -n "$TOKEN" ] && echo "LOGIN_OK" || { echo "LOGIN_FAILED"; cat upload-repro-results.txt 2>/dev/null; }
+
+            echo "=== Création soumission de test ==="
+            SUB_ID=$(curl -sS --max-time 30 -X POST "$SB/rest/v1/submissions?select=id" \
+              -H "apikey: $ANON" -H "Authorization: Bearer $TOKEN" \
+              -H "Content-Type: application/json" -H "Prefer: return=representation" \
+              -d "{\"assignment_id\":\"$ASSIGNMENT\",\"student_id\":\"$UID_TEST\"}" \
+              | python3 -c "import sys,json;d=json.load(sys.stdin);print(d[0]['id'] if isinstance(d,list) and d else '')")
+            echo "SUBMISSION=$SUB_ID"
+
+            echo "=== Uploads (même requête que l'app) ==="
+            for SPEC in "150KB:153600" "1MB:1048576" "5MB:5242880" "20MB:20971520"; do
+              LABEL="${SPEC%%:*}"; BYTES="${SPEC##*:}"
+              FILE="/tmp/test-$LABEL.pdf"
+              python3 -c "
+          import sys
+          n = $BYTES
+          head = b'%PDF-1.4\n% test upload\n'
+          with open('$FILE','wb') as f:
+              f.write(head)
+              f.write(b'%' * (n - len(head)))
+          "
+              NAME="${LABEL}_repro.pdf"
+              PATH_TEST="$UID_TEST/$SUB_ID/$(date +%s)_$NAME"
+              RESULT=$(curl -sS -o /tmp/up-$LABEL.json -w "HTTP=%{http_code} TIME=%{time_total}s SIZE_UP=%{size_upload}" --max-time 300 -X POST \
+                "$SB/storage/v1/object/submissions/$PATH_TEST" \
+                -H "apikey: $ANON" -H "Authorization: Bearer $TOKEN" \
+                -H "X-Upsert: true" -H "Cache-Control: 3600" -H "Content-Type: application/pdf" \
+                --data-binary @"$FILE")
+              echo "$LABEL ($BYTES octets) -> $RESULT BODY: $(cat /tmp/up-$LABEL.json)"
+
+              echo "--- insertion submission_files $LABEL ---"
+              INS=$(curl -sS -o /tmp/ins-$LABEL.json -w "HTTP=%{http_code}" --max-time 30 -X POST \
+                "$SB/rest/v1/submission_files" \
+                -H "apikey: $ANON" -H "Authorization: Bearer $TOKEN" \
+                -H "Content-Type: application/json" -H "Prefer: return=minimal" \
+                -d "{\"submission_id\":\"$SUB_ID\",\"file_name\":\"$NAME\",\"file_path\":\"$PATH_TEST\",\"file_size\":$BYTES,\"mime_type\":\"application/pdf\",\"file_extension\":\"pdf\"}")
+              echo "$LABEL INSERT -> $INS BODY: $(cat /tmp/ins-$LABEL.json)"
+
+              echo "--- URL signée + lecture $LABEL ---"
+              SIGNED=$(curl -sS --max-time 30 -X POST "$SB/storage/v1/object/sign/submissions/$PATH_TEST" \
+                -H "apikey: $ANON" -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+                -d '{"expiresIn":3600}' | python3 -c "import sys,json;print(json.load(sys.stdin).get('signedURL',''))")
+              if [ -n "$SIGNED" ]; then
+                curl -sS -o /dev/null -w "SIGNED_GET HTTP=%{http_code} DOWNLOADED=%{size_download}\n" --max-time 60 -r 0-1023 "$SB/storage/v1$SIGNED" || echo "SIGNED_GET_FAILED"
+              else
+                echo "SIGNED_URL_FAILED"
+              fi
+
+              echo "$PATH_TEST" >> /tmp/created-paths.txt
+            done
+
+            echo "=== Nettoyage objets créés ==="
+            python3 - <<'PY' > /tmp/paths.json
+          import json
+          paths = [l.strip() for l in open('/tmp/created-paths.txt') if l.strip()]
+          print(json.dumps({"paths": paths}))
+          PY
+            curl -sS -o /tmp/del.json -w "DELETE_OBJECTS HTTP=%{http_code}\n" --max-time 30 -X DELETE \
+              "$SB/storage/v1/object/submissions" \
+              -H "apikey: $ANON" -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+              -d @/tmp/paths.json
+            cat /tmp/del.json; echo
+            curl -sS -o /dev/null -w "DELETE_SUBMISSION HTTP=%{http_code}\n" --max-time 30 -X DELETE \
+              "$SB/rest/v1/submissions?id=eq.$SUB_ID" \
+              -H "apikey: $ANON" -H "Authorization: Bearer $TOKEN"
+          } > "$OUT" 2>&1
+          cat "$OUT"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add "$OUT"
+          git commit -m "ci: upload size reproduction results [skip ci]" || exit 0
+          git push
