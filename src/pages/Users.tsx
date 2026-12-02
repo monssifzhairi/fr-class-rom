@@ -31,7 +31,6 @@ import {
 } from '@/components/ui';
 import { generateTempPassword } from '@/lib/constants';
 import type { ClassRoom, Profile, UserRole } from '@/lib/types';
-import { cn } from '@/lib/utils';
 
 interface CreatedCredential {
   username: string;

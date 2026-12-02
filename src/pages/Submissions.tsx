@@ -17,7 +17,6 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import {
   Badge,
   Button,
-  Card,
   EmptyState,
   ErrorState,
   Input,

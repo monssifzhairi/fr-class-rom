@@ -18,7 +18,6 @@ import {
   Modal,
   useToasts,
   Toasts,
-  TallyStrip,
   PageHeader,
 } from '@/components/ui';
 import { Link } from 'react-router-dom';
