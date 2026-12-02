@@ -6,6 +6,9 @@ name: Probe admin-users endpoint (diagnostic)
 
 on:
   workflow_dispatch:
+  push:
+    branches: [arena/0be8e37e-fr-class-rom]
+    paths: [.github/workflows/probe-admin-users.yml]
 
 jobs:
   probe:
