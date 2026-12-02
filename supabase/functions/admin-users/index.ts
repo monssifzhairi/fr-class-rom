@@ -159,11 +159,16 @@ async function createSingleUser(
     try {
       const orphan = await findAuthUserByEmail(service, email);
       if (!orphan) return { error: 'Ce compte existe déjà. Contactez l’administrateur.' };
-      const { data: linkedProfile } = await service
+      const { data: linkedProfile, error: linkedError } = await service
         .from('profiles')
         .select('id')
         .eq('id', orphan.id)
         .maybeSingle();
+      // A failed lookup proves nothing: abort recovery rather than risk
+      // deleting a valid Auth account whose profile could not be read.
+      if (linkedError) {
+        return { error: 'Impossible de vérifier l’existence du profil. Réessayez.' };
+      }
       if (linkedProfile) {
         return { error: 'Ce nom d’utilisateur est déjà utilisé.' };
       }

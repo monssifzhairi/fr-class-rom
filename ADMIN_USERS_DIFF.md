@@ -282,3 +282,34 @@ Limite résiduelle identifiée à la revue : l'erreur de la requête de l'étape
 - `verify_jwt` conservé à `true` explicitement.
 - Aucun changement : schéma base de données, migrations, politiques RLS, secrets, configuration Auth, autres fonctions (il n'en existe aucune autre), bucket Storage.
 - Le déploiement ne crée/supprime aucun compte ; les actions de la fonction ne s'exécutent qu'à l'appel d'un admin authentifié.
+
+---
+
+## Addendum — durcissement récupération orphelin (revue)
+
+```diff
+diff --git a/supabase/functions/admin-users/index.ts b/supabase/functions/admin-users/index.ts
+index 8fb510d..61fb1c4 100644
+--- a/supabase/functions/admin-users/index.ts
++++ b/supabase/functions/admin-users/index.ts
+@@ -159,11 +159,16 @@ async function createSingleUser(
+     try {
+       const orphan = await findAuthUserByEmail(service, email);
+       if (!orphan) return { error: 'Ce compte existe déjà. Contactez l’administrateur.' };
+-      const { data: linkedProfile } = await service
++      const { data: linkedProfile, error: linkedError } = await service
+         .from('profiles')
+         .select('id')
+         .eq('id', orphan.id)
+         .maybeSingle();
++      // A failed lookup proves nothing: abort recovery rather than risk
++      // deleting a valid Auth account whose profile could not be read.
++      if (linkedError) {
++        return { error: 'Impossible de vérifier l’existence du profil. Réessayez.' };
++      }
+       if (linkedProfile) {
+         return { error: 'Ce nom d’utilisateur est déjà utilisé.' };
+       }
+```
+
+Tests comportementaux ajoutés : `src/__tests__/admin-users-function.test.ts` (le vrai source de la fonction, seuls l'import supabase-js et `Deno` étant substitués) — profil trouvé / profil absent / échec de la requête. Suite complète : 13/13, lint 0 erreur, build OK.
