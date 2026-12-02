@@ -55,11 +55,24 @@ jobs:
 
             echo "=== 3. Login admin ==="
             PASS=$(grep -o '`Admin[0-9]*!`' README.md | head -1 | tr -d '`')
-            ADMIN_TOKEN=$(curl -sS --max-time 30 -X POST "$SB/auth/v1/token?grant_type=password" \
+            curl -sS --max-time 30 -X POST "$SB/auth/v1/token?grant_type=password" \
               -H "apikey: $ANON" -H "Content-Type: application/json" \
-              -d "{\"email\":\"admin@classroom.local\",\"password\":\"$PASS\"}" \
-              | python3 -c "import sys,json;print(json.load(sys.stdin).get('access_token',''))")
-            [ -n "$ADMIN_TOKEN" ] && echo "ADMIN_LOGIN_OK" || echo "ADMIN_LOGIN_FAILED"
+              -d "{\"email\":\"admin@classroom.local\",\"password\":\"$PASS\"}" -o /tmp/admin-login.json
+            ADMIN_TOKEN=$(python3 -c "import json;print(json.load(open('/tmp/admin-login.json')).get('access_token',''))" 2>/dev/null)
+            if [ -n "$ADMIN_TOKEN" ]; then echo "ADMIN_LOGIN_OK"; else
+              echo "ADMIN_LOGIN_FAILED"
+              python3 -c "import json;b=json.load(open('/tmp/admin-login.json'));print('AUTH_ERROR:', b.get('error_description') or b.get('msg') or b.get('error') or b.get('code'))"
+              echo "--- Diagnostic : les autres comptes de démarrage répondent-ils ? ---"
+              grep -o '`[A-Za-z]*[0-9]*!`' README.md | tr -d '`' > /tmp/pwlist.txt || true
+              for EMAIL in professeur@classroom.local eleve.demo@classroom.local; do
+                for P in $(cat /tmp/pwlist.txt); do
+                  CODE=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 30 -X POST "$SB/auth/v1/token?grant_type=password" \
+                    -H "apikey: $ANON" -H "Content-Type: application/json" \
+                    -d "{\"email\":\"$EMAIL\",\"password\":\"$P\"}")
+                  echo "LOGIN $EMAIL -> HTTP $CODE"
+                done
+              done
+            fi
 
             echo "=== 4. Création compte test ($TEST_USER) ==="
             TP="Test-$(openssl rand -hex 6)-2026!"
