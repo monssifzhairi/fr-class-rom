@@ -2,25 +2,26 @@
 ANON_OK
 === Login compte test ===
 LOGIN_FAILED
+AUTH_BODY: {'code': 500, 'error_code': 'unexpected_failure', 'msg': 'Database error querying schema', 'error_id': '01a238d4-83b9-705d-92dd-93a65f3c0ba4'}
 === Création soumission de test ===
 SUBMISSION=
 === Uploads (même requête que l'app) ===
-150KB (153600 octets) -> HTTP=400 TIME=0.287247s SIZE_UP=153600 BODY: {"statusCode":"403","error":"Unauthorized","message":"Invalid Compact JWS","code":"AccessDenied"}
+150KB (153600 octets) -> HTTP=400 TIME=0.239472s SIZE_UP=153600 BODY: {"statusCode":"403","error":"Unauthorized","message":"Invalid Compact JWS","code":"AccessDenied"}
 --- insertion submission_files 150KB ---
 150KB INSERT -> HTTP=401 BODY: {"code":"PGRST301","details":null,"hint":null,"message":"Empty JWT is sent in Authorization header"}
 --- URL signée + lecture 150KB ---
 SIGNED_URL_FAILED
-1MB (1048576 octets) -> HTTP=400 TIME=0.624605s SIZE_UP=1048576 BODY: {"statusCode":"403","error":"Unauthorized","message":"Invalid Compact JWS","code":"AccessDenied"}
+1MB (1048576 octets) -> HTTP=400 TIME=0.228140s SIZE_UP=1048576 BODY: {"statusCode":"403","error":"Unauthorized","message":"Invalid Compact JWS","code":"AccessDenied"}
 --- insertion submission_files 1MB ---
 1MB INSERT -> HTTP=401 BODY: {"code":"PGRST301","details":null,"hint":null,"message":"Empty JWT is sent in Authorization header"}
 --- URL signée + lecture 1MB ---
 SIGNED_URL_FAILED
-5MB (5242880 octets) -> HTTP=400 TIME=0.761378s SIZE_UP=5242880 BODY: {"statusCode":"403","error":"Unauthorized","message":"Invalid Compact JWS","code":"AccessDenied"}
+5MB (5242880 octets) -> HTTP=400 TIME=0.273065s SIZE_UP=5242880 BODY: {"statusCode":"403","error":"Unauthorized","message":"Invalid Compact JWS","code":"AccessDenied"}
 --- insertion submission_files 5MB ---
 5MB INSERT -> HTTP=401 BODY: {"code":"PGRST301","details":null,"hint":null,"message":"Empty JWT is sent in Authorization header"}
 --- URL signée + lecture 5MB ---
 SIGNED_URL_FAILED
-20MB (20971520 octets) -> HTTP=400 TIME=0.430171s SIZE_UP=20971520 BODY: {"statusCode":"403","error":"Unauthorized","message":"Invalid Compact JWS","code":"AccessDenied"}
+20MB (20971520 octets) -> HTTP=400 TIME=1.256243s SIZE_UP=20971520 BODY: {"statusCode":"403","error":"Unauthorized","message":"Invalid Compact JWS","code":"AccessDenied"}
 --- insertion submission_files 20MB ---
 20MB INSERT -> HTTP=401 BODY: {"code":"PGRST301","details":null,"hint":null,"message":"Empty JWT is sent in Authorization header"}
 --- URL signée + lecture 20MB ---
