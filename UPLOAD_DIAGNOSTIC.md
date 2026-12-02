@@ -77,3 +77,5 @@ Optionnel : supprimer l'objet orphelin `reda.pdf` signalé ci-dessus.
 ## Déploiement
 
 Preview uniquement — pas de merge `main`, pas de production.
+Preview (commit `ee3d0b7`, déploiement `dpl_2KJtAMtXhBEscnERofWi4wuk5cmu`, READY) :
+https://monssif-classroom-git-arena-0be8e37e-fr-class-rom-monssif1.vercel.app
