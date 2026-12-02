@@ -1,7 +1,12 @@
 import { useEffect, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { supabase } from '../lib/supabase';
-import { ALLOWED_EXTENSIONS, DEFAULT_MAX_FILE_SIZE_MB } from '../lib/constants';
+import {
+  ALLOWED_EXTENSIONS,
+  DEFAULT_MAX_FILE_SIZE_MB,
+  MAX_FILE_SIZE_MB_HARD_CAP,
+  toDateTimeLocal,
+} from '../lib/constants';
 import { Button, Input, Textarea, Select, useToasts, Toasts } from './ui';
 import type { Assignment, ClassRoom } from '../lib/types';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -30,18 +35,49 @@ export function AssignmentForm({
   const [isActive, setIsActive] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [globalMaxSize, setGlobalMaxSize] = useState(MAX_FILE_SIZE_MB_HARD_CAP);
+  const [globalExtensions, setGlobalExtensions] = useState<string[]>([...ALLOWED_EXTENSIONS]);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function loadSettings() {
+      const { data } = await supabase.from('app_settings').select('*');
+      if (cancelled || !data) return;
+      const map = Object.fromEntries(data.map((row) => [row.key, row.value]));
+      const cap = Math.min(
+        Math.max(Number(map.max_file_size_mb ?? DEFAULT_MAX_FILE_SIZE_MB) || DEFAULT_MAX_FILE_SIZE_MB, 1),
+        MAX_FILE_SIZE_MB_HARD_CAP,
+      );
+      const allowed: string[] = Array.isArray(map.allowed_extensions)
+        ? map.allowed_extensions
+            .map((ext: unknown) => String(ext))
+            .filter((ext: string) => (ALLOWED_EXTENSIONS as readonly string[]).includes(ext))
+        : [...ALLOWED_EXTENSIONS];
+      setGlobalMaxSize(cap);
+      setGlobalExtensions(allowed.length > 0 ? allowed : [...ALLOWED_EXTENSIONS]);
+    }
+    void loadSettings();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     if (assignment) {
       setTitle(assignment.title);
       setDescription(assignment.description ?? '');
       setClassId(assignment.class_id);
-      setDeadline(assignment.deadline ? assignment.deadline.slice(0, 16) : '');
-      setMaxSize(assignment.max_file_size_mb);
-      setExtensions(assignment.allowed_extensions);
+      setDeadline(toDateTimeLocal(assignment.deadline));
+      setMaxSize(Math.min(assignment.max_file_size_mb, globalMaxSize));
+      setExtensions(
+        assignment.allowed_extensions.filter((ext) => globalExtensions.includes(ext)),
+      );
       setIsActive(assignment.is_active);
+    } else {
+      setMaxSize(globalMaxSize);
+      setExtensions(globalExtensions);
     }
-  }, [assignment]);
+  }, [assignment, globalMaxSize, globalExtensions]);
 
   const toggleExtension = (ext: string) => {
     setExtensions((prev) => (prev.includes(ext) ? prev.filter((e) => e !== ext) : [...prev, ext]));
@@ -61,8 +97,8 @@ export function AssignmentForm({
       setError(t('selectExtension'));
       return;
     }
-    if (maxSize < 1 || maxSize > 500) {
-      setError(t('maxSizeRange'));
+    if (!Number.isFinite(maxSize) || maxSize < 1 || maxSize > globalMaxSize) {
+      setError(`${t('maxSizeRange')} (max ${globalMaxSize} Mo)`);
       return;
     }
     setSaving(true);
@@ -126,10 +162,10 @@ export function AssignmentForm({
         label={t('maxFileSize')}
         type="number"
         min={1}
-        max={500}
+        max={globalMaxSize}
         value={maxSize}
         onChange={(e) => setMaxSize(Number(e.target.value))}
-        hint={t('maxFileSizeHint')}
+        hint={`${t('maxFileSizeHint')} (max ${globalMaxSize} Mo)`}
       />
       <div>
         <p className="mb-2 text-sm font-semibold text-foreground">{t('allowedExtensions')}</p>

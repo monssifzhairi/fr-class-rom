@@ -57,6 +57,7 @@ async function callAdminFunction(action: string, payload: Record<string, unknown
     temp_password?: string;
     created?: { user: { username: string; display_name: string }; temp_password: string }[];
     errors?: { username: string; error: string }[];
+    warning?: string;
     ok?: boolean;
   };
   if (!response.ok) throw new Error(body.error ?? 'Erreur inconnue.');
@@ -150,6 +151,7 @@ export function Users() {
       ]);
       setResetTarget(null);
       setResetPassword('');
+      if (body.warning) push(body.warning, 'info');
     } catch (e) {
       push(e instanceof Error ? e.message : t('errorGeneric'), 'error');
     }
@@ -590,7 +592,10 @@ function BulkImportForm({
       }));
       const errors = body.errors ?? [];
       if (errors.length > 0) {
-        push(`${errors.length} ${t('errorGeneric')}`, 'error');
+        push(
+          errors.map((entry) => `${entry.username} : ${entry.error}`).join(' · '),
+          'error',
+        );
       }
       if (created.length > 0) onCreated(created);
       else setError(errors[0]?.error ?? t('errorGeneric'));

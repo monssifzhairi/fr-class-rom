@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { Children, isValidElement, useId, useState, type ReactElement, type ReactNode } from 'react';
 import {
   AlertCircle,
   CheckCircle2,
@@ -208,7 +208,7 @@ interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
 export function Input({ label, error, hint, className, ...props }: InputProps) {
   const inputId = (props.id as string) ?? label?.toLowerCase().replace(/\s+/g, '-');
   return (
-    <div className={cn('flex flex-col gap-1.5', className)}>
+    <div className="flex flex-col gap-1.5">
       {label && (
         <Label htmlFor={inputId} className="text-sm font-semibold text-foreground">
           {label}
@@ -219,6 +219,7 @@ export function Input({ label, error, hint, className, ...props }: InputProps) {
         className={cn(
           'h-10 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50',
           error && 'border-destructive focus-visible:ring-destructive',
+          className,
         )}
         {...props}
       />
@@ -234,12 +235,12 @@ export function Input({ label, error, hint, className, ...props }: InputProps) {
 
 const badgeToneMap: Record<string, string> = {
   submitted: 'bg-success/10 text-success border border-success/20',
-  reviewed: 'bg-primary/10 text-primary-foreground border border-primary/20',
+  reviewed: 'bg-primary/10 text-primary border border-primary/20',
   late: 'bg-destructive/10 text-destructive border border-destructive/20',
   missing: 'bg-destructive/10 text-destructive border border-destructive/20',
   pending: 'bg-muted text-muted-foreground border border-border',
-  admin: 'bg-primary/10 text-primary-foreground border border-primary/20',
-  teacher: 'bg-primary/10 text-primary-foreground border border-primary/20',
+  admin: 'bg-primary/10 text-primary border border-primary/20',
+  teacher: 'bg-primary/10 text-primary border border-primary/20',
   student: 'bg-muted text-muted-foreground border border-border',
   active: 'bg-success/10 text-success border border-success/20',
   inactive: 'bg-muted text-muted-foreground border border-border',
@@ -311,6 +312,8 @@ export function Textarea({
   );
 }
 
+const EMPTY_SELECT_VALUE = '__empty__';
+
 export function Select({
   label,
   className,
@@ -321,6 +324,7 @@ export function Select({
   disabled,
   required,
   name,
+  'aria-label': ariaLabel,
 }: {
   label?: string;
   className?: string;
@@ -331,31 +335,53 @@ export function Select({
   disabled?: boolean;
   required?: boolean;
   name?: string;
+  'aria-label'?: string;
 }) {
+  const triggerId = useId();
+  // The app writes options as native <option> elements. Radix Select only
+  // understands its own <SelectItem>, so convert them here once instead of
+  // leaving every dropdown in the app empty/unselectable.
+  const options = Children.toArray(children).filter(
+    (child): child is ReactElement<{ value?: string; children?: ReactNode }> => isValidElement(child),
+  );
+  const toRadixValue = (v: string) => (v === '' ? EMPTY_SELECT_VALUE : v);
+  const fromRadixValue = (v: string) => (v === EMPTY_SELECT_VALUE ? '' : v);
+
   return (
     <div className={cn('flex flex-col gap-1.5', className)}>
       {label && (
-        <Label className="text-sm font-semibold text-foreground">
+        <Label htmlFor={triggerId} className="text-sm font-semibold text-foreground">
           {label}
         </Label>
       )}
       <ShadcnSelect
-        value={value}
-        defaultValue={defaultValue}
+        value={value === undefined ? undefined : toRadixValue(value)}
+        defaultValue={defaultValue === undefined ? undefined : toRadixValue(defaultValue)}
         onValueChange={(val) => {
           if (onChange) {
-            onChange({ target: { value: val } } as unknown as React.ChangeEvent<HTMLSelectElement>);
+            onChange({ target: { value: fromRadixValue(val) } } as unknown as React.ChangeEvent<HTMLSelectElement>);
           }
         }}
         disabled={disabled}
         required={required}
         name={name}
       >
-        <SelectTrigger className="h-10 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50">
+        <SelectTrigger
+          id={triggerId}
+          aria-label={ariaLabel}
+          className="h-10 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+        >
           <SelectValue placeholder="" />
         </SelectTrigger>
         <SelectContent className="p-2">
-          {children}
+          {options.map((option, index) => {
+            const optionValue = String(option.props.value ?? '');
+            return (
+              <SelectItem key={option.key ?? `${optionValue}-${index}`} value={toRadixValue(optionValue)}>
+                {option.props.children}
+              </SelectItem>
+            );
+          })}
         </SelectContent>
       </ShadcnSelect>
     </div>
@@ -462,7 +488,7 @@ export function LoadingState({ label = 'Chargement…' }: { label?: string }) {
   );
 }
 
-export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
+export function ErrorState({ message, onRetry, retryLabel = 'Réessayer' }: { message: string; onRetry?: () => void; retryLabel?: string }) {
   return (
     <div className="flex flex-col items-center justify-center gap-2.5 px-6 py-14 text-center">
       <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-destructive/10 text-destructive">
@@ -471,7 +497,7 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
       <p className="max-w-sm text-sm text-muted-foreground">{message}</p>
       {onRetry && (
         <Button variant="outline" size="sm" onClick={onRetry}>
-          <RefreshCw className="h-4 w-4" aria-hidden /> Réessayer
+          <RefreshCw className="h-4 w-4" aria-hidden /> {retryLabel}
         </Button>
       )}
     </div>

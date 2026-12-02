@@ -1,4 +1,5 @@
 import { cn } from '@/lib/utils';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface StatusPillProps {
   status: 'submitted' | 'reviewed' | 'late' | 'missing' | 'pending' | 'open' | 'closed' | 'active' | 'inactive';
@@ -11,8 +12,9 @@ interface StatusPillProps {
  * Replaces scattered Badge tone maps. Hairline border, no shadow.
  */
 export function StatusPill({ status, className, labelOverride }: StatusPillProps) {
+  const { t } = useLanguage();
   const toneMap: Record<string, { bg: string; border: string; text: string }> = {
-    submitted: { bg: 'bg-primary/10', border: 'border-primary/20', text: 'text-primary-foreground' },
+    submitted: { bg: 'bg-primary/10', border: 'border-primary/20', text: 'text-primary' },
     reviewed: { bg: 'bg-success/10', border: 'border-success/20', text: 'text-success' },
     late: { bg: 'bg-destructive/10', border: 'border-destructive/20', text: 'text-destructive' },
     missing: { bg: 'bg-destructive/10', border: 'border-destructive/20', text: 'text-destructive' },
@@ -35,7 +37,7 @@ export function StatusPill({ status, className, labelOverride }: StatusPillProps
         className,
       )}
     >
-      {labelOverride ?? status}
+      {labelOverride ?? t(status)}
     </span>
   );
 }

@@ -20,7 +20,10 @@ export const EXTENSION_MIME_MAP: Record<string, string[]> = {
 };
 
 export const DEFAULT_MAX_FILE_SIZE_MB = 50;
-export const MAX_FILE_SIZE_MB_HARD_CAP = 500;
+// The private storage bucket is provisioned with a 200 MiB per-file limit.
+// Keep the application cap aligned so a setting never promises an upload the
+// bucket will reject.
+export const MAX_FILE_SIZE_MB_HARD_CAP = 200;
 
 export const ROLE_LABELS: Record<string, { fr: string; ar: string }> = {
   admin: { fr: 'Administrateur', ar: 'مسؤول' },
@@ -95,6 +98,15 @@ export function timeUntil(iso: string | null | undefined): string {
   if (hours > 0) return `${prefix} ${hours} h`;
   if (mins > 0) return `${prefix} ${mins} min`;
   return 'maintenant';
+}
+
+/** Convert an ISO timestamp to the local value expected by <input type="datetime-local">. */
+export function toDateTimeLocal(iso: string | null | undefined): string {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
 export function isOverdue(iso: string | null | undefined): boolean {

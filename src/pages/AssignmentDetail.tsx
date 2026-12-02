@@ -16,11 +16,16 @@ import {
   useToasts,
   Toasts,
 } from '@/components/ui';
-import { FileUpload } from '@/components/FileUpload';
+import { FileUpload, type SubmissionTarget } from '@/components/FileUpload';
 import { FileSpine } from '@/components/FileSpine';
 import { SubmissionReceipt } from '@/components/SubmissionReceipt';
-import { formatDate, isOverdue } from '@/lib/constants';
-import type { Assignment, Submission, SubmissionFile } from '@/lib/types';
+import {
+  ALLOWED_EXTENSIONS,
+  DEFAULT_MAX_FILE_SIZE_MB,
+  formatDate,
+  isOverdue,
+} from '@/lib/constants';
+import type { AppSettings, Assignment, Submission, SubmissionFile } from '@/lib/types';
 
 export function AssignmentDetail() {
   const { profile } = useAuth();
@@ -31,6 +36,7 @@ export function AssignmentDetail() {
   const [assignment, setAssignment] = useState<Assignment | null>(null);
   const [submission, setSubmission] = useState<Submission | null>(null);
   const [files, setFiles] = useState<SubmissionFile[]>([]);
+  const [settings, setSettings] = useState<AppSettings | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showUpload, setShowUpload] = useState(false);
@@ -43,58 +49,107 @@ export function AssignmentDetail() {
 
   const isStudent = profile?.role === 'student';
   const isOverdueAssignment = assignment ? isOverdue(assignment.deadline) : false;
-  const canSubmit = isStudent && Boolean(assignment?.is_active) && !isOverdueAssignment && !submission;
-  const canReplace = isStudent && Boolean(submission);
-
-  const load = useCallback(async () => {
-    if (!id) return;
-    setLoading(true);
-    setError(null);
-    try {
-      const [{ data: aData, error: aError }, { data: sData }] = await Promise.all([
-        supabase.from('assignments').select('*').eq('id', id).single(),
-        supabase
-          .from('submissions')
-          .select('*')
-          .eq('assignment_id', id)
-          .eq('student_id', profile?.id ?? '')
-          .maybeSingle(),
-      ]);
-      if (aError) throw new Error(aError.message);
-      setAssignment(aData as Assignment);
-      setSubmission(sData as Submission | null);
-
-      if (sData) {
-        const { data: fData } = await supabase
-          .from('submission_files')
-          .select('*')
-          .eq('submission_id', sData.id)
-          .order('uploaded_at', { ascending: true });
-        setFiles((fData ?? []) as SubmissionFile[]);
+  const uploadsEnabled = settings?.upload_enabled !== false;
+  const globalMaxSize = settings?.max_file_size_mb ?? DEFAULT_MAX_FILE_SIZE_MB;
+  const globalAllowedExtensions = settings?.allowed_extensions ?? [...ALLOWED_EXTENSIONS];
+  const effectiveAssignment: Assignment | null = assignment
+    ? {
+        ...assignment,
+        max_file_size_mb: Math.min(assignment.max_file_size_mb, globalMaxSize),
+        allowed_extensions: assignment.allowed_extensions.filter((ext) =>
+          globalAllowedExtensions.includes(ext),
+        ),
       }
-    } catch (e) {
-      setError(e instanceof Error ? e.message : t('errorGeneric'));
-    } finally {
-      setLoading(false);
-    }
-  }, [id, profile?.id, t]);
+    : null;
+  const canSubmit =
+    isStudent &&
+    Boolean(effectiveAssignment?.is_active) &&
+    !isOverdueAssignment &&
+    uploadsEnabled &&
+    !submission &&
+    (effectiveAssignment?.allowed_extensions.length ?? 0) > 0;
+  const canReplace =
+    isStudent &&
+    Boolean(submission) &&
+    Boolean(effectiveAssignment?.is_active) &&
+    !isOverdueAssignment &&
+    uploadsEnabled &&
+    (effectiveAssignment?.allowed_extensions.length ?? 0) > 0;
+
+  const load = useCallback(
+    async (silent = false) => {
+      if (!id) return null;
+      if (!silent) setLoading(true);
+      setError(null);
+      try {
+        const [{ data: aData, error: aError }, { data: sData }, settingsRes] =
+          await Promise.all([
+            supabase.from('assignments').select('*').eq('id', id).single(),
+            supabase
+              .from('submissions')
+              .select('*')
+              .eq('assignment_id', id)
+              .eq('student_id', profile?.id ?? '')
+              .maybeSingle(),
+            supabase.from('app_settings').select('*'),
+          ]);
+        if (aError) throw new Error(aError.message);
+        setAssignment(aData as Assignment);
+        setSubmission(sData as Submission | null);
+
+        const settingsMap = Object.fromEntries(
+          (settingsRes.data ?? []).map((row) => [row.key, row.value]),
+        );
+        setSettings({
+          max_file_size_mb: Number(settingsMap.max_file_size_mb ?? DEFAULT_MAX_FILE_SIZE_MB),
+          allowed_extensions: Array.isArray(settingsMap.allowed_extensions)
+            ? settingsMap.allowed_extensions.map(String)
+            : [...ALLOWED_EXTENSIONS],
+          upload_enabled: settingsMap.upload_enabled !== false,
+          class_name: String(settingsMap.class_name ?? 'Monssif Classroom'),
+        });
+
+        let loadedFiles: SubmissionFile[] = [];
+        if (sData) {
+          const { data: fData } = await supabase
+            .from('submission_files')
+            .select('*')
+            .eq('submission_id', sData.id)
+            .order('uploaded_at', { ascending: true });
+          loadedFiles = (fData ?? []) as SubmissionFile[];
+        }
+        setFiles(loadedFiles);
+        return { submission: (sData as Submission | null) ?? null, files: loadedFiles };
+      } catch (e) {
+        setError(e instanceof Error ? e.message : t('errorGeneric'));
+        return null;
+      } finally {
+        if (!silent) setLoading(false);
+      }
+    },
+    [id, profile?.id, t],
+  );
 
   useEffect(() => { void load(); }, [load]);
 
-  const ensureSubmission = useCallback(async (): Promise<string | null> => {
+  const ensureSubmission = useCallback(async (): Promise<SubmissionTarget | null> => {
     if (!profile || !assignment) return null;
-    if (submission) return submission.id;
+    if (submission) return { id: submission.id, created: false };
 
-    const { data: existing } = await supabase
-      .from('submissions')
-      .select('id')
-      .eq('assignment_id', assignment.id)
-      .eq('student_id', profile.id)
-      .maybeSingle();
+    const findExisting = async () => {
+      const { data } = await supabase
+        .from('submissions')
+        .select('*')
+        .eq('assignment_id', assignment.id)
+        .eq('student_id', profile.id)
+        .maybeSingle();
+      return (data as Submission | null) ?? null;
+    };
 
+    const existing = await findExisting();
     if (existing) {
-      setSubmission(existing as Submission);
-      return existing.id;
+      setSubmission(existing);
+      return { id: existing.id, created: false };
     }
 
     const { data: newSub, error: createError } = await supabase
@@ -104,33 +159,45 @@ export function AssignmentDetail() {
         student_id: profile.id,
         status: 'submitted',
       })
-      .select('id')
+      .select('*')
       .single();
 
-    if (createError) {
-      push(createError.message, 'error');
-      return null;
+    if (!createError && newSub) {
+      const created = newSub as Submission;
+      setSubmission(created);
+      return { id: created.id, created: true };
     }
 
-    const newSubmission = newSub as Submission;
-    setSubmission(newSubmission);
-    return newSubmission.id;
-  }, [assignment, profile, submission, push]);
+    // Another tab may have created it between the lookup and insert.
+    const raced = await findExisting();
+    if (raced) {
+      setSubmission(raced);
+      return { id: raced.id, created: false };
+    }
 
-  const handleUploadComplete = async () => {
+    push(createError?.message ?? t('errorGeneric'), 'error');
+    return null;
+  }, [assignment, profile, submission, push, t]);
+
+  const handleUploadComplete = async ({ failed }: { uploaded: number; failed: number }) => {
+    if (failed > 0) {
+      // Keep the modal open so failed files can be retried.
+      void load(true);
+      return;
+    }
+    const latest = await load(true);
     setShowUpload(false);
-    setShowReceipt(true);
     setReceiptData({
       assignmentTitle: assignment?.title ?? '',
-      files: files.map((f) => ({
+      files: (latest?.files ?? []).map((f) => ({
         name: f.file_name,
         size: f.file_size,
         extension: f.file_extension,
         mimeType: f.mime_type,
       })),
-      submittedAt: new Date().toISOString(),
+      submittedAt: latest?.submission?.submitted_at ?? new Date().toISOString(),
     });
-    void load();
+    setShowReceipt(true);
   };
 
   const handleUploadError = (msg: string) => {
@@ -192,34 +259,30 @@ export function AssignmentDetail() {
               },
               {
                 label: t('maxFileSize'),
-                value: `${assignment.max_file_size_mb} Mo`,
+                value: `${effectiveAssignment?.max_file_size_mb ?? assignment.max_file_size_mb} Mo`,
                 tone: 'default',
               },
               {
                 label: t('filesLower'),
-                value: assignment.allowed_extensions.join(', '),
+                value: (effectiveAssignment?.allowed_extensions ?? assignment.allowed_extensions).join(', '),
                 tone: 'default',
               },
             ]}
           />
         </div>
         <div className="sm:col-span-4 lg:col-span-3 flex flex-col gap-3">
-          {canSubmit && (
-            <Button onClick={async () => {
-              const subId = await ensureSubmission();
-              if (subId) setShowUpload(true);
-            }} className="w-full">
-              <Plus className="h-4 w-4" aria-hidden /> {t('upload')}
-            </Button>
-          )}
-          {canReplace && (
-            <Button variant="outline" onClick={() => setShowUpload(true)} className="w-full">
-              {t('replace')}
+          {(canSubmit || canReplace) && (
+            <Button
+              variant={canReplace ? 'outline' : 'default'}
+              onClick={() => setShowUpload(true)}
+              className="w-full"
+            >
+              <Plus className="h-4 w-4" aria-hidden /> {canReplace ? t('replace') : t('upload')}
             </Button>
           )}
           {!canSubmit && !canReplace && (
             <Button variant="outline" disabled className="w-full">
-              {closed ? t('closed') : t('upload')}
+              {closed ? t('closed') : t('uploadDisabled')}
             </Button>
           )}
         </div>
@@ -271,10 +334,11 @@ export function AssignmentDetail() {
         maxWidth="max-w-lg"
       >
         <div className="flex flex-col gap-3">
-          {submission && (
+          {effectiveAssignment && (
             <FileUpload
-              assignment={assignment}
-              submissionId={submission.id}
+              key={`${effectiveAssignment.id}-${submission?.id ?? 'new'}`}
+              assignment={effectiveAssignment}
+              ensureSubmissionId={ensureSubmission}
               onComplete={handleUploadComplete}
               onError={handleUploadError}
             />

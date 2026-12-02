@@ -3,9 +3,11 @@ import { useAuth } from '../contexts/AuthContext';
 import { Layout } from './Layout';
 import { LoadingState, ErrorState } from './ui';
 import type { UserRole } from '../lib/types';
+import { useLanguage } from '../contexts/LanguageContext';
 
 export function ProtectedRoute({ roles }: { roles?: UserRole[] }) {
-  const { session, profile, loading, configured } = useAuth();
+  const { session, profile, loading, configured, signOut } = useAuth();
+  const { t } = useLanguage();
   const location = useLocation();
 
   if (!configured) {
@@ -34,6 +36,18 @@ export function ProtectedRoute({ roles }: { roles?: UserRole[] }) {
     return (
       <div className="flex min-h-dvh items-center justify-center bg-background p-6">
         <ErrorState message="Profil introuvable. Contactez l’administrateur de la classe." />
+      </div>
+    );
+  }
+
+  if (!profile.is_active) {
+    return (
+      <div className="flex min-h-dvh items-center justify-center bg-background p-6">
+        <ErrorState
+          message={t('accountDisabled')}
+          onRetry={() => void signOut()}
+          retryLabel={t('logout')}
+        />
       </div>
     );
   }

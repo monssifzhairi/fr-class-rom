@@ -29,10 +29,17 @@ import {
   DeadlineRail,
   StatusPill,
 } from '@/components/ui';
-import { FileUpload } from '@/components/FileUpload';
+import { FileUpload, type SubmissionTarget } from '@/components/FileUpload';
 import { FilePreview } from '@/components/FilePreview';
 import { FileIcon } from '@/components/FileIcon';
-import { formatBytes, formatDate, isOverdue, timeUntil } from '@/lib/constants';
+import {
+  ALLOWED_EXTENSIONS,
+  DEFAULT_MAX_FILE_SIZE_MB,
+  formatBytes,
+  formatDate,
+  isOverdue,
+  timeUntil,
+} from '@/lib/constants';
 import { downloadFile } from '@/lib/upload';
 import type { Assignment, Submission, SubmissionFile, Feedback, AppSettings } from '@/lib/types';
 import { cn } from '@/lib/utils';
@@ -55,9 +62,9 @@ export function StudentDashboard() {
   const [uploadTarget, setUploadTarget] = useState<Assignment | null>(null);
   const [previewFile, setPreviewFile] = useState<SubmissionFile | null>(null);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (silent = false) => {
     if (!profile) return;
-    setLoading(true);
+    if (!silent) setLoading(true);
     setError(null);
     try {
       const [aRes, sRes, settingsRes] = await Promise.all([
@@ -105,11 +112,44 @@ export function StudentDashboard() {
     } catch (e) {
       setError(e instanceof Error ? e.message : t('errorGeneric'));
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [profile, t]);
 
   useEffect(() => { void load(); }, [load]);
+
+  const ensureSubmission = useCallback(
+    async (assignmentId: string): Promise<SubmissionTarget | null> => {
+      if (!profile) return null;
+      const findExisting = async () => {
+        const { data } = await supabase
+          .from('submissions')
+          .select('id')
+          .eq('assignment_id', assignmentId)
+          .eq('student_id', profile.id)
+          .maybeSingle();
+        return data?.id ?? null;
+      };
+
+      const existingId = await findExisting();
+      if (existingId) return { id: existingId, created: false };
+
+      const { data, error: insertError } = await supabase
+        .from('submissions')
+        .insert({ assignment_id: assignmentId, student_id: profile.id, status: 'submitted' })
+        .select('id')
+        .single();
+      if (!insertError && data) return { id: data.id, created: true };
+
+      // Another tab may have created it between the lookup and insert.
+      const racedId = await findExisting();
+      if (racedId) return { id: racedId, created: false };
+
+      push(insertError?.message ?? 'Impossible de créer la soumission.', 'error');
+      return null;
+    },
+    [profile, push],
+  );
 
   if (loading) return <LoadingState />;
   if (error) return <ErrorState message={error} onRetry={() => void load()} />;
@@ -118,18 +158,32 @@ export function StudentDashboard() {
   const submitted = rows.filter((r) => r.submission).length;
   const late = rows.filter((r) => r.submission?.status === 'late').length;
   const overdue = rows.filter((r) => !r.submission && isOverdue(r.assignment.deadline)).length;
-  const grades = rows.map((r) => r.submission?.grade).filter((g): g is number => g !== null && g !== undefined);
+  const grades = rows
+    .map((r) => r.feedback?.grade ?? r.submission?.grade)
+    .filter((g): g is number => g !== null && g !== undefined);
   const avgGrade = grades.length > 0 ? (grades.reduce((a, b) => a + b, 0) / grades.length).toFixed(1) : '—';
   const uploadsEnabled = settings?.upload_enabled !== false;
+  const globalMaxSize = settings?.max_file_size_mb ?? DEFAULT_MAX_FILE_SIZE_MB;
+  const globalAllowedExtensions = settings?.allowed_extensions ?? [...ALLOWED_EXTENSIONS];
 
-  const statusOf = (row: Row): { tone: string; label: string } => {
+  const effectiveAssignment = (assignment: Assignment): Assignment => ({
+    ...assignment,
+    max_file_size_mb: Math.min(assignment.max_file_size_mb, globalMaxSize),
+    allowed_extensions: assignment.allowed_extensions.filter((ext) =>
+      globalAllowedExtensions.includes(ext),
+    ),
+  });
+
+  const statusOf = (
+    row: Row,
+  ): { status: 'pending' | 'submitted' | 'reviewed' | 'late'; label: string } => {
     if (!row.submission) {
-      if (isOverdue(row.assignment.deadline)) return { tone: 'destructive', label: t('late') };
-      return { tone: 'secondary', label: t('pending') };
+      if (isOverdue(row.assignment.deadline)) return { status: 'late', label: t('late') };
+      return { status: 'pending', label: t('pending') };
     }
-    if (row.submission.status === 'reviewed') return { tone: 'primary', label: t('reviewed') };
-    if (row.submission.status === 'late') return { tone: 'destructive', label: t('late') };
-    return { tone: 'secondary', label: t('submitted') };
+    if (row.submission.status === 'reviewed') return { status: 'reviewed', label: t('reviewed') };
+    if (row.submission.status === 'late') return { status: 'late', label: t('late') };
+    return { status: 'submitted', label: t('submitted') };
   };
 
   const handleDownload = async (file: SubmissionFile) => {
@@ -214,41 +268,37 @@ export function StudentDashboard() {
             {rows.map((row, i) => {
               const status = statusOf(row);
               const closed = isOverdue(row.assignment.deadline);
-              const canUpload = uploadsEnabled && row.assignment.is_active && !closed;
+              const effective = effectiveAssignment(row.assignment);
+              const canUpload =
+                uploadsEnabled &&
+                effective.is_active &&
+                !closed &&
+                effective.allowed_extensions.length > 0;
               return (
                 <Card key={row.assignment.id} className="group animate-fade-up overflow-hidden rounded-lg border border-border" style={{ animationDelay: `${i * 30}ms` }}>
-                  <div className="grid grid-cols-2 gap-0 px-4 py-4 sm:grid-cols-4 sm:px-6">
-                    <div className="min-w-0">
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{t('topic')}</p>
-                      <h3 className="mt-0.5 font-display text-base font-bold text-foreground tracking-tight" dir="auto">{row.assignment.title}</h3>
-                      {row.assignment.description && (
-                        <p className="mt-1 text-[11px] text-muted-foreground line-clamp-2" dir="auto">{row.assignment.description}</p>
-                      )}
+                  <div className="flex flex-col gap-3 px-4 py-4 sm:px-6">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{t('topic')}</p>
+                        <h3 className="mt-0.5 font-display text-base font-bold text-foreground tracking-tight" dir="auto">{row.assignment.title}</h3>
+                        {row.assignment.description && (
+                          <p className="mt-1 text-[11px] text-muted-foreground line-clamp-2" dir="auto">{row.assignment.description}</p>
+                        )}
+                      </div>
+                      <StatusPill status={status.status} labelOverride={status.label} className="shrink-0" />
                     </div>
-                    <div className="flex items-end justify-end gap-2">
-                      <StatusPill status={status.tone === 'destructive' ? 'late' : status.tone === 'primary' ? 'reviewed' : 'submitted'} labelOverride={status.label} />
-                    </div>
-                    <div className="flex flex-col items-end gap-1">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <p className="text-[11px] font-bold text-foreground" dir="auto">{formatDate(row.assignment.deadline, true)}</p>
                       <span className={cn('text-[10px] font-medium', closed ? 'text-destructive' : 'text-muted-foreground')}>
                         {closed ? t('closed') : timeUntil(row.assignment.deadline)}
                       </span>
                     </div>
-                    <div className="flex items-end justify-end gap-2">
-                      {canUpload ? (
-                        <Button size="sm" onClick={() => setUploadTarget(row.assignment)} className="px-3">
-                          <UploadCloud className="h-3.5 w-3.5" aria-hidden /> {t('upload')}
-                        </Button>
-                      ) : (
-                        <p className="text-[10px] text-muted-foreground">{closed ? t('deadlinePassed') : t('uploadDisabled')}</p>
-                      )}
-                    </div>
                   </div>
 
                   {row.files.length > 0 && (
-                    <div className="border-t border-border divide-y divide-border px-4 py-3">
+                    <div className="divide-y divide-border border-t border-border px-4 py-1">
                       {row.files.map((file) => (
-                        <div key={file.id} className="flex items-center gap-3">
+                        <div key={file.id} className="flex items-center gap-3 py-2">
                           <FileIcon extension={file.file_extension} mimeType={file.mime_type} size="sm" />
                           <div className="min-w-0 flex-1">
                             <p className="truncate text-sm font-semibold text-foreground" dir="auto">{file.file_name}</p>
@@ -321,9 +371,12 @@ export function StudentDashboard() {
                   <p className="truncate font-semibold text-foreground" dir="auto">{row.assignment.title}</p>
                   <p className="text-[10px] text-muted-foreground">{row.files.length} {t('filesLower')} · {formatDate(row.submission?.submitted_at, true)}</p>
                 </div>
-                {row.submission?.grade !== null && row.submission?.grade !== undefined && (
-                  <span className="rounded-full bg-warning/10 px-2 py-0.5 text-[10px] font-bold text-warning-foreground">{row.submission.grade} / 20</span>
-                )}
+                {(row.feedback?.grade ?? row.submission?.grade) !== null &&
+                  (row.feedback?.grade ?? row.submission?.grade) !== undefined && (
+                    <span className="rounded-full bg-warning/10 px-2 py-0.5 text-[10px] font-bold text-warning-foreground">
+                      {row.feedback?.grade ?? row.submission?.grade} / 20
+                    </span>
+                  )}
                 <StatusPill status={row.submission!.status as 'submitted' | 'reviewed' | 'late'} />
               </div>
             ))}
@@ -335,9 +388,21 @@ export function StudentDashboard() {
         {uploadTarget && (
           <div className="flex flex-col gap-3">
             <p className="text-sm text-muted-foreground">
-              {t('deadline')} : {formatDate(uploadTarget.deadline, true)} · {t('maxSize')} : {uploadTarget.max_file_size_mb} Mo
+              {t('deadline')} : {formatDate(effectiveAssignment(uploadTarget).deadline, true)} · {t('maxSize')} : {effectiveAssignment(uploadTarget).max_file_size_mb} Mo
             </p>
-            <UploadFlow assignment={uploadTarget} onComplete={() => { setUploadTarget(null); push(t('uploadSuccess')); void load(); }} onError={(msg) => { push(msg, 'error'); }} />
+            <UploadFlow
+              key={uploadTarget.id}
+              assignment={effectiveAssignment(uploadTarget)}
+              ensureSubmissionId={() => ensureSubmission(uploadTarget.id)}
+              onComplete={({ failed }) => {
+                void load(true);
+                if (failed === 0) {
+                  setUploadTarget(null);
+                  push(t('uploadSuccess'));
+                }
+              }}
+              onError={(msg) => { push(msg, 'error'); }}
+            />
           </div>
         )}
       </Modal>
@@ -351,57 +416,21 @@ export function StudentDashboard() {
 
 function UploadFlow({
   assignment,
+  ensureSubmissionId,
   onComplete,
   onError,
 }: {
   assignment: Assignment;
-  onComplete: () => void;
+  ensureSubmissionId: () => Promise<SubmissionTarget | null>;
+  onComplete: (result: { uploaded: number; failed: number }) => void;
   onError: (msg: string) => void;
 }) {
-  const { profile } = useAuth();
-  const { t } = useLanguage();
-  const [submissionId, setSubmissionId] = useState<string | null>(null);
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    let cancelled = false;
-    async function ensure() {
-      if (!profile) return;
-      const { data: existing } = await supabase
-        .from('submissions')
-        .select('id')
-        .eq('assignment_id', assignment.id)
-        .eq('student_id', profile.id)
-        .maybeSingle();
-      if (cancelled) return;
-      if (existing) {
-        setSubmissionId(existing.id);
-        setReady(true);
-        return;
-      }
-      const { data, error } = await supabase
-        .from('submissions')
-        .insert({ assignment_id: assignment.id, student_id: profile.id, status: 'submitted' })
-        .select('id')
-        .single();
-      if (cancelled) return;
-      if (error || !data) {
-        onError(error?.message ?? 'Impossible de créer la soumission.');
-        return;
-      }
-      setSubmissionId(data.id);
-      setReady(true);
-    }
-    void ensure();
-    return () => { cancelled = true; };
-  }, [assignment.id]);
-
-  if (!ready || !submissionId) {
-    return (
-      <div className="flex items-center justify-center gap-2 py-10 text-sm text-muted-foreground">
-        <RefreshCw className="h-5 w-5 animate-spin" aria-hidden /> {t('loading')}
-      </div>
-    );
-  }
-  return <FileUpload assignment={assignment} submissionId={submissionId} onComplete={onComplete} onError={onError} />;
+  return (
+    <FileUpload
+      assignment={assignment}
+      ensureSubmissionId={ensureSubmissionId}
+      onComplete={onComplete}
+      onError={onError}
+    />
+  );
 }

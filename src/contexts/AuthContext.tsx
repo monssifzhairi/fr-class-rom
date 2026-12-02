@@ -56,12 +56,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     let mounted = true;
 
-    supabase.auth.getSession().then(async ({ data }) => {
-      if (!mounted) return;
-      setSession(data.session);
-      await loadProfile(data.session?.user?.id);
-      setLoading(false);
-    });
+    supabase.auth
+      .getSession()
+      .then(async ({ data }) => {
+        if (!mounted) return;
+        setSession(data.session);
+        await loadProfile(data.session?.user?.id);
+      })
+      .catch(() => {
+        if (!mounted) return;
+        setSession(null);
+        setProfile(null);
+      })
+      .finally(() => {
+        if (mounted) setLoading(false);
+      });
 
     const { data: listener } = supabase.auth.onAuthStateChange(async (_event, newSession) => {
       if (!mounted) return;
@@ -113,10 +122,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { error } = await supabase.auth.updateUser({ password: newPassword });
     if (error) return { error: error.message };
     if (session?.user?.id) {
-      await supabase
+      const { error: profileError } = await supabase
         .from('profiles')
         .update({ must_change_password: false })
         .eq('id', session.user.id);
+      if (profileError) {
+        return {
+          error:
+            'Mot de passe modifié, mais le profil n’a pas pu être mis à jour. Reconnectez-vous ou contactez l’administrateur.',
+        };
+      }
       await loadProfile(session.user.id);
     }
     return { error: null };

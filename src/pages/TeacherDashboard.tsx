@@ -36,8 +36,12 @@ export function TeacherDashboard() {
         supabase.from('profiles').select('*').eq('role', 'student').eq('class_id', classId),
       ]);
       if (aError) throw new Error(aError.message);
-      setAssignments((aData ?? []) as Assignment[]);
-      setSubmissions((sData ?? []) as Submission[]);
+      const classAssignments = (aData ?? []) as Assignment[];
+      const classAssignmentIds = new Set(classAssignments.map((a) => a.id));
+      setAssignments(classAssignments);
+      setSubmissions(
+        ((sData ?? []) as Submission[]).filter((s) => classAssignmentIds.has(s.assignment_id)),
+      );
       setStudents((stData ?? []) as Profile[]);
     } catch (e) {
       setError(e instanceof Error ? e.message : t('errorGeneric'));
@@ -51,9 +55,13 @@ export function TeacherDashboard() {
   if (loading) return <LoadingState />;
   if (error) return <ErrorState message={error} onRetry={() => void load()} />;
 
-  const totalExpected = assignments.length * students.length;
-  const submittedCount = submissions.length;
-  const lateCount = submissions.filter((s) => s.status === 'late').length;
+  const activeAssignmentIds = new Set(
+    assignments.filter((a) => a.is_active).map((a) => a.id),
+  );
+  const totalExpected = activeAssignmentIds.size * students.length;
+  const activeSubmissions = submissions.filter((s) => activeAssignmentIds.has(s.assignment_id));
+  const submittedCount = activeSubmissions.length;
+  const lateCount = activeSubmissions.filter((s) => s.status === 'late').length;
   const missingCount = Math.max(0, totalExpected - submittedCount);
   const overdueCount = assignments.filter((a) => isOverdue(a.deadline)).length;
 
