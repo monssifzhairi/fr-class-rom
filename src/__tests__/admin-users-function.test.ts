@@ -26,7 +26,7 @@ beforeAll(async () => {
     'utf8',
   );
   const transformed = source.replace(
-    /^import \{ createClient \} from 'https:\/\/esm\.sh\/@supabase\/supabase-js@2';$/m,
+    /^import \{ createClient \} from 'npm:@supabase\/supabase-js@2';$/m,
     `import { createClient } from './edge-stub';`,
   );
   if (transformed === source) throw new Error('Import substitution failed.');
