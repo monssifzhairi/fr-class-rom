@@ -41,7 +41,7 @@ réel) — à traiter manuellement par l'administrateur si souhaité.
 | URL signée + lecture | ✅ 206 | ✅ 206 | ✅ 206 | ✅ 206 |
 | Chromium réel, origine production, SW actif (XHR de l'app) | ✅ 200 | ✅ 200 | ✅ 200 | ✅ 200 |
 
-Détails : `upload-repro-results.txt`, `browser-repro-results.txt`.
+Détails : journaux de reproduction conservés dans l’historique Git de la branche (commits `1a5c03e` et `f5d9747`).
 
 ## Correctif implémenté (`src/lib/upload.ts`)
 
