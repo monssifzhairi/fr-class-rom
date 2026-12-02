@@ -126,3 +126,5 @@ jobs:
           git add "$OUT"
           git commit -m "ci: upload size reproduction results [skip ci]" || exit 0
           git push
+
+# rerun after test-user token fix
