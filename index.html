@@ -33,16 +33,7 @@
         } catch (e) {}
       })();
 
-      // Apply saved language/direction before first paint to avoid flash
-      (function () {
-        try {
-          var el = document.documentElement;
-          var lang = localStorage.getItem('mc-lang') || 'fr';
-          if (lang !== 'fr' && lang !== 'ar') lang = 'fr';
-          el.lang = lang;
-          el.dir = lang === 'ar' ? 'rtl' : 'ltr';
-        } catch (e) {}
-      })();
+
     </script>
   </head>
   <body>

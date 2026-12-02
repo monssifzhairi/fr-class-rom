@@ -114,19 +114,19 @@ export function MonssifIntro({ onFinish, visible, isReady }: MonssifIntroProps) 
       <div className="flex flex-col items-center justify-center gap-4 text-center">
         {/* MONSSIF wordmark + brand signature */}
         <div className="cinematic-wordmark flex flex-col items-center gap-1">
-          <p className="text-4xl font-extrabold tracking-tighter text-foreground">
+          <p className="display-lg text-foreground">
             MONSSIF
           </p>
           <p className="text-xs font-semibold tracking-widest text-muted-foreground uppercase">
             Classroom
           </p>
-          <p className="text-[10px] font-medium tracking-[0.15em] text-muted-foreground/70 uppercase">
+          <p className="text-[9px] font-medium tracking-[0.18em] text-muted-foreground/60 uppercase">
             MONSSIF // DIGITAL LAB
           </p>
         </div>
 
         {/* Thin progress line */}
-        <div className="w-64 h-[1px] overflow-hidden">
+        <div className="w-72 h-[1px] overflow-hidden">
           <div
             className="cinematic-progress-line h-full"
             style={{ width: `${progressRef.current}%` }}

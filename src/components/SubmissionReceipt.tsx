@@ -42,7 +42,7 @@ export function SubmissionReceipt({
               <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                 {t('uploadSuccess')}
               </p>
-              <h3 className="mt-0.5 font-display text-lg font-bold tracking-tight text-foreground" dir="auto">
+              <h3 className="mt-0.5 font-display text-lg font-bold tracking-tight text-foreground">
                 {assignmentTitle}
               </h3>
             </div>
@@ -59,7 +59,7 @@ export function SubmissionReceipt({
                     {file.extension?.toUpperCase() ?? 'FILE'}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-foreground" dir="auto">
+                    <p className="truncate text-sm font-semibold text-foreground">
                       {file.name}
                     </p>
                     <p className="text-[10px] text-muted-foreground tabular-nums">

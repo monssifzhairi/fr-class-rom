@@ -210,7 +210,7 @@ export function Submissions() {
               placeholder={`${t('search')} ${t('byStudent')} / ${t('byTopic')}`}
               className="ps-10"
               aria-label={t('search')}
-              dir="ltr"
+             
             />
           </div>
           <Select
@@ -306,10 +306,10 @@ export function Submissions() {
                             <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground text-[9px] font-bold">
                               {(student?.display_name ?? '?').slice(0, 2).toUpperCase()}
                             </div>
-                            <span className="font-semibold text-foreground" dir="auto">{student?.display_name ?? '—'}</span>
+                            <span className="font-semibold text-foreground">{student?.display_name ?? '—'}</span>
                           </div>
                         </td>
-                        <td className="px-4 py-3 text-muted-foreground" dir="auto">{assignment?.title ?? '—'}</td>
+                        <td className="px-4 py-3 text-muted-foreground">{assignment?.title ?? '—'}</td>
                         <td className="px-4 py-3 text-muted-foreground">{formatDate(s.submitted_at, true)}</td>
                         <td className="px-4 py-3">
                           <Badge className={s.status === 'reviewed' ? 'bg-primary/10 text-primary-foreground border border-primary/20' : s.status === 'late' ? 'bg-destructive/10 text-destructive border border-destructive/20' : 'bg-secondary text-secondary-foreground border border-border'}>
@@ -349,8 +349,8 @@ export function Submissions() {
                       {(student?.display_name ?? '?').slice(0, 2).toUpperCase()}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate font-bold text-foreground" dir="auto">{student?.display_name ?? '—'}</p>
-                      <p className="truncate text-[10px] text-muted-foreground" dir="auto">{assignment?.title ?? '—'}</p>
+                      <p className="truncate font-bold text-foreground">{student?.display_name ?? '—'}</p>
+                      <p className="truncate text-[10px] text-muted-foreground">{assignment?.title ?? '—'}</p>
                       <p className="mt-0.5 text-[10px] text-muted-foreground">{formatDate(s.submitted_at, true)}</p>
                     </div>
                     <Badge className="bg-secondary text-secondary-foreground border border-border">
@@ -382,8 +382,8 @@ export function Submissions() {
                       {row.student.display_name.slice(0, 2).toUpperCase()}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-semibold text-foreground" dir="auto">{row.student.display_name}</p>
-                      <p className="truncate text-[10px] text-muted-foreground" dir="auto">{row.assignment.title}</p>
+                      <p className="truncate text-sm font-semibold text-foreground">{row.student.display_name}</p>
+                      <p className="truncate text-[10px] text-muted-foreground">{row.assignment.title}</p>
                     </div>
                     <Badge className={isOverdue(row.assignment.deadline) ? 'bg-destructive/10 text-destructive border border-destructive/20' : 'bg-secondary text-secondary-foreground border border-border'}>
                       {isOverdue(row.assignment.deadline) ? t('late') : t('missing')}
@@ -483,8 +483,8 @@ function SubmissionDetail({
           {(student?.display_name ?? '?').slice(0, 2).toUpperCase()}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="font-display text-lg font-bold text-foreground tracking-tight" dir="auto">{student?.display_name ?? '—'}</p>
-          <p className="text-sm text-muted-foreground" dir="auto">{assignment?.title ?? '—'}</p>
+          <p className="font-display text-lg font-bold text-foreground tracking-tight">{student?.display_name ?? '—'}</p>
+          <p className="text-sm text-muted-foreground">{assignment?.title ?? '—'}</p>
           <p className="mt-0.5 inline-flex items-center gap-1 text-[10px] text-muted-foreground">
             <Clock3 className="h-3 w-3" aria-hidden /> {t('submittedOn')} {formatDate(submission.submitted_at, true)}
           </p>
@@ -504,7 +504,7 @@ function SubmissionDetail({
               <li key={file.id} className="flex items-center gap-2 rounded-xl bg-secondary px-3 py-2">
                 <FileIcon extension={file.file_extension} mimeType={file.mime_type} size="sm" />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold text-foreground" dir="auto">{file.file_name}</p>
+                  <p className="truncate text-sm font-semibold text-foreground">{file.file_name}</p>
                   <p className="text-[10px] text-muted-foreground">{formatBytes(file.file_size)}</p>
                 </div>
                 <button onClick={() => onPreview(file)} className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-accent/50" aria-label={`${t('preview')} ${file.file_name}`}>

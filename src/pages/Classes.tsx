@@ -70,7 +70,7 @@ export function Classes() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-            {t('classes')}
+            {t('classe')}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {classes.length} {t('classesLower')}
@@ -122,9 +122,9 @@ export function Classes() {
                         <Trash2 className="h-3.5 w-3.5" aria-hidden />
                       </button>
                     </div>
-                    <h3 className="mt-2 font-display text-lg font-bold text-foreground tracking-tight" dir="auto">{c.name}</h3>
+                    <h3 className="mt-2 font-display text-lg font-bold text-foreground tracking-tight">{c.name}</h3>
                     {c.description && (
-                      <p className="mt-1 text-[11px] text-muted-foreground line-clamp-2" dir="auto">{c.description}</p>
+                      <p className="mt-1 text-[11px] text-muted-foreground line-clamp-2">{c.description}</p>
                     )}
                   </div>
                   <div className="flex items-end justify-end gap-2">

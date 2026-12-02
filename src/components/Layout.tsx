@@ -55,7 +55,7 @@ function Logo({ compact = false }: { compact?: boolean }) {
 export function Layout({ children }: { children: ReactNode }) {
   const { profile, signOut } = useAuth();
   const { theme, setTheme, resolvedTheme } = useTheme();
-  const { lang, setLang, t } = useLanguage();
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
   const [showInstall, setShowInstall] = useState(false);
@@ -80,7 +80,7 @@ export function Layout({ children }: { children: ReactNode }) {
     { to: '/assignments', label: t('assignments'), icon: <FileText className="h-5 w-5" aria-hidden />, roles: ['admin', 'teacher', 'student'] as UserRole[] },
     { to: '/submissions', label: t('submissions'), icon: <ClipboardCheck className="h-5 w-5" aria-hidden />, roles: ['admin', 'teacher'] as UserRole[] },
     { to: '/users', label: t('users'), icon: <Users className="h-5 w-5" aria-hidden />, roles: ['admin'] as UserRole[] },
-    { to: '/classes', label: t('classe'), icon: <School className="h-5 w-5" aria-hidden />, roles: ['admin', 'teacher'] as UserRole[] },
+    { to: '/classe', label: t('classe'), icon: <School className="h-5 w-5" aria-hidden />, roles: ['admin', 'teacher'] as UserRole[] },
     { to: '/audit', label: t('audit'), icon: <ScrollText className="h-5 w-5" aria-hidden />, roles: ['admin'] as UserRole[] },
     { to: '/settings', label: t('settings'), icon: <Settings className="h-5 w-5" aria-hidden />, roles: ['admin', 'teacher', 'student'] as UserRole[] },
   ].filter((item) => item.roles.includes(role));
@@ -99,59 +99,6 @@ export function Layout({ children }: { children: ReactNode }) {
       <Moon className="h-5 w-5" aria-hidden />
     );
 
-  const sidebarContent = (
-    <div className="flex h-full flex-col">
-      <div className="ps-4 pe-4 py-5 border-b border-border/50">
-        <Logo />
-      </div>
-
-      <nav className="flex-1 space-y-0.5 overflow-y-auto ps-3 pe-3 py-3" aria-label="Navigation principale">
-        {navItems.map((item) => (
-          <NavLink
-            key={item.to}
-            to={item.to}
-            onClick={() => setMenuOpen(false)}
-            className={({ isActive }) =>
-              cn(
-                'flex items-center gap-2.5 rounded-xl ps-3 pe-3 py-2 text-sm font-medium transition-colors border-transparent',
-                isActive
-                  ? 'bg-primary/10 text-primary-foreground border-start-2 border-primary ps-2'
-                  : 'text-muted-foreground hover:bg-accent/50 hover:text-foreground',
-              )
-            }
-          >
-            {item.icon}
-            <span className="whitespace-nowrap">{item.label}</span>
-          </NavLink>
-        ))}
-      </nav>
-
-      <div className="border-t border-border/50 p-4">
-        <div className="flex items-center gap-3 rounded-xl bg-accent/50 p-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground text-xs font-bold">
-            {profile?.display_name?.slice(0, 2).toUpperCase() ?? '?'}
-          </div>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-bold text-foreground" dir="auto">
-              {profile?.display_name}
-            </p>
-            <p className="truncate text-[10px] text-muted-foreground uppercase tracking-wider">
-              @{profile?.username}
-            </p>
-          </div>
-          <button
-            onClick={handleSignOut}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-            aria-label={t('logout')}
-            title={t('logout')}
-          >
-            <LogOut className="h-4 w-4" aria-hidden />
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-
   return (
     <div className="min-h-dvh bg-background text-foreground">
       <a
@@ -161,10 +108,76 @@ export function Layout({ children }: { children: ReactNode }) {
         {t('skipToContent')}
       </a>
 
-      {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 start-0 z-40 hidden w-72 border-r border-border/50 bg-sidebar dark:bg-card lg:block">
-        {sidebarContent}
-      </aside>
+      {/* Top masthead navigation — editorial, no sidebar */}
+      <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur-md">
+        <div className="mx-auto flex h-20 w-full max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+          {/* Brand */}
+          <div className="flex items-center gap-3">
+            <Logo compact />
+          </div>
+
+          {/* Primary navigation — horizontal, text-only */}
+          <nav className="hidden lg:flex items-center gap-8" aria-label="Navigation principale">
+            {navItems.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                className={({ isActive }) =>
+                  cn(
+                    'text-[11px] font-bold uppercase tracking-wider transition-colors',
+                    isActive
+                      ? 'text-primary underline underline-offset-4 decoration-primary/30 decoration-wavy'
+                      : 'text-muted-foreground hover:text-foreground',
+                  )
+                }
+              >
+                {item.label}
+              </NavLink>
+            ))}
+          </nav>
+
+          {/* Controls — theme + user */}
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => setTheme(theme === 'light' ? 'dark' : theme === 'dark' ? 'system' : 'light')}
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-foreground hover:bg-accent/50"
+              aria-label={t('toggleTheme')}
+              title={`${t('theme')} : ${t(theme as 'light' | 'dark' | 'system')}`}
+            >
+              {themeIcon}
+            </button>
+
+            <div className="flex items-center gap-3 rounded-xl bg-accent/50 p-1">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground text-[10px] font-bold">
+                {profile?.display_name?.slice(0, 2).toUpperCase() ?? '?'}
+              </div>
+              <div className="hidden sm:block min-w-0">
+                <p className="truncate text-sm font-bold text-foreground">{profile?.display_name}</p>
+                <p className="truncate text-[9px] text-muted-foreground uppercase tracking-wider">
+                  @{profile?.username}
+                </p>
+              </div>
+              <button
+                onClick={handleSignOut}
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                aria-label={t('logout')}
+                title={t('logout')}
+              >
+                <LogOut className="h-4 w-4" aria-hidden />
+              </button>
+            </div>
+          </div>
+
+          {/* Mobile menu button */}
+          <button
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-foreground hover:bg-accent/50 lg:hidden"
+            onClick={() => setMenuOpen(true)}
+            aria-label={t('toggleMenu')}
+          >
+            <Menu className="h-5 w-5" aria-hidden />
+          </button>
+        </div>
+      </header>
 
       {/* Mobile drawer */}
       {menuOpen && (
@@ -174,52 +187,62 @@ export function Layout({ children }: { children: ReactNode }) {
             onClick={() => setMenuOpen(false)}
             aria-label={t('closeMenu')}
           />
-          <aside className="absolute inset-y-0 start-0 w-72 max-w-[85vw] bg-sidebar shadow-2xl animate-slide-up dark:bg-card">
-            {sidebarContent}
+          <aside className="absolute inset-y-0 start-0 w-72 max-w-[85vw] bg-sidebar shadow-2xl animate-slide-up dark:bg-card border-r border-border/60">
+            <div className="flex h-full flex-col">
+              <div className="ps-4 pe-4 py-5 border-b border-border/60">
+                <Logo />
+              </div>
+
+              <nav className="flex-1 space-y-0.5 overflow-y-auto ps-3 pe-3 py-3" aria-label="Navigation principale">
+                {navItems.map((item) => (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    onClick={() => setMenuOpen(false)}
+                    className={({ isActive }) =>
+                      cn(
+                        'flex items-center gap-3 rounded-xl ps-3 pe-3 py-2.5 text-sm font-medium transition-colors border-transparent',
+                        isActive
+                          ? 'bg-primary/10 text-primary-foreground border-start-2 border-primary ps-2'
+                          : 'text-muted-foreground hover:bg-accent/50 hover:text-foreground',
+                      )
+                    }
+                  >
+                    {item.icon}
+                    <span className="whitespace-nowrap">{item.label}</span>
+                  </NavLink>
+                ))}
+              </nav>
+
+              <div className="border-t border-border/60 p-4">
+                <div className="flex items-center gap-3 rounded-xl bg-accent/50 p-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground text-xs font-bold">
+                    {profile?.display_name?.slice(0, 2).toUpperCase() ?? '?'}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-bold text-foreground">{profile?.display_name}</p>
+                    <p className="truncate text-[9px] text-muted-foreground uppercase tracking-wider">
+                      @{profile?.username}
+                    </p>
+                  </div>
+                  <button
+                    onClick={handleSignOut}
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                    aria-label={t('logout')}
+                    title={t('logout')}
+                  >
+                    <LogOut className="h-4 w-4" aria-hidden />
+                  </button>
+                </div>
+              </div>
+            </div>
           </aside>
         </div>
       )}
 
-      {/* Main column */}
-      <div className="flex min-h-dvh flex-col lg:ps-72">
-        {/* Top bar */}
-        <header className="sticky top-0 z-30 border-b border-border/50 bg-background/80 backdrop-blur-md">
-          <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-3 px-4 sm:px-6">
-            <button
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-foreground hover:bg-accent/50 lg:hidden"
-              onClick={() => setMenuOpen(true)}
-              aria-label={t('toggleMenu')}
-            >
-              <Menu className="h-5 w-5" aria-hidden />
-            </button>
-            <div className="hidden lg:block">
-              <Logo compact />
-            </div>
-            <div className="ms-auto flex items-center gap-1.5">
-              <button
-                onClick={() => setLang(lang === 'fr' ? 'ar' : 'fr')}
-                className="flex h-10 items-center gap-1.5 rounded-xl px-3 text-sm font-semibold text-foreground hover:bg-accent/50"
-                aria-label={t('language')}
-                title={t('language')}
-              >
-                <span className={cn(lang === 'fr' && 'text-primary')}>FR</span>
-                <span className="text-muted-foreground">/</span>
-                <span className={cn(lang === 'ar' && 'text-primary')}>ع</span>
-              </button>
-              <button
-                onClick={() => setTheme(theme === 'light' ? 'dark' : theme === 'dark' ? 'system' : 'light')}
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-foreground hover:bg-accent/50"
-                aria-label={t('toggleTheme')}
-                title={`${t('theme')} : ${t(theme as 'light' | 'dark' | 'system')}`}
-              >
-                {themeIcon}
-              </button>
-            </div>
-          </div>
-        </header>
-
-        {/* Content */}
-        <main id="main-content" className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-28 sm:px-6 lg:pb-10">
+      {/* Content */}
+      <div className="flex min-h-dvh flex-col">
+        <main id="main-content" className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8 pb-20">
           {children}
         </main>
 
@@ -244,7 +267,7 @@ export function Layout({ children }: { children: ReactNode }) {
 
         {/* Mobile bottom nav */}
         <nav
-          className="fixed inset-x-0 bottom-0 z-40 border-t border-border/50 bg-background/95 pb-safe backdrop-blur-md lg:hidden"
+          className="fixed inset-x-0 bottom-0 z-40 border-t border-border/60 bg-background/95 pb-safe backdrop-blur-md lg:hidden"
           aria-label="Navigation mobile"
         >
           <div className="mx-auto flex max-w-md items-center justify-around px-2">

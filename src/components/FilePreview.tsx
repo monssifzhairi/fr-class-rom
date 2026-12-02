@@ -66,7 +66,7 @@ export function FilePreview({ file }: { file: SubmissionFile }) {
       <div className="flex items-center gap-3 border-b border-border bg-secondary px-4 py-3">
         <FileIcon extension={ext} mimeType={file.mime_type} size="sm" />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-bold text-foreground" dir="auto">
+          <p className="truncate text-sm font-bold text-foreground">
             {file.file_name}
           </p>
           <p className="text-xs text-muted-foreground">
@@ -102,7 +102,7 @@ export function FilePreview({ file }: { file: SubmissionFile }) {
         ) : isText && textContent !== null ? (
           <pre
             className="max-h-80 overflow-auto whitespace-pre-wrap px-4 py-3 text-sm text-muted-foreground"
-            dir="auto"
+           
           >
             {textContent}
           </pre>

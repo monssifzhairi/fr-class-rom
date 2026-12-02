@@ -159,7 +159,7 @@ export function StudentDashboard() {
               {t('dashboard')}
             </p>
             <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">
-              {t('welcome')}, <span dir="auto">{profile?.display_name}</span>
+              {t('welcome')}, <span>{profile?.display_name}</span>
             </h1>
           </div>
           <div className="flex items-center gap-2">
@@ -220,16 +220,16 @@ export function StudentDashboard() {
                   <div className="grid grid-cols-2 gap-0 px-4 py-4 sm:grid-cols-4 sm:px-6">
                     <div className="min-w-0">
                       <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{t('topic')}</p>
-                      <h3 className="mt-0.5 font-display text-base font-bold text-foreground tracking-tight" dir="auto">{row.assignment.title}</h3>
+                      <h3 className="mt-0.5 font-display text-base font-bold text-foreground tracking-tight">{row.assignment.title}</h3>
                       {row.assignment.description && (
-                        <p className="mt-1 text-[11px] text-muted-foreground line-clamp-2" dir="auto">{row.assignment.description}</p>
+                        <p className="mt-1 text-[11px] text-muted-foreground line-clamp-2">{row.assignment.description}</p>
                       )}
                     </div>
                     <div className="flex items-end justify-end gap-2">
                       <StatusPill status={status.tone === 'destructive' ? 'late' : status.tone === 'primary' ? 'reviewed' : 'submitted'} labelOverride={status.label} />
                     </div>
                     <div className="flex flex-col items-end gap-1">
-                      <p className="text-[11px] font-bold text-foreground" dir="auto">{formatDate(row.assignment.deadline, true)}</p>
+                      <p className="text-[11px] font-bold text-foreground">{formatDate(row.assignment.deadline, true)}</p>
                       <span className={cn('text-[10px] font-medium', closed ? 'text-destructive' : 'text-muted-foreground')}>
                         {closed ? t('closed') : timeUntil(row.assignment.deadline)}
                       </span>
@@ -251,7 +251,7 @@ export function StudentDashboard() {
                         <div key={file.id} className="flex items-center gap-3">
                           <FileIcon extension={file.file_extension} mimeType={file.mime_type} size="sm" />
                           <div className="min-w-0 flex-1">
-                            <p className="truncate text-sm font-semibold text-foreground" dir="auto">{file.file_name}</p>
+                            <p className="truncate text-sm font-semibold text-foreground">{file.file_name}</p>
                             <p className="text-[10px] text-muted-foreground">{formatBytes(file.file_size)}</p>
                           </div>
                           <button onClick={() => setPreviewFile(file)} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-accent/50" aria-label={`${t('preview')} ${file.file_name}`}>
@@ -275,7 +275,7 @@ export function StudentDashboard() {
                         )}
                       </div>
                       {row.feedback.comment && (
-                        <p className="mt-1 text-sm text-foreground" dir="auto">{row.feedback.comment}</p>
+                        <p className="mt-1 text-sm text-foreground">{row.feedback.comment}</p>
                       )}
                     </div>
                   )}
@@ -318,7 +318,7 @@ export function StudentDashboard() {
               <div key={row.assignment.id} className="flex items-center gap-3 px-4 py-3">
                 <FileIcon extension={row.files[0]?.file_extension} mimeType={row.files[0]?.mime_type} size="sm" />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-semibold text-foreground" dir="auto">{row.assignment.title}</p>
+                  <p className="truncate font-semibold text-foreground">{row.assignment.title}</p>
                   <p className="text-[10px] text-muted-foreground">{row.files.length} {t('filesLower')} · {formatDate(row.submission?.submitted_at, true)}</p>
                 </div>
                 {row.submission?.grade !== null && row.submission?.grade !== undefined && (

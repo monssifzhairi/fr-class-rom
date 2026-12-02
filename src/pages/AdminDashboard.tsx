@@ -151,7 +151,7 @@ export function AdminDashboard() {
                     <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
                       {log.action}
                     </p>
-                    <p className="truncate text-sm font-semibold text-foreground" dir="auto">
+                    <p className="truncate text-sm font-semibold text-foreground">
                       {log.target_type ?? ''}{log.target_id ? ` · ${log.target_id.slice(0, 8)}…` : ''}
                     </p>
                   </div>

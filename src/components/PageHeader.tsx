@@ -1,5 +1,5 @@
 import { type ReactNode } from 'react';
-import { ArrowLeft, ChevronLeft } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
@@ -24,7 +24,7 @@ export function PageHeader({
   backLink,
   className,
 }: PageHeaderProps) {
-  const { t, dir } = useLanguage();
+  const { t } = useLanguage();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -52,7 +52,7 @@ export function PageHeader({
             className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground hover:text-primary transition-colors"
             aria-label={t('back')}
           >
-            {dir === 'rtl' ? <ChevronLeft className="h-3.5 w-3.5" aria-hidden /> : <ArrowLeft className="h-3.5 w-3.5" aria-hidden />}
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
             {t('back')}
           </button>
         )}

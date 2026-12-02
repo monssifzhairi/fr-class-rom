@@ -62,7 +62,7 @@ export function FileSpine({ items, className }: FileSpineProps) {
             )}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold text-foreground" dir="auto">
+            <p className="truncate text-sm font-semibold text-foreground">
               {item.name}
             </p>
             <p className="text-[10px] text-muted-foreground tabular-nums">

@@ -150,13 +150,13 @@ export function Assignments() {
                           </>
                         )}
                       </div>
-                      <h3 className="mt-2 font-display text-lg font-bold text-foreground tracking-tight" dir="auto">{a.title}</h3>
+                      <h3 className="mt-2 font-display text-lg font-bold text-foreground tracking-tight">{a.title}</h3>
                       {a.description && (
-                        <p className="mt-1 text-[11px] text-muted-foreground line-clamp-2" dir="auto">{a.description}</p>
+                        <p className="mt-1 text-[11px] text-muted-foreground line-clamp-2">{a.description}</p>
                       )}
                     </div>
                     <div className="flex flex-col items-end gap-1">
-                      <p className="text-[11px] font-bold text-foreground" dir="auto">{formatDate(a.deadline, true)}</p>
+                      <p className="text-[11px] font-bold text-foreground">{formatDate(a.deadline, true)}</p>
                       <span className={cn('text-[10px] font-medium', closed ? 'text-destructive' : 'text-muted-foreground')}>
                         {closed ? t('closed') : timeUntil(a.deadline)}
                       </span>

@@ -6,6 +6,7 @@ import { LanguageProvider } from './contexts/LanguageContext';
 import { ProtectedRoute, PublicRoute, RoleGuard } from './components/ProtectedRoute';
 import { LoadingState, EmptyState, Button } from './components/ui';
 import { MonssifIntro } from './components/MonssifIntro';
+import { PageTransition } from './components/PageTransition';
 import { Login } from './pages/Login';
 import { ForceChangePassword } from './pages/ForceChangePassword';
 import { StudentDashboard } from './pages/StudentDashboard';
@@ -85,33 +86,35 @@ function AppInner() {
       />
 
       {!showIntro && (
-        <Routes>
-          <Route
-            path="/login"
-            element={
-              <PublicRoute>
-                <Login />
-              </PublicRoute>
-            }
-          />
-          <Route path="/change-password" element={<ForceChangeGuard />} />
-          <Route element={<ProtectedRoute />}>
-            <Route path="/" element={<Navigate to="/dashboard" replace />} />
-            <Route path="/dashboard" element={<DashboardRouter />} />
-            <Route path="/assignments" element={<Assignments />} />
-            <Route path="/assignments/:id" element={<AssignmentDetail />} />
-            <Route element={<RoleGuard roles={['admin', 'teacher']} />}>
-              <Route path="/submissions" element={<Submissions />} />
+        <PageTransition>
+          <Routes>
+            <Route
+              path="/login"
+              element={
+                <PublicRoute>
+                  <Login />
+                </PublicRoute>
+              }
+            />
+            <Route path="/change-password" element={<ForceChangeGuard />} />
+            <Route element={<ProtectedRoute />}>
+              <Route path="/" element={<Navigate to="/dashboard" replace />} />
+              <Route path="/dashboard" element={<DashboardRouter />} />
+              <Route path="/assignments" element={<Assignments />} />
+              <Route path="/assignments/:id" element={<AssignmentDetail />} />
+              <Route element={<RoleGuard roles={['admin', 'teacher']} />}>
+                <Route path="/submissions" element={<Submissions />} />
+              </Route>
+              <Route element={<RoleGuard roles={['admin']} />}>
+                <Route path="/users" element={<Users />} />
+                <Route path="/classes" element={<Classes />} />
+                <Route path="/audit" element={<Audit />} />
+              </Route>
+              <Route path="/settings" element={<Settings />} />
+              <Route path="*" element={<NotFound />} />
             </Route>
-            <Route element={<RoleGuard roles={['admin']} />}>
-              <Route path="/users" element={<Users />} />
-              <Route path="/classes" element={<Classes />} />
-              <Route path="/audit" element={<Audit />} />
-            </Route>
-            <Route path="/settings" element={<Settings />} />
-            <Route path="*" element={<NotFound />} />
-          </Route>
-        </Routes>
+          </Routes>
+        </PageTransition>
       )}
     </div>
   );

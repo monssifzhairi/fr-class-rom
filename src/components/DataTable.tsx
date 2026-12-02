@@ -188,7 +188,6 @@ export function DataTable<T>({
                             typeof value === 'number' ? 'tabular-nums' : '',
                             'text-foreground',
                           )}
-                          dir="auto"
                         >
                           {value != null ? String(value) : '—'}
                         </span>

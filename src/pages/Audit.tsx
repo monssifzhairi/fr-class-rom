@@ -77,7 +77,7 @@ export function Audit() {
                         {formatDate(log.created_at, true)}
                       </td>
                       <td className="px-4 py-3"><Badge className="bg-secondary text-secondary-foreground border border-border">{log.action}</Badge></td>
-                      <td className="px-4 py-3 font-semibold text-foreground" dir="auto">{actorName(log.actor_id)}</td>
+                      <td className="px-4 py-3 font-semibold text-foreground">{actorName(log.actor_id)}</td>
                       <td className="max-w-md truncate px-4 py-3 text-[10px] text-muted-foreground">
                         {log.target_type ?? ''} {log.target_id ?? ''} · {JSON.stringify(log.details)}
                       </td>
@@ -95,7 +95,7 @@ export function Audit() {
                   <Badge className="bg-secondary text-secondary-foreground border border-border">{log.action}</Badge>
                   <span className="text-[10px] text-muted-foreground">{formatDate(log.created_at, true)}</span>
                 </div>
-                <p className="mt-2 text-sm font-semibold text-foreground" dir="auto">{actorName(log.actor_id)}</p>
+                <p className="mt-2 text-sm font-semibold text-foreground">{actorName(log.actor_id)}</p>
                 <p className="mt-1 truncate text-[10px] text-muted-foreground">
                   {log.target_type ?? ''} {log.target_id ?? ''} · {JSON.stringify(log.details)}
                 </p>

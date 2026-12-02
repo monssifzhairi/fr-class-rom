@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { User, Lock, Eye, EyeOff, AlertCircle, Sun, Moon } from 'lucide-react';
+import { User, Lock, Eye, EyeOff, AlertCircle, Sun, MonitorSmartphone } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useTheme } from '../contexts/ThemeContext';
@@ -9,7 +9,7 @@ import { isSupabaseConfigured } from '@/lib/supabase';
 
 export function Login() {
   const { signIn } = useAuth();
-  const { lang, setLang, t } = useLanguage();
+  const { t } = useLanguage();
   const { theme, setTheme } = useTheme();
   const navigate = useNavigate();
   const [username, setUsername] = useState('');
@@ -35,6 +35,13 @@ export function Login() {
     }
     navigate('/dashboard', { replace: true });
   };
+
+  const themeIcon =
+    theme === 'system' ? (
+      <MonitorSmartphone className="h-5 w-5" aria-hidden />
+    ) : (
+      <Sun className="h-5 w-5" aria-hidden />
+    );
 
   return (
     <div className="cinematic-bg min-h-dvh text-foreground">
@@ -130,23 +137,15 @@ export function Login() {
           </form>
         </div>
 
-        {/* Top-right controls */}
+        {/* Controls — theme only, no language */}
         <div className="absolute top-4 right-4 flex items-center gap-1.5">
           <button
-            onClick={() => setLang(lang === 'fr' ? 'ar' : 'fr')}
-            className="flex h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold text-foreground hover:bg-accent/50"
-            aria-label={t('language')}
-          >
-            <span className={lang === 'fr' ? 'text-primary' : ''}>FR</span>
-            <span className="text-muted-foreground">/</span>
-            <span className={lang === 'ar' ? 'text-primary' : ''}>ع</span>
-          </button>
-          <button
-            onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-foreground hover:bg-accent/50"
+            onClick={() => setTheme(theme === 'light' ? 'dark' : theme === 'dark' ? 'system' : 'light')}
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-foreground hover:bg-accent/50"
             aria-label={t('toggleTheme')}
+            title={`${t('theme')} : ${t(theme as 'light' | 'dark' | 'system')}`}
           >
-            {theme === 'dark' ? <Sun className="h-5 w-5" aria-hidden /> : <Moon className="h-5 w-5" aria-hidden />}
+            {themeIcon}
           </button>
         </div>
 

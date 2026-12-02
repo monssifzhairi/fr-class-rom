@@ -170,7 +170,7 @@ export function AssignmentDetail() {
         <h1 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
           {assignment.title}
         </h1>
-        <p className="mt-1 text-sm text-muted-foreground" dir="auto">
+        <p className="mt-1 text-sm text-muted-foreground">
           {assignment.description ?? t('noFile')}
         </p>
       </div>

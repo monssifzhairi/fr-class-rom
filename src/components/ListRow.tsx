@@ -1,5 +1,4 @@
 import { type ReactNode } from 'react';
-import { useLanguage } from '@/contexts/LanguageContext';
 import { cn } from '@/lib/utils';
 
 interface ListRowProps {
@@ -28,8 +27,6 @@ export function ListRow({
   className,
   onClick,
 }: ListRowProps) {
-  const { dir } = useLanguage();
-
   return (
     <div
       className={cn(
@@ -46,12 +43,12 @@ export function ListRow({
       )}
       <div className="min-w-0 flex-1">
         {title && (
-          <p className={cn('text-sm font-semibold text-foreground truncate', dir === 'rtl' ? 'text-end' : '')} dir="auto">
+          <p className="text-sm font-semibold text-foreground truncate">
             {title}
           </p>
         )}
         {description && (
-          <p className="text-[10px] text-muted-foreground truncate" dir="auto">
+          <p className="text-[10px] text-muted-foreground truncate">
             {description}
           </p>
         )}

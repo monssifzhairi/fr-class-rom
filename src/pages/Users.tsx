@@ -185,7 +185,7 @@ export function Users() {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <div className="relative flex-1">
             <Search className="pointer-events-none absolute ps-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('search')} className="ps-10" aria-label={t('search')} dir="ltr" />
+            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('search')} className="ps-10" aria-label={t('search')} />
           </div>
           <Select label={t('role')} value={roleFilter} onChange={(e) => setRoleFilter(e.target.value)} className="sm:w-48" aria-label={t('role')}>
             <option value="all">{t('all')}</option>
@@ -241,7 +241,7 @@ export function Users() {
                     {u.display_name.slice(0, 2).toUpperCase()}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate font-bold text-foreground" dir="auto">{u.display_name}</p>
+                    <p className="truncate font-bold text-foreground">{u.display_name}</p>
                     <p className="text-[10px] text-muted-foreground">@{u.username}</p>
                     <div className="mt-1.5 flex flex-wrap gap-1.5">
                       <Badge className="bg-secondary text-secondary-foreground border border-border">{t(u.role as UserRole)}</Badge>
@@ -330,7 +330,7 @@ export function Users() {
             <ul className="flex flex-col gap-2">
               {credentials.map((c) => (
                 <li key={c.username} className="rounded-xl border border-border p-3">
-                  <p className="font-bold text-foreground" dir="auto">
+                  <p className="font-bold text-foreground">
                     {c.display_name} <span className="font-normal text-muted-foreground">(@{c.username})</span>
                   </p>
                   <div className="mt-2 flex items-center gap-2">
@@ -382,12 +382,12 @@ function UserRow({
           <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground text-[9px] font-bold">
             {user.display_name.slice(0, 2).toUpperCase()}
           </div>
-          <span className="font-semibold text-foreground" dir="auto">{user.display_name}</span>
+          <span className="font-semibold text-foreground">{user.display_name}</span>
         </div>
       </td>
       <td className="px-4 py-3 text-muted-foreground">@{user.username}</td>
       <td className="px-4 py-3"><Badge className="bg-secondary text-secondary-foreground border border-border">{t(user.role as UserRole)}</Badge></td>
-      <td className="px-4 py-3 text-muted-foreground" dir="auto">{classLabel}</td>
+      <td className="px-4 py-3 text-muted-foreground">{classLabel}</td>
       <td className="px-4 py-3"><Badge className="bg-secondary text-secondary-foreground border border-border">{user.is_active ? t('active') : t('inactive')}</Badge></td>
       <td className="px-4 py-3">
         <UserActions
@@ -610,7 +610,7 @@ function BulkImportForm({
         onChange={(e) => setText(e.target.value)}
         placeholder={'eleve.dupont, Dupont Sara\neleve.martin, Martin Lina'}
         rows={6}
-        dir="ltr"
+       
       />
       <Select label={t('class')} value={classId} onChange={(e) => setClassId(e.target.value)}>
         <option value="">—</option>

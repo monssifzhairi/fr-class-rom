@@ -44,7 +44,7 @@ const THEME_MODES: { value: Theme; label: string; icon: React.ReactNode }[] = [
 export function Settings() {
   const { profile, changePassword, refreshProfile } = useAuth();
   const { colorIdentity, theme, setTheme, setColorIdentity } = useTheme();
-  const { lang, setLang, t } = useLanguage();
+  const { t } = useLanguage();
   const { toasts, push } = useToasts();
 
   const [displayName, setDisplayName] = useState(profile?.display_name ?? '');
@@ -124,7 +124,7 @@ export function Settings() {
                 {(profile?.display_name ?? '?').slice(0, 2).toUpperCase()}
               </div>
               <div className="min-w-0">
-                <p className="font-display text-base font-bold text-foreground tracking-tight" dir="auto">{profile?.display_name}</p>
+                <p className="font-display text-base font-bold text-foreground tracking-tight">{profile?.display_name}</p>
                 <p className="text-[11px] text-muted-foreground uppercase tracking-wider">
                   @{profile?.username} · {t(profile?.role as 'admin' | 'teacher' | 'student')}
                 </p>
@@ -243,38 +243,6 @@ export function Settings() {
                   </button>
                 ))}
               </div>
-            </div>
-            <div className="col-span-2">
-              <p className="mb-2 text-sm font-semibold text-foreground">{t('language')}</p>
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  onClick={() => setLang('fr')}
-                  aria-pressed={lang === 'fr'}
-                  className={cn(
-                    'rounded-xl border-2 px-3 py-2.5 text-xs font-semibold transition-colors',
-                    lang === 'fr'
-                      ? 'border-primary bg-primary/10 text-primary'
-                      : 'border-border text-muted-foreground hover:bg-accent/50',
-                  )}
-                >
-                  Français
-                </button>
-                <button
-                  onClick={() => setLang('ar')}
-                  aria-pressed={lang === 'ar'}
-                  className={cn(
-                    'rounded-xl border-2 px-3 py-2.5 text-xs font-semibold transition-colors',
-                    lang === 'ar'
-                      ? 'border-primary bg-primary/10 text-primary'
-                      : 'border-border text-muted-foreground hover:bg-accent/50',
-                  )}
-                >
-                  العربية
-                </button>
-              </div>
-              <p className="mt-2 text-[10px] text-muted-foreground">
-                {lang === 'ar' ? 'سيتم التبديل إلى الاتجاه من اليمين إلى اليسار (RTL).' : 'L’interface passera en RTL pour l’arabe.'}
-              </p>
             </div>
           </div>
         </Card>

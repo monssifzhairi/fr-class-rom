@@ -74,7 +74,7 @@ export function TeacherDashboard() {
               {t('dashboard')}
             </p>
             <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">
-              {t('welcome')}, <span dir="auto">{profile?.display_name}</span>
+              {t('welcome')}, <span>{profile?.display_name}</span>
             </h1>
           </div>
           <div className="flex items-center gap-2">
@@ -123,10 +123,10 @@ export function TeacherDashboard() {
                     {studentName(s.student_id).slice(0, 2).toUpperCase()}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-foreground" dir="auto">
+                    <p className="truncate text-sm font-semibold text-foreground">
                       {studentName(s.student_id)}
                     </p>
-                    <p className="truncate text-[10px] text-muted-foreground" dir="auto">
+                    <p className="truncate text-[10px] text-muted-foreground">
                       {assignmentTitle(s.assignment_id)}
                     </p>
                   </div>
@@ -168,7 +168,7 @@ export function TeacherDashboard() {
                       <FileText className="h-4 w-4" aria-hidden />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-semibold text-foreground" dir="auto">
+                      <p className="truncate text-sm font-semibold text-foreground">
                         {a.title}
                       </p>
                       <p className="text-[10px] text-muted-foreground">

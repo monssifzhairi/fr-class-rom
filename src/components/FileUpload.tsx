@@ -153,7 +153,7 @@ export function FileUpload({
             >
               <FileIcon extension={getFileExtension(item.file.name)} mimeType={item.file.type} size="sm" />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold text-foreground" dir="auto">
+                <p className="truncate text-sm font-semibold text-foreground">
                   {item.file.name}
                 </p>
                 <p className="text-xs text-muted-foreground">{formatBytes(item.file.size)}</p>
