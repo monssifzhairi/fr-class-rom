@@ -27,4 +27,4 @@ Date : 2 décembre 2026 · Branche : `arena/0be8e37e-fr-class-rom` (base `b802e0
 - **Aucun navigateur réel n'est disponible dans cet environnement** : pas de test Playwright ni de vérification visuelle aux largeurs 320–430 px, tablette et bureau. Les correctifs responsive sont revus par le code uniquement.
 - **Réseau local vers Supabase bloqué** (échec TLS depuis le sandbox) : les flux authentifiés de bout en bout (connexion, création d'utilisateur via l'Edge Function déployée, upload/download réels) n'ont pas pu être exercés depuis ici. L'Edge Function modifiée n'est **pas déployée**.
 - La vérification RLS par rôle a été faite côté base via le connecteur Supabase (contexte élève : seules ses données visibles).
-- Déploiement Vercel : voir le résumé de session ; à défaut d'URL Preview confirmée, ne pas considérer l'application comme déployée.
+- Déploiement Vercel Preview (branche, commit `802a330`) : état **READY** — https://monssif-classroom-git-arena-0be8e37e-fr-class-rom-monssif1.vercel.app (déploiement `dpl_stjkQG4o5iZaJq3vw8dm3VLfzB6J`). Aucun déploiement production n'a été fait.
