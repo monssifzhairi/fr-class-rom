@@ -1,0 +1,31 @@
+=== Extraction clé anon (publique, bundle production) ===
+ANON_OK
+=== Login compte test ===
+LOGIN_FAILED
+=== Création soumission de test ===
+SUBMISSION=
+=== Uploads (même requête que l'app) ===
+150KB (153600 octets) -> HTTP=400 TIME=0.287247s SIZE_UP=153600 BODY: {"statusCode":"403","error":"Unauthorized","message":"Invalid Compact JWS","code":"AccessDenied"}
+--- insertion submission_files 150KB ---
+150KB INSERT -> HTTP=401 BODY: {"code":"PGRST301","details":null,"hint":null,"message":"Empty JWT is sent in Authorization header"}
+--- URL signée + lecture 150KB ---
+SIGNED_URL_FAILED
+1MB (1048576 octets) -> HTTP=400 TIME=0.624605s SIZE_UP=1048576 BODY: {"statusCode":"403","error":"Unauthorized","message":"Invalid Compact JWS","code":"AccessDenied"}
+--- insertion submission_files 1MB ---
+1MB INSERT -> HTTP=401 BODY: {"code":"PGRST301","details":null,"hint":null,"message":"Empty JWT is sent in Authorization header"}
+--- URL signée + lecture 1MB ---
+SIGNED_URL_FAILED
+5MB (5242880 octets) -> HTTP=400 TIME=0.761378s SIZE_UP=5242880 BODY: {"statusCode":"403","error":"Unauthorized","message":"Invalid Compact JWS","code":"AccessDenied"}
+--- insertion submission_files 5MB ---
+5MB INSERT -> HTTP=401 BODY: {"code":"PGRST301","details":null,"hint":null,"message":"Empty JWT is sent in Authorization header"}
+--- URL signée + lecture 5MB ---
+SIGNED_URL_FAILED
+20MB (20971520 octets) -> HTTP=400 TIME=0.430171s SIZE_UP=20971520 BODY: {"statusCode":"403","error":"Unauthorized","message":"Invalid Compact JWS","code":"AccessDenied"}
+--- insertion submission_files 20MB ---
+20MB INSERT -> HTTP=401 BODY: {"code":"PGRST301","details":null,"hint":null,"message":"Empty JWT is sent in Authorization header"}
+--- URL signée + lecture 20MB ---
+SIGNED_URL_FAILED
+=== Nettoyage objets créés ===
+DELETE_OBJECTS HTTP=400
+{"statusCode":"400","error":"Error","message":"body must have required property 'prefixes'","code":"InvalidRequest"}
+DELETE_SUBMISSION HTTP=401
