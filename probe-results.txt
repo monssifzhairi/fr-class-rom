@@ -1,0 +1,93 @@
+=== OPTIONS preflight (Origin: https://monssif-classroom-git-arena-0be8e37e-fr-class-rom-monssif1.vercel.app) ===
+HTTP/2 503 
+date: Wed, 02 Dec 2026 20:42:47 GMT
+content-type: application/json
+cf-ray: a63d28fdbb715a4c-SEA
+cf-cache-status: DYNAMIC
+access-control-allow-origin: *
+set-cookie: __cf_bm=b4WgNdk0kThRfWTF6z99sRZg66c.cW211EdUeHK7Eo4-1796244167.319284-1.0.1.1-4a5ZGYU_zBLw.IPxF0GNO5YsmPLhIEbUxkMB7lSusUzWsHTtAML5N9e99t9PV_mingf4w7gr7UHlTeugJD8mheWQBbKHoih8rN9PY9uUnpgsUbMj3OG4mL9B4_4jOt64; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=supabase.co; Expires=Wed, 02 Dec 2026 21:12:47 GMT
+server: cloudflare
+vary: Accept-Encoding
+access-control-allow-headers: authorization, x-client-info, apikey
+access-control-expose-headers: sb-error-code
+sb-error-code: BOOT_ERROR
+sb-gateway-version: 1
+sb-project-ref: fkqvcrrhfffhizsvmlex
+sb-request-id: 01a2387e-daaa-783f-ac91-e2c4ac9704f5
+x-envoy-upstream-service-time: 324
+x-sb-edge-region: us-west-2
+x-served-by: supabase-edge-runtime
+strict-transport-security: max-age=31536000; includeSubDomains; preload
+alt-svc: h3=":443"; ma=86400
+
+{"code":"BOOT_ERROR","message":"Function failed to start (please check logs)"}
+=== POST sans Authorization ===
+HTTP/2 401 
+date: Wed, 02 Dec 2026 20:42:47 GMT
+content-type: application/json
+cf-ray: a63d2900a9dec4cb-SEA
+cf-cache-status: DYNAMIC
+access-control-allow-origin: *
+set-cookie: __cf_bm=7r_icM18uE9AJbAeiTus_yjQqKTEidznd3qJG69m1Eo-1796244167.785027-1.0.1.1-q_ULnXl29uZA75.Lxydy60z3ssOTU5he5pyTtYfvXYfQt2AqeTmEsz2scVRyeDBH7Vb77pIUsjD7A1TCH5EdrLZdS1vtBj6a5iuZ5VTe3OBdTn8lsu8Q1TmcMz8Hgr3U; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=supabase.co; Expires=Wed, 02 Dec 2026 21:12:47 GMT
+server: cloudflare
+vary: Accept-Encoding
+access-control-allow-headers: authorization, x-client-info, apikey
+access-control-expose-headers: sb-error-code
+sb-error-code: UNAUTHORIZED_NO_AUTH_HEADER
+sb-gateway-version: 1
+sb-project-ref: fkqvcrrhfffhizsvmlex
+sb-request-id: 01a2387e-dc71-727e-a2e3-cf675bfd4b69
+x-envoy-upstream-service-time: 4
+x-sb-edge-region: us-west-2
+x-served-by: supabase-edge-runtime
+strict-transport-security: max-age=31536000; includeSubDomains; preload
+alt-svc: h3=":443"; ma=86400
+
+{"code":"UNAUTHORIZED_NO_AUTH_HEADER","message":"Missing authorization header"}
+=== GET sans Authorization ===
+HTTP/2 401 
+date: Wed, 02 Dec 2026 20:42:47 GMT
+content-type: application/json
+cf-ray: a63d290118565356-SEA
+cf-cache-status: DYNAMIC
+access-control-allow-origin: *
+set-cookie: __cf_bm=An__aMZCBf8EdL8fjGPCPrx.MxHhk3FX_2Y0LbFvqoA-1796244167.855411-1.0.1.1-uyYzK3w54ZRM9j1RzSwkI8Vg9gDTlDMajCW2msWT5mrjsU1zkYPaGbh46Wv3.mo3qE2VS8SkQLpMRznYdtDj5zO8PG9Tngw3LUdbfzm8ARvMdhwd19TSv59jZE6h8qkE; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=supabase.co; Expires=Wed, 02 Dec 2026 21:12:47 GMT
+server: cloudflare
+vary: Accept-Encoding
+x-content-type-options: nosniff
+access-control-allow-headers: authorization, x-client-info, apikey
+access-control-expose-headers: sb-error-code
+sb-error-code: UNAUTHORIZED_NO_AUTH_HEADER
+sb-gateway-version: 1
+sb-project-ref: fkqvcrrhfffhizsvmlex
+sb-request-id: 01a2387e-dcb7-7962-9431-c76ca1f1688e
+x-envoy-upstream-service-time: 2
+x-sb-edge-region: us-west-2
+x-served-by: supabase-edge-runtime
+strict-transport-security: max-age=31536000; includeSubDomains; preload
+alt-svc: h3=":443"; ma=86400
+
+{"code":"UNAUTHORIZED_NO_AUTH_HEADER","message":"Missing authorization header"}
+=== OPTIONS origine production ===
+HTTP/2 503 
+date: Wed, 02 Dec 2026 20:42:47 GMT
+content-type: application/json
+cf-ray: a63d29019cb2ebcf-SEA
+cf-cache-status: DYNAMIC
+access-control-allow-origin: *
+set-cookie: __cf_bm=Q9qHslSVFjnw2MbwzCIBN8AgpSpdgHIie1CxR0uSqsI-1796244167.9385314-1.0.1.1-P_1eCaVVAgQDoYKD2CIPGNtFp3MPauxMgepU7_SX9jOyVsRkVnphEBEVhQGP6nfjL8DvlX2IbSVww9EiLdqjHlVcXHrtKqZFLDkiS14SsIR81a80bDkfs0.p55NmhYEg; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=supabase.co; Expires=Wed, 02 Dec 2026 21:12:47 GMT
+server: cloudflare
+vary: Accept-Encoding
+access-control-allow-headers: authorization, x-client-info, apikey
+access-control-expose-headers: sb-error-code
+sb-error-code: BOOT_ERROR
+sb-gateway-version: 1
+sb-project-ref: fkqvcrrhfffhizsvmlex
+sb-request-id: 01a2387e-dd0a-774a-a3a5-1dd01a203703
+x-envoy-upstream-service-time: 9
+x-sb-edge-region: us-west-2
+x-served-by: supabase-edge-runtime
+strict-transport-security: max-age=31536000; includeSubDomains; preload
+alt-svc: h3=":443"; ma=86400
+
+{"code":"BOOT_ERROR","message":"Function failed to start (please check logs)"}
