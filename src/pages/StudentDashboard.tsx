@@ -16,8 +16,6 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import {
   Button,
-  Card,
-  CardContent,
   EmptyState,
   ErrorState,
   LoadingState,
@@ -28,6 +26,7 @@ import {
   TallyStrip,
   DeadlineRail,
   StatusPill,
+  PageHeader,
 } from '@/components/ui';
 import { FileUpload } from '@/components/FileUpload';
 import { FilePreview } from '@/components/FilePreview';
@@ -148,27 +147,14 @@ export function StudentDashboard() {
   }));
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
       <Toasts toasts={toasts} />
 
-      {/* Compact page header */}
-      <div className="border-b border-border/60 pb-3 mb-1">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
-          <div className="flex flex-col gap-1">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-              {t('dashboard')}
-            </p>
-            <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">
-              {t('welcome')}, <span>{profile?.display_name}</span>
-            </h1>
-          </div>
-          <div className="flex items-center gap-2">
-            <a href="/dashboard" className="text-sm font-medium text-foreground hover:text-primary transition-colors">
-              {t('goHome')}
-            </a>
-          </div>
-        </div>
-      </div>
+      {/* Page header — editorial */}
+      <PageHeader
+        title={t('dashboard')}
+        subtitle={`${t('welcome')}, ${profile?.display_name}`}
+      />
 
       {/* Tally Strip — compact stat strip */}
       <TallyStrip
@@ -200,15 +186,13 @@ export function StudentDashboard() {
         </div>
 
         {rows.length === 0 ? (
-          <Card className="mt-4">
-            <CardContent className="p-8 text-center">
-              <EmptyState
-                icon={<FileText className="h-6 w-6" aria-hidden />}
-                title={t('noAssignments')}
-                text={t('emptyStateText')}
-              />
-            </CardContent>
-          </Card>
+          <div className="mt-4 rounded-lg border border-border bg-card p-8 text-center">
+            <EmptyState
+              icon={<FileText className="h-6 w-6" aria-hidden />}
+              title={t('noAssignments')}
+              text={t('emptyStateText')}
+            />
+          </div>
         ) : (
           <div className="mt-4 flex flex-col gap-3">
             {rows.map((row, i) => {
@@ -216,10 +200,17 @@ export function StudentDashboard() {
               const closed = isOverdue(row.assignment.deadline);
               const canUpload = uploadsEnabled && row.assignment.is_active && !closed;
               return (
-                <Card key={row.assignment.id} className="group animate-fade-up overflow-hidden rounded-lg border border-border" style={{ animationDelay: `${i * 30}ms` }}>
+                <div
+                  key={row.assignment.id}
+                  className={cn(
+                    'overflow-hidden rounded-lg border border-border bg-surface transition-colors hover:border-border/80 group animate-slide-up',
+                    i > 0 && 'mt-3',
+                  )}
+                  style={{ animationDelay: `${i * 30}ms` }}
+                >
                   <div className="grid grid-cols-2 gap-0 px-4 py-4 sm:grid-cols-4 sm:px-6">
                     <div className="min-w-0">
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{t('topic')}</p>
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-text-tertiary">{t('topic')}</p>
                       <h3 className="mt-0.5 font-display text-base font-bold text-foreground tracking-tight">{row.assignment.title}</h3>
                       {row.assignment.description && (
                         <p className="mt-1 text-[11px] text-muted-foreground line-clamp-2">{row.assignment.description}</p>
@@ -229,35 +220,35 @@ export function StudentDashboard() {
                       <StatusPill status={status.tone === 'destructive' ? 'late' : status.tone === 'primary' ? 'reviewed' : 'submitted'} labelOverride={status.label} />
                     </div>
                     <div className="flex flex-col items-end gap-1">
-                      <p className="text-[11px] font-bold text-foreground">{formatDate(row.assignment.deadline, true)}</p>
-                      <span className={cn('text-[10px] font-medium', closed ? 'text-destructive' : 'text-muted-foreground')}>
+                      <p className="text-[11px] font-bold text-foreground tabular-nums">{formatDate(row.assignment.deadline, true)}</p>
+                      <span className={cn('text-[10px] font-medium', closed ? 'text-destructive' : 'text-text-tertiary')}>
                         {closed ? t('closed') : timeUntil(row.assignment.deadline)}
                       </span>
                     </div>
                     <div className="flex items-end justify-end gap-2">
                       {canUpload ? (
-                        <Button size="sm" onClick={() => setUploadTarget(row.assignment)} className="px-3">
+                        <Button size="sm" onClick={() => setUploadTarget(row.assignment)} className="px-3 btn-minimal">
                           <UploadCloud className="h-3.5 w-3.5" aria-hidden /> {t('upload')}
                         </Button>
                       ) : (
-                        <p className="text-[10px] text-muted-foreground">{closed ? t('deadlinePassed') : t('uploadDisabled')}</p>
+                        <p className="text-[10px] text-text-tertiary">{closed ? t('deadlinePassed') : t('uploadDisabled')}</p>
                       )}
                     </div>
                   </div>
 
                   {row.files.length > 0 && (
-                    <div className="border-t border-border divide-y divide-border px-4 py-3">
+                    <div className="border-t border-border/60 divide-y divide-border/60 px-4 py-3">
                       {row.files.map((file) => (
                         <div key={file.id} className="flex items-center gap-3">
                           <FileIcon extension={file.file_extension} mimeType={file.mime_type} size="sm" />
                           <div className="min-w-0 flex-1">
                             <p className="truncate text-sm font-semibold text-foreground">{file.file_name}</p>
-                            <p className="text-[10px] text-muted-foreground">{formatBytes(file.file_size)}</p>
+                            <p className="text-[10px] text-text-tertiary">{formatBytes(file.file_size)}</p>
                           </div>
-                          <button onClick={() => setPreviewFile(file)} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-accent/50" aria-label={`${t('preview')} ${file.file_name}`}>
+                          <button onClick={() => setPreviewFile(file)} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-text-secondary hover:bg-surface-alt transition-colors" aria-label={`${t('preview')} ${file.file_name}`}>
                             <Eye className="h-4 w-4" aria-hidden />
                           </button>
-                          <button onClick={() => void handleDownload(file)} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-accent/50" aria-label={`${t('download')} ${file.file_name}`}>
+                          <button onClick={() => void handleDownload(file)} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-text-secondary hover:bg-surface-alt transition-colors" aria-label={`${t('download')} ${file.file_name}`}>
                             <Download className="h-4 w-4" aria-hidden />
                           </button>
                         </div>
@@ -266,12 +257,12 @@ export function StudentDashboard() {
                   )}
 
                   {row.feedback && (
-                    <div className="border-t border-border bg-muted/50 px-4 py-3">
+                    <div className="border-t border-border/60 bg-surface-alt px-4 py-3">
                       <div className="flex items-center gap-1.5">
                         <MessageSquare className="h-3.5 w-3.5 text-primary" aria-hidden />
                         <p className="text-[11px] font-bold text-primary">{t('feedback')}</p>
                         {row.feedback.grade !== null && (
-                          <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold text-primary-foreground">{row.feedback.grade} / 20</span>
+                          <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary-foreground tabular-nums">{row.feedback.grade} / 20</span>
                         )}
                       </div>
                       {row.feedback.comment && (
@@ -279,29 +270,29 @@ export function StudentDashboard() {
                       )}
                     </div>
                   )}
-                  <div className="px-4 py-3 flex items-center justify-between gap-3 border-t border-border">
+                  <div className="px-4 py-3 flex items-center justify-between gap-3 border-t border-border/60">
                     {row.submission ? (
                       canUpload ? (
-                        <Button size="sm" onClick={() => setUploadTarget(row.assignment)}>
+                        <Button size="sm" onClick={() => setUploadTarget(row.assignment)} className="btn-minimal">
                           <RefreshCw className="h-3.5 w-3.5" aria-hidden /> {t('replace')}
                         </Button>
                       ) : (
-                        <p className="text-[10px] text-muted-foreground">{closed ? t('deadlinePassed') : t('uploadDisabled')}</p>
+                        <p className="text-[10px] text-text-tertiary">{closed ? t('deadlinePassed') : t('uploadDisabled')}</p>
                       )
                     ) : canUpload ? (
-                      <Button size="sm" onClick={() => setUploadTarget(row.assignment)}>
+                      <Button size="sm" onClick={() => setUploadTarget(row.assignment)} className="btn-minimal">
                         <UploadCloud className="h-3.5 w-3.5" aria-hidden /> {t('upload')}
                       </Button>
                     ) : (
-                      <p className="text-[10px] text-muted-foreground">{closed ? t('deadlinePassed') : t('uploadDisabled')}</p>
+                      <p className="text-[10px] text-text-tertiary">{closed ? t('deadlinePassed') : t('uploadDisabled')}</p>
                     )}
                     {row.submission && (
-                      <span className="flex items-center gap-1 text-[10px] text-muted-foreground">
+                      <span className="flex items-center gap-1 text-[10px] text-text-tertiary">
                         <Clock3 className="h-3 w-3" aria-hidden /> {t('submittedOn')} {formatDate(row.submission.submitted_at, true)}
                       </span>
                     )}
                   </div>
-                </Card>
+                </div>
               );
             })}
           </div>
@@ -313,21 +304,21 @@ export function StudentDashboard() {
           <div className="flex items-center gap-2">
             <SectionHeader title={t('history')} />
           </div>
-          <Card className="mt-4 divide-y divide-border">
+          <div className="mt-4 rounded-lg border border-border bg-surface divide-y divide-border/60">
             {rows.filter((r) => r.submission).map((row) => (
-              <div key={row.assignment.id} className="flex items-center gap-3 px-4 py-3">
+              <div key={row.assignment.id} className="flex items-center gap-3 px-4 py-3 hover:bg-surface-alt transition-colors">
                 <FileIcon extension={row.files[0]?.file_extension} mimeType={row.files[0]?.mime_type} size="sm" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold text-foreground">{row.assignment.title}</p>
-                  <p className="text-[10px] text-muted-foreground">{row.files.length} {t('filesLower')} · {formatDate(row.submission?.submitted_at, true)}</p>
+                  <p className="text-[10px] text-text-tertiary">{row.files.length} {t('filesLower')} · {formatDate(row.submission?.submitted_at, true)}</p>
                 </div>
                 {row.submission?.grade !== null && row.submission?.grade !== undefined && (
-                  <span className="rounded-full bg-warning/10 px-2 py-0.5 text-[10px] font-bold text-warning-foreground">{row.submission.grade} / 20</span>
+                  <span className="rounded-full bg-success/10 px-2 py-0.5 text-[10px] font-bold text-success tabular-nums">{row.submission.grade} / 20</span>
                 )}
                 <StatusPill status={row.submission!.status as 'submitted' | 'reviewed' | 'late'} />
               </div>
             ))}
-          </Card>
+          </div>
         </section>
       )}
 

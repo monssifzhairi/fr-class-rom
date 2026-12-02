@@ -2,7 +2,17 @@ import { Link } from 'react-router-dom';
 import { FileText, ClipboardCheck, AlertTriangle, Users, Clock3, CheckCircle2 } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useDemoAuth } from '@/contexts/DemoAuthContext';
-import { Button, EmptyState, SectionHeader, Chevron, TallyStrip, StatusPill, useToasts, Toasts } from '@/components/ui';
+import {
+  Button,
+  EmptyState,
+  SectionHeader,
+  Chevron,
+  TallyStrip,
+  StatusPill,
+  useToasts,
+  Toasts,
+  PageHeader,
+} from '@/components/ui';
 import { formatDate, isOverdue } from '@/lib/constants';
 
 interface DemoStudent {
@@ -75,27 +85,21 @@ export function DemoTeacher() {
   };
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
       <Toasts toasts={toasts} />
 
-      {/* Page header */}
-      <div className="border-b border-border/60 pb-3 mb-1">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
-          <div className="flex flex-col gap-1">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-              {t('dashboard')}
-            </p>
-            <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">
-              {t('welcome')}, {profile?.display_name}
-            </h1>
-          </div>
-          <div className="flex items-center gap-2">
-            <Link to="/demo" className="text-sm font-medium text-foreground hover:text-primary transition-colors">
+      {/* Page header — editorial */}
+      <PageHeader
+        title={t('dashboard')}
+        subtitle={`${t('welcome')}, ${profile?.display_name}`}
+        action={
+          <Link to="/demo">
+            <Button variant="ghost" size="sm" className="btn-minimal">
               ← {t('goHome')}
-            </Link>
-          </div>
-        </div>
-      </div>
+            </Button>
+          </Link>
+        }
+      />
 
       {/* Tally Strip */}
       <TallyStrip
@@ -112,35 +116,35 @@ export function DemoTeacher() {
         <section className="lg:col-span-2">
           <div className="flex items-center justify-between gap-2 border-b border-border/60 pb-2 mb-3">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-text-tertiary">
                 {t('recentActivity')}
               </p>
             </div>
             <Link to="/demo/submissions" onClick={(e) => { e.preventDefault(); push('Simule la navigation vers les soumissions.', 'info'); }}>
-              <Button variant="ghost" size="sm">
+              <Button variant="ghost" size="sm" className="btn-minimal">
                 {t('viewDetails')} <Chevron direction="right" />
               </Button>
             </Link>
           </div>
 
           {recent.length === 0 ? (
-            <div className="rounded-lg border border-border/60 bg-secondary/40 p-4 text-center">
+            <div className="rounded-lg border border-border/60 bg-surface p-4 text-center">
               <EmptyState title={t('noSubmissions')} text={t('emptyStateText')} />
             </div>
           ) : (
             <ul className="divide-y divide-border/60">
               {recent.map((s) => (
-                <li key={s.id} className="flex items-center gap-3 px-3 py-3.5">
-                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-secondary text-[9px] font-bold text-muted-foreground">
+                <li key={s.id} className="flex items-center gap-3 px-3 py-3.5 hover:bg-surface-alt transition-colors">
+                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface text-[9px] font-bold text-text-tertiary">
                     {studentName(s.student_id).slice(0, 2).toUpperCase()}
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-foreground">{studentName(s.student_id)}</p>
-                    <p className="truncate text-[10px] text-muted-foreground">{assignmentTitle(s.assignment_id)}</p>
+                    <p className="truncate text-[10px] text-text-tertiary">{assignmentTitle(s.assignment_id)}</p>
                   </div>
                   <div className="flex shrink-0 flex-col items-end gap-1">
                     <StatusPill status={s.status as 'submitted' | 'reviewed' | 'late'} />
-                    <span className="inline-flex items-center gap-1 text-[10px] text-muted-foreground">
+                    <span className="inline-flex items-center gap-1 text-[10px] text-text-tertiary">
                       <Clock3 className="h-3 w-3" aria-hidden /> {formatDate(s.submitted_at, true)}
                     </span>
                   </div>
@@ -155,14 +159,14 @@ export function DemoTeacher() {
           <div className="flex items-center justify-between gap-2 border-b border-border/60 pb-2 mb-3">
             <SectionHeader title={t('assignments')} />
             <Link to="/demo/assignments" onClick={(e) => { e.preventDefault(); push('Simule la navigation vers les exposés.', 'info'); }}>
-              <Button variant="ghost" size="sm">
+              <Button variant="ghost" size="sm" className="btn-minimal">
                 {t('viewDetails')} <Chevron direction="right" />
               </Button>
             </Link>
           </div>
 
           {MOCK_ASSIGNMENTS.length === 0 ? (
-            <div className="rounded-lg border border-border/60 bg-secondary/40 p-4 text-center">
+            <div className="rounded-lg border border-border/60 bg-surface p-4 text-center">
               <EmptyState title={t('noAssignments')} text={t('emptyStateText')} />
             </div>
           ) : (
@@ -171,13 +175,13 @@ export function DemoTeacher() {
                 const count = MOCK_SUBMISSIONS.filter((s) => s.assignment_id === a.id).length;
                 const closed = isOverdue(a.deadline);
                 return (
-                  <li key={a.id} className="flex items-center gap-3 px-3 py-3.5">
+                  <li key={a.id} className="flex items-center gap-3 px-3 py-3.5 hover:bg-surface-alt transition-colors">
                     <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
                       <FileText className="h-4 w-4" aria-hidden />
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold text-foreground">{a.title}</p>
-                      <p className="text-[10px] text-muted-foreground">
+                      <p className="text-[10px] text-text-tertiary tabular-nums">
                         {count}/{MOCK_STUDENTS.length} {t('submittedLower')} · {formatDate(a.deadline, true)}
                       </p>
                     </div>
@@ -191,11 +195,11 @@ export function DemoTeacher() {
       </div>
 
       <div className="flex flex-wrap gap-3">
-        <button onClick={handleReview} className="flex items-center gap-2 rounded-lg border border-border bg-background px-4 py-2 text-sm font-medium text-foreground hover:bg-accent/50 transition-colors">
+        <button onClick={handleReview} className="flex items-center gap-2 rounded-lg border border-border/60 px-4 py-2 text-[10px] font-semibold text-text-tertiary hover:bg-surface-alt hover:text-foreground transition-colors">
           <CheckCircle2 className="h-4 w-4" aria-hidden /> {t('review')}
         </button>
         <Link to="/demo/assignments" onClick={(e) => { e.preventDefault(); push('Simulation — création d\'exposé désactivée en démo.', 'info'); }}>
-          <Button variant="outline">
+          <Button variant="outline" className="btn-minimal">
             <FileText className="h-4 w-4" aria-hidden /> {t('createAssignment')}
           </Button>
         </Link>

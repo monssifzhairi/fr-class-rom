@@ -27,6 +27,7 @@ import {
   Textarea,
   useToasts,
   Toasts,
+  PageHeader,
 } from '@/components/ui';
 import { FilePreview } from '@/components/FilePreview';
 import { FileIcon } from '@/components/FileIcon';
@@ -187,30 +188,26 @@ export function Submissions() {
   if (error) return <ErrorState message={error} onRetry={() => void load()} />;
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
       <Toasts toasts={toasts} />
 
-      <div>
-        <h1 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-          {t('submissions')}
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {filtered.length} {t('totalSubmissionsLower')} · {missingRows.length} {t('missingLower')}
-        </p>
-      </div>
+      {/* Page header — editorial */}
+      <PageHeader
+        title={t('submissions')}
+        subtitle={`${filtered.length} ${t('totalSubmissionsLower')} · ${missingRows.length} ${t('missingLower')}`}
+      />
 
       {/* Filters */}
-      <Card className="p-4">
+      <div className="rounded-lg border border-border bg-surface p-4">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute ps-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+            <Search className="pointer-events-none absolute ps-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-tertiary" aria-hidden />
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={`${t('search')} ${t('byStudent')} / ${t('byTopic')}`}
-              className="ps-10"
+              className="ps-10 input-hair"
               aria-label={t('search')}
-             
             />
           </div>
           <Select
@@ -235,7 +232,7 @@ export function Submissions() {
                   'rounded-full px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider transition-colors border',
                   filter === f
                     ? 'bg-primary text-primary-foreground border-primary'
-                    : 'bg-secondary text-secondary-foreground border-border hover:bg-accent/50',
+                    : 'bg-surface-alt text-text-tertiary border-border/60 hover:bg-surface-alt transition-colors',
                 )}
               >
                 {f === 'all' ? t('all') : t(f as 'submitted' | 'reviewed' | 'late' | 'missing')}
@@ -244,31 +241,31 @@ export function Submissions() {
           </div>
         </div>
         {selected.size > 0 && (
-          <div className="mt-3 flex items-center gap-2 rounded-xl border border-border bg-accent/5 px-3 py-2">
+          <div className="mt-3 flex items-center gap-2 rounded-lg border border-primary/20 bg-primary/5 px-3 py-2">
             <span className="text-sm font-bold text-primary">{selected.size} {t('selected')}</span>
-            <Button size="sm" onClick={handleZip} loading={zipping}>
+            <Button size="sm" onClick={handleZip} loading={zipping} className="btn-primary-soft">
               <Archive className="h-3.5 w-3.5" aria-hidden /> {t('downloadZip')}
             </Button>
-            <Button size="sm" variant="ghost" onClick={() => setSelected(new Set())}>
+            <Button size="sm" variant="outline" className="btn-minimal" onClick={() => setSelected(new Set())}>
               {t('cancel')}
             </Button>
           </div>
         )}
-      </Card>
+      </div>
 
       {/* Content */}
       {filtered.length === 0 && missingRows.length === 0 ? (
-        <Card>
+        <div className="mt-4 rounded-lg border border-border bg-surface p-8 text-center">
           <EmptyState title={t('noResults')} text={t('emptyStateText')} />
-        </Card>
+        </div>
       ) : (
         <>
           {/* Desktop table */}
-          <Card className="hidden overflow-hidden md:block">
+          <div className="hidden overflow-hidden md:block">
             <div className="overflow-x-auto">
               <table className="w-full text-[11px] text-start">
                 <thead>
-                  <tr className="border-b border-border text-[10px] uppercase tracking-wider text-muted-foreground border-border text-muted-foreground">
+                  <tr className="border-b border-border/60 text-[10px] uppercase tracking-wider text-text-tertiary">
                     <th className="px-4 py-3">
                       <input
                         type="checkbox"
@@ -286,12 +283,12 @@ export function Submissions() {
                     <th className="px-4 py-3">{t('actions')}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border">
+                <tbody className="divide-y divide-border/60">
                   {filtered.map((s) => {
                     const student = studentById.get(s.student_id);
                     const assignment = assignmentById.get(s.assignment_id);
                     return (
-                      <tr key={s.id} className="hover:bg-accent/50">
+                      <tr key={s.id} className="hover:bg-surface-alt transition-colors">
                         <td className="px-4 py-3">
                           <input
                             type="checkbox"
@@ -303,22 +300,30 @@ export function Submissions() {
                         </td>
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-2">
-                            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground text-[9px] font-bold">
+                            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface text-[9px] font-bold text-text-tertiary">
                               {(student?.display_name ?? '?').slice(0, 2).toUpperCase()}
                             </div>
                             <span className="font-semibold text-foreground">{student?.display_name ?? '—'}</span>
                           </div>
                         </td>
-                        <td className="px-4 py-3 text-muted-foreground">{assignment?.title ?? '—'}</td>
-                        <td className="px-4 py-3 text-muted-foreground">{formatDate(s.submitted_at, true)}</td>
+                        <td className="px-4 py-3 text-text-tertiary">{assignment?.title ?? '—'}</td>
+                        <td className="px-4 py-3 text-text-tertiary">{formatDate(s.submitted_at, true)}</td>
                         <td className="px-4 py-3">
-                          <Badge className={s.status === 'reviewed' ? 'bg-primary/10 text-primary-foreground border border-primary/20' : s.status === 'late' ? 'bg-destructive/10 text-destructive border border-destructive/20' : 'bg-secondary text-secondary-foreground border border-border'}>
+                          <Badge
+                            className={cn(
+                              s.status === 'reviewed' ? 'bg-primary/10 text-primary border border-primary/20' :
+                              s.status === 'late' ? 'bg-destructive/10 text-destructive border border-destructive/20' :
+                              'bg-surface-alt text-text-tertiary border border-border/60',
+                            )}
+                          >
                             {t(s.status as 'submitted' | 'reviewed' | 'late')}
                           </Badge>
                         </td>
-                        <td className="px-4 py-3 font-semibold text-foreground">{s.grade !== null ? `${s.grade} / 20` : '—'}</td>
+                        <td className="px-4 py-3 font-semibold text-foreground tabular-nums">
+                          {s.grade !== null ? `${s.grade} / 20` : '—'}
+                        </td>
                         <td className="px-4 py-3">
-                          <Button variant="ghost" size="sm" onClick={() => setDetail(s)}>
+                          <Button variant="ghost" size="sm" onClick={() => setDetail(s)} className="btn-minimal">
                             <Eye className="h-3.5 w-3.5" aria-hidden /> {t('viewDetails')}
                           </Button>
                         </td>
@@ -328,15 +333,18 @@ export function Submissions() {
                 </tbody>
               </table>
             </div>
-          </Card>
+          </div>
 
           {/* Mobile cards */}
-          <div className="flex flex-col gap-2 md:hidden">
+          <div className="flex flex-col gap-3 md:hidden">
             {filtered.map((s) => {
               const student = studentById.get(s.student_id);
               const assignment = assignmentById.get(s.assignment_id);
               return (
-                <Card key={s.id} className="p-3">
+                <div
+                  key={s.id}
+                  className="rounded-lg border border-border bg-surface p-3 hover:bg-surface-alt transition-colors"
+                >
                   <div className="flex items-start gap-2">
                     <input
                       type="checkbox"
@@ -345,53 +353,61 @@ export function Submissions() {
                       className="mt-1 h-3.5 w-3.5 accent-primary"
                       aria-label={student?.display_name ?? ''}
                     />
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground text-[9px] font-bold">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface text-[9px] font-bold text-text-tertiary">
                       {(student?.display_name ?? '?').slice(0, 2).toUpperCase()}
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-bold text-foreground">{student?.display_name ?? '—'}</p>
-                      <p className="truncate text-[10px] text-muted-foreground">{assignment?.title ?? '—'}</p>
-                      <p className="mt-0.5 text-[10px] text-muted-foreground">{formatDate(s.submitted_at, true)}</p>
+                      <p className="truncate text-[10px] text-text-tertiary">{assignment?.title ?? '—'}</p>
+                      <p className="mt-0.5 text-[10px] text-text-tertiary">{formatDate(s.submitted_at, true)}</p>
                     </div>
-                    <Badge className="bg-secondary text-secondary-foreground border border-border">
+                    <Badge className="bg-surface-alt text-text-tertiary border border-border/60">
                       {t(s.status as 'submitted' | 'reviewed' | 'late')}
                     </Badge>
                   </div>
                   <div className="mt-2 flex items-center justify-between">
-                    <span className="text-sm font-semibold text-foreground">{s.grade !== null ? `${s.grade} / 20` : '—'}</span>
-                    <Button variant="outline" size="sm" onClick={() => setDetail(s)}>
+                    <span className="text-sm font-semibold text-foreground tabular-nums">
+                      {s.grade !== null ? `${s.grade} / 20` : '—'}
+                    </span>
+                    <Button variant="outline" size="sm" className="btn-minimal" onClick={() => setDetail(s)}>
                       <Eye className="h-3.5 w-3.5" aria-hidden /> {t('viewDetails')}
                     </Button>
                   </div>
-                </Card>
+                </div>
               );
             })}
           </div>
 
           {/* Missing */}
           {filter !== 'reviewed' && missingRows.length > 0 && (
-            <Card>
-              <div className="flex items-center gap-2 px-5 pt-4 pb-2">
+            <div className="mt-4 rounded-lg border border-border bg-surface">
+              <div className="flex items-center gap-2 px-4 pt-4 pb-2">
                 <Users className="h-4 w-4 text-destructive" aria-hidden />
                 <h2 className="font-display text-lg font-bold text-foreground">{t('missingList')} ({missingRows.length})</h2>
               </div>
-              <ul className="divide-y divide-border">
+              <ul className="divide-y divide-border/60">
                 {missingRows.slice(0, 20).map((row, i) => (
-                  <li key={`${row.student.id}-${row.assignment.id}-${i}`} className="flex items-center gap-2.5 px-5 py-2.5">
-                    <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-secondary text-[9px] font-bold text-muted-foreground">
+                  <li key={`${row.student.id}-${row.assignment.id}-${i}`} className="flex items-center gap-2.5 px-4 py-2.5 hover:bg-surface-alt transition-colors">
+                    <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-surface text-[9px] font-bold text-text-tertiary">
                       {row.student.display_name.slice(0, 2).toUpperCase()}
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold text-foreground">{row.student.display_name}</p>
-                      <p className="truncate text-[10px] text-muted-foreground">{row.assignment.title}</p>
+                      <p className="truncate text-[10px] text-text-tertiary">{row.assignment.title}</p>
                     </div>
-                    <Badge className={isOverdue(row.assignment.deadline) ? 'bg-destructive/10 text-destructive border border-destructive/20' : 'bg-secondary text-secondary-foreground border border-border'}>
+                    <Badge
+                      className={cn(
+                        isOverdue(row.assignment.deadline)
+                          ? 'bg-destructive/10 text-destructive border border-destructive/20'
+                          : 'bg-surface-alt text-text-tertiary border border-border/60',
+                      )}
+                    >
                       {isOverdue(row.assignment.deadline) ? t('late') : t('missing')}
                     </Badge>
                   </li>
                 ))}
               </ul>
-            </Card>
+            </div>
           )}
         </>
       )}
@@ -484,12 +500,18 @@ function SubmissionDetail({
         </div>
         <div className="min-w-0 flex-1">
           <p className="font-display text-lg font-bold text-foreground tracking-tight">{student?.display_name ?? '—'}</p>
-          <p className="text-sm text-muted-foreground">{assignment?.title ?? '—'}</p>
-          <p className="mt-0.5 inline-flex items-center gap-1 text-[10px] text-muted-foreground">
+          <p className="text-sm text-text-tertiary">{assignment?.title ?? '—'}</p>
+          <p className="mt-0.5 inline-flex items-center gap-1 text-[10px] text-text-tertiary">
             <Clock3 className="h-3 w-3" aria-hidden /> {t('submittedOn')} {formatDate(submission.submitted_at, true)}
           </p>
         </div>
-        <Badge className={submission.status === 'reviewed' ? 'bg-primary/10 text-primary-foreground border border-primary/20' : submission.status === 'late' ? 'bg-destructive/10 text-destructive border border-destructive/20' : 'bg-secondary text-secondary-foreground border border-border'}>
+        <Badge
+          className={cn(
+            submission.status === 'reviewed' ? 'bg-primary/10 text-primary border border-primary/20' :
+            submission.status === 'late' ? 'bg-destructive/10 text-destructive border border-destructive/20' :
+            'bg-surface-alt text-text-tertiary border border-border/60',
+          )}
+        >
           {t(submission.status as 'submitted' | 'reviewed' | 'late')}
         </Badge>
       </div>
@@ -497,20 +519,20 @@ function SubmissionDetail({
       <div>
         <h3 className="mb-2 text-sm font-bold text-foreground">{t('files')} ({files.length})</h3>
         {files.length === 0 ? (
-          <p className="rounded-xl bg-secondary px-4 py-6 text-center text-sm text-muted-foreground">{t('noFile')}</p>
+          <p className="rounded-lg border border-border/60 bg-surface p-6 text-center text-sm text-text-tertiary">{t('noFile')}</p>
         ) : (
           <ul className="flex flex-col gap-1.5">
             {files.map((file) => (
-              <li key={file.id} className="flex items-center gap-2 rounded-xl bg-secondary px-3 py-2">
+              <li key={file.id} className="flex items-center gap-2 rounded-lg border border-border/60 bg-surface px-3 py-2 hover:bg-surface-alt transition-colors">
                 <FileIcon extension={file.file_extension} mimeType={file.mime_type} size="sm" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold text-foreground">{file.file_name}</p>
-                  <p className="text-[10px] text-muted-foreground">{formatBytes(file.file_size)}</p>
+                  <p className="text-[10px] text-text-tertiary">{formatBytes(file.file_size)}</p>
                 </div>
-                <button onClick={() => onPreview(file)} className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-accent/50" aria-label={`${t('preview')} ${file.file_name}`}>
+                <button onClick={() => onPreview(file)} className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-text-tertiary hover:bg-surface-alt transition-colors" aria-label={`${t('preview')} ${file.file_name}`}>
                   <Eye className="h-3.5 w-3.5" aria-hidden />
                 </button>
-                <button onClick={() => onDownload(file)} className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-accent/50" aria-label={`${t('download')} ${file.file_name}`}>
+                <button onClick={() => onDownload(file)} className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-text-tertiary hover:bg-surface-alt transition-colors" aria-label={`${t('download')} ${file.file_name}`}>
                   <Download className="h-3.5 w-3.5" aria-hidden />
                 </button>
               </li>
@@ -519,23 +541,23 @@ function SubmissionDetail({
         )}
       </div>
 
-      <div className="rounded-xl border border-border p-4">
+      <div className="rounded-lg border border-border/60 bg-surface p-4">
         <h3 className="mb-3 flex items-center gap-2 text-sm font-bold text-foreground">
           <Star className="h-3.5 w-3.5" aria-hidden /> {t('review')}
         </h3>
         <div className="flex flex-col gap-2">
-          <Input label={t('gradeOutOf')} type="number" min={0} max={20} step="0.5" value={grade} onChange={(e) => setGrade(e.target.value)} placeholder="15.5" />
-          <Textarea label={t('feedback')} value={comment} onChange={(e) => setComment(e.target.value)} placeholder={t('feedbackPlaceholder')} rows={4} />
+          <Input label={t('gradeOutOf')} type="number" min={0} max={20} step="0.5" value={grade} onChange={(e) => setGrade(e.target.value)} placeholder="15.5" className="input-hair" />
+          <Textarea label={t('feedback')} value={comment} onChange={(e) => setComment(e.target.value)} placeholder={t('feedbackPlaceholder')} rows={4} className="input-hair" />
           {error && (
-            <p className="rounded-xl bg-destructive/5 p-2.5 text-sm text-destructive" role="alert">
+            <p className="rounded-lg border border-destructive/20 bg-destructive/5 p-2.5 text-sm text-destructive" role="alert">
               {error}
             </p>
           )}
           <div className="flex justify-end gap-2">
-            <Button variant="outline" onClick={() => void handleSave(false)} loading={saving}>
+            <Button variant="outline" className="btn-minimal" onClick={() => void handleSave(false)} loading={saving}>
               <MessageSquare className="h-3.5 w-3.5" aria-hidden /> {t('saveReview')}
             </Button>
-            <Button onClick={() => void handleSave(true)} loading={saving}>
+            <Button onClick={() => void handleSave(true)} loading={saving} className="btn-primary-soft">
               <CheckCircle2 className="h-3.5 w-3.5" aria-hidden /> {t('markReviewed')}
             </Button>
           </div>
@@ -543,7 +565,7 @@ function SubmissionDetail({
       </div>
 
       {feedback && (
-        <p className="flex items-center gap-1 text-[10px] text-muted-foreground">
+        <p className="flex items-center gap-1 text-[10px] text-text-tertiary">
           <AlertTriangle className="h-3 w-3" aria-hidden /> {t('updatedOn')} {formatDate(feedback.updated_at, true)}
         </p>
       )}

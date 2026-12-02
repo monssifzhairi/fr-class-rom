@@ -6,15 +6,14 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import {
   Button,
-  Card,
   EmptyState,
   ErrorState,
   LoadingState,
   Modal,
-  Section,
   TallyStrip,
   useToasts,
   Toasts,
+  PageHeader,
 } from '@/components/ui';
 import { FileUpload } from '@/components/FileUpload';
 import { FileSpine } from '@/components/FileSpine';
@@ -162,79 +161,84 @@ export function AssignmentDetail() {
   const closed = isOverdueAssignment || !assignment.is_active;
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
       <Toasts toasts={toasts} />
 
-      {/* Page header */}
-      <div>
-        <h1 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-          {assignment.title}
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {assignment.description ?? t('noFile')}
-        </p>
-      </div>
-
-      {/* Assignment meta + action */}
-      <div className="grid gap-4 sm:grid-cols-12">
-        <div className="sm:col-span-8 lg:col-span-9">
-          <TallyStrip
-            items={[
-              {
-                label: t('deadline'),
-                value: assignment.deadline ? formatDate(assignment.deadline, true) : '—',
-                tone: closed ? 'destructive' : 'default',
-              },
-              {
-                label: t('status'),
-                value: closed ? t('closed') : t('open'),
-                tone: closed ? 'destructive' : 'success',
-              },
-              {
-                label: t('maxFileSize'),
-                value: `${assignment.max_file_size_mb} Mo`,
-                tone: 'default',
-              },
-              {
-                label: t('filesLower'),
-                value: assignment.allowed_extensions.join(', '),
-                tone: 'default',
-              },
-            ]}
-          />
-        </div>
-        <div className="sm:col-span-4 lg:col-span-3 flex flex-col gap-3">
-          {canSubmit && (
+      {/* Page header — editorial */}
+      <PageHeader
+        title={assignment.title}
+        subtitle={assignment.description ?? t('noFile')}
+        action={
+          canSubmit ? (
             <Button onClick={async () => {
               const subId = await ensureSubmission();
               if (subId) setShowUpload(true);
-            }} className="w-full">
+            }} className="btn-primary-soft">
               <Plus className="h-4 w-4" aria-hidden /> {t('upload')}
             </Button>
-          )}
-          {canReplace && (
-            <Button variant="outline" onClick={() => setShowUpload(true)} className="w-full">
-              {t('replace')}
-            </Button>
-          )}
-          {!canSubmit && !canReplace && (
-            <Button variant="outline" disabled className="w-full">
-              {closed ? t('closed') : t('upload')}
-            </Button>
-          )}
+          ) : null
+        }
+      />
+
+      {/* Assignment meta — Tally Strip */}
+      <TallyStrip
+        items={[
+          {
+            label: t('deadline'),
+            value: assignment.deadline ? formatDate(assignment.deadline, true) : '—',
+            tone: closed ? 'destructive' : 'default',
+          },
+          {
+            label: t('status'),
+            value: closed ? t('closed') : t('open'),
+            tone: closed ? 'destructive' : 'success',
+          },
+          {
+            label: t('maxFileSize'),
+            value: `${assignment.max_file_size_mb} Mo`,
+            tone: 'default',
+          },
+          {
+            label: t('filesLower'),
+            value: assignment.allowed_extensions.join(', '),
+            tone: 'default',
+          },
+        ]}
+      />
+
+      {canReplace && (
+        <div className="mt-4">
+          <Button variant="outline" className="btn-minimal" onClick={() => setShowUpload(true)}>
+            {t('replace')}
+          </Button>
         </div>
-      </div>
+      )}
+
+      {!canSubmit && !canReplace && (
+        <div className="mt-4">
+          <Button variant="outline" disabled className="btn-minimal">
+            {closed ? t('closed') : t('upload')}
+          </Button>
+        </div>
+      )}
 
       {/* Files section */}
-      <Section title={t('files')} subtitle={files.length.toString()}>
+      <section className="mt-6">
+        <div className="flex items-center justify-between gap-3 border-b border-border/60 pb-2 mb-3">
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-wider text-text-tertiary">{t('files')}</p>
+            <p className="font-display text-sm font-bold text-foreground tabular-nums">{files.length}</p>
+          </div>
+        </div>
+
         {files.length === 0 ? (
-          <Card className="p-8 text-center">
+          <div className="rounded-lg border border-border bg-surface p-8 text-center">
             <EmptyState
               icon={<FileText className="h-6 w-6" aria-hidden />}
               title={t('noFile')}
               text={canSubmit ? t('dropFiles') : t('deadlinePassed')}
             />
-          </Card>
+          </div>
         ) : (
           <FileSpine
             items={files.map((f) => ({
@@ -248,7 +252,7 @@ export function AssignmentDetail() {
             }))}
           />
         )}
-      </Section>
+      </section>
 
       {/* Submission receipt */}
       {showReceipt && receiptData && (

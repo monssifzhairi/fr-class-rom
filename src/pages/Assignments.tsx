@@ -12,14 +12,14 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import {
   Badge,
   Button,
-  Card,
-  CardContent,
   EmptyState,
   ErrorState,
   LoadingState,
   Modal,
   useToasts,
   Toasts,
+  TallyStrip,
+  PageHeader,
 } from '@/components/ui';
 import { Link } from 'react-router-dom';
 import { AssignmentForm } from '@/components/AssignmentForm';
@@ -80,42 +80,37 @@ export function Assignments() {
   if (error) return <ErrorState message={error} onRetry={() => void load()} />;
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
       <Toasts toasts={toasts} />
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-            {t('assignments')}
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {assignments.length} {t('totalAssignmentsLower')}
-          </p>
-        </div>
-        {isStaff && (
-          <Button onClick={() => { setEditing(null); setFormOpen(true); }}>
-            <Plus className="h-4 w-4" aria-hidden /> {t('createAssignment')}
-          </Button>
-        )}
-      </div>
+      {/* Page header — editorial */}
+      <PageHeader
+        title={t('assignments')}
+        subtitle={`${assignments.length} ${t('totalAssignmentsLower')}`}
+        action={
+          isStaff && (
+            <Button onClick={() => { setEditing(null); setFormOpen(true); }} className="btn-primary-soft">
+              <Plus className="h-4 w-4" aria-hidden /> {t('createAssignment')}
+            </Button>
+          )
+        }
+      />
 
       {assignments.length === 0 ? (
-        <Card className="mt-4">
-          <CardContent className="p-8 text-center">
-            <EmptyState
-              icon={<FileText className="h-6 w-6" aria-hidden />}
-              title={t('noAssignments')}
-              text={t('emptyStateText')}
-              action={
-                isStaff ? (
-                  <Button onClick={() => { setEditing(null); setFormOpen(true); }}>
-                    <Plus className="h-4 w-4" aria-hidden /> {t('createAssignment')}
-                  </Button>
-                ) : undefined
-              }
-            />
-          </CardContent>
-        </Card>
+        <div className="mt-4 rounded-lg border border-border bg-surface p-8 text-center">
+          <EmptyState
+            icon={<FileText className="h-6 w-6" aria-hidden />}
+            title={t('noAssignments')}
+            text={t('emptyStateText')}
+            action={
+              isStaff ? (
+                <Button onClick={() => { setEditing(null); setFormOpen(true); }} className="btn-primary-soft">
+                  <Plus className="h-4 w-4" aria-hidden /> {t('createAssignment')}
+                </Button>
+              ) : undefined
+            }
+          />
+        </div>
       ) : (
         <div className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {assignments.map((a, i) => {
@@ -123,75 +118,82 @@ export function Assignments() {
             const closed = isOverdue(a.deadline);
             const statusTone = !a.is_active ? 'secondary' : closed ? 'destructive' : 'success';
             const statusLabel = !a.is_active ? t('inactive') : closed ? t('closed') : t('open');
-            const cardContent = (
-                <>
-                  <div className="grid grid-cols-2 gap-0 px-5 py-5 sm:px-6 sm:py-6">
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5">
-                        <Badge className={statusTone === 'destructive' ? 'bg-destructive/10 text-destructive border border-destructive/20' : statusTone === 'success' ? 'bg-success/10 text-success border border-success/20' : 'bg-secondary text-secondary-foreground border border-border'}>
-                          {statusLabel}
-                        </Badge>
-                        {isStaff && (
-                          <>
-                            <button
-                              onClick={(e) => { e.stopPropagation(); setEditing(a); setFormOpen(true); }}
-                              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-accent/50"
-                              aria-label={`${t('edit')} ${a.title}`}
-                            >
-                              <Pencil className="h-3.5 w-3.5" aria-hidden />
-                            </button>
-                            <button
-                              onClick={(e) => { e.stopPropagation(); setDeleting(a); }}
-                              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                              aria-label={`${t('delete')} ${a.title}`}
-                            >
-                              <Trash2 className="h-3.5 w-3.5" aria-hidden />
-                            </button>
-                          </>
-                        )}
-                      </div>
-                      <h3 className="mt-2 font-display text-lg font-bold text-foreground tracking-tight">{a.title}</h3>
-                      {a.description && (
-                        <p className="mt-1 text-[11px] text-muted-foreground line-clamp-2">{a.description}</p>
-                      )}
-                    </div>
-                    <div className="flex flex-col items-end gap-1">
-                      <p className="text-[11px] font-bold text-foreground">{formatDate(a.deadline, true)}</p>
-                      <span className={cn('text-[10px] font-medium', closed ? 'text-destructive' : 'text-muted-foreground')}>
-                        {closed ? t('closed') : timeUntil(a.deadline)}
-                      </span>
-                    </div>
-                    <div className="flex items-end justify-end gap-2">
-                      {isStaff && (
-                        <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
-                          {count} {t('totalSubmissionsLower')}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                  <div className="border-t border-border px-5 py-4">
-                    <div className="flex flex-wrap gap-x-2 gap-y-1 text-[10px] text-muted-foreground">
-                      <span className="inline-flex items-center gap-1">
-                        <HardDrive className="h-3 w-3" aria-hidden />
-                        {a.max_file_size_mb} Mo
-                      </span>
-                      <span>{a.allowed_extensions.map((e) => `.${e}`).join(' ')}</span>
-                    </div>
-                  </div>
-                </>
-              );
 
-              return (
-                <Card key={a.id} className="group animate-fade-up overflow-hidden rounded-xl border border-border" style={{ animationDelay: `${i * 30}ms` }}>
-                  {!isStaff ? (
-                    <Link to={`/assignments/${a.id}`} className="block h-full">
-                      {cardContent}
-                    </Link>
-                  ) : (
-                    cardContent
-                  )}
-                </Card>
-              );
+            return (
+              <div
+                key={a.id}
+                className={cn(
+                  'overflow-hidden rounded-lg border border-border bg-surface transition-colors group animate-slide-up',
+                  i > 0 && 'mt-4',
+                )}
+                style={{ animationDelay: `${i * 30}ms` }}
+              >
+                <div className="grid grid-cols-2 gap-0 px-4 py-4 sm:px-6 sm:py-5">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <Badge
+                        className={cn(
+                          statusTone === 'destructive' ? 'bg-destructive/10 text-destructive border border-destructive/20' :
+                          statusTone === 'success' ? 'bg-success/10 text-success border border-success/20' :
+                          'bg-surface-alt text-text-tertiary border border-border/60',
+                        )}
+                      >
+                        {statusLabel}
+                      </Badge>
+                      {isStaff && (
+                        <>
+                          <button
+                            onClick={(e) => { e.stopPropagation(); setEditing(a); setFormOpen(true); }}
+                            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-text-tertiary hover:bg-surface-alt transition-colors"
+                            aria-label={`${t('edit')} ${a.title}`}
+                          >
+                            <Pencil className="h-3.5 w-3.5" aria-hidden />
+                          </button>
+                          <button
+                            onClick={(e) => { e.stopPropagation(); setDeleting(a); }}
+                            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-text-tertiary hover:bg-destructive/5 hover:text-destructive transition-colors"
+                            aria-label={`${t('delete')} ${a.title}`}
+                          >
+                            <Trash2 className="h-3.5 w-3.5" aria-hidden />
+                          </button>
+                        </>
+                      )}
+                    </div>
+                    <h3 className="mt-2 font-display text-lg font-bold text-foreground tracking-tight">{a.title}</h3>
+                    {a.description && (
+                      <p className="mt-1 text-[11px] text-text-tertiary line-clamp-2">{a.description}</p>
+                    )}
+                  </div>
+                  <div className="flex flex-col items-end gap-1">
+                    <p className="text-[11px] font-bold text-foreground tabular-nums">{formatDate(a.deadline, true)}</p>
+                    <span className={cn('text-[10px] font-medium', closed ? 'text-destructive' : 'text-text-tertiary')}>
+                      {closed ? t('closed') : timeUntil(a.deadline)}
+                    </span>
+                  </div>
+                  <div className="flex items-end justify-end gap-2">
+                    {isStaff && (
+                      <p className="text-[10px] font-semibold text-text-tertiary uppercase tracking-wider tabular-nums">
+                        {count} {t('totalSubmissionsLower')}
+                      </p>
+                    )}
+                  </div>
+                </div>
+                <div className="border-t border-border/60 px-4 py-3">
+                  <div className="flex flex-wrap gap-x-2 gap-y-1 text-[10px] text-text-tertiary">
+                    <span className="inline-flex items-center gap-1">
+                      <HardDrive className="h-3 w-3" aria-hidden />
+                      {a.max_file_size_mb} Mo
+                    </span>
+                    <span>{a.allowed_extensions.map((e) => `.${e}`).join(' ')}</span>
+                  </div>
+                </div>
+                {!isStaff && (
+                  <Link to={`/assignments/${a.id}`} className="block">
+                    <span className="absolute inset-0" />
+                  </Link>
+                )}
+              </div>
+            );
           })}
         </div>
       )}
@@ -212,7 +214,7 @@ export function Assignments() {
             {t('confirmDeleteText')} « {deleting?.title} »
           </p>
           <div className="flex justify-end gap-2">
-            <Button variant="outline" onClick={() => setDeleting(null)}>{t('cancel')}</Button>
+            <Button variant="outline" className="btn-minimal" onClick={() => setDeleting(null)}>{t('cancel')}</Button>
             <Button variant="destructive" onClick={() => void handleDelete()}>{t('delete')}</Button>
           </div>
         </div>

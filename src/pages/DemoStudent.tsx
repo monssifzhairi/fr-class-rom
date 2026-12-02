@@ -15,14 +15,13 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { useDemoAuth } from '@/contexts/DemoAuthContext';
 import {
   Button,
-  Card,
   SectionHeader,
   TallyStrip,
   StatusPill,
-  ListRow,
-  Avatar,
   useToasts,
   Toasts,
+  PageHeader,
+  DeadlineRail,
 } from '@/components/ui';
 import { formatBytes, formatDate, isOverdue, timeUntil } from '@/lib/constants';
 import { cn } from '@/lib/utils';
@@ -190,27 +189,21 @@ export function DemoStudent() {
   };
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
       <Toasts toasts={toasts} />
 
-      {/* Page header */}
-      <div className="border-b border-border/60 pb-3 mb-1">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
-          <div className="flex flex-col gap-1">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-              {t('dashboard')}
-            </p>
-            <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">
-              {t('welcome')}, {profile?.display_name}
-            </h1>
-          </div>
-          <div className="flex items-center gap-2">
-            <Link to="/demo" className="text-sm font-medium text-foreground hover:text-primary transition-colors">
+      {/* Page header — editorial */}
+      <PageHeader
+        title={t('dashboard')}
+        subtitle={`${t('welcome')}, ${profile?.display_name}`}
+        action={
+          <Link to="/demo">
+            <Button variant="ghost" size="sm" className="btn-minimal">
               ← {t('goHome')}
-            </Link>
-          </div>
-        </div>
-      </div>
+            </Button>
+          </Link>
+        }
+      />
 
       {/* Tally Strip */}
       <TallyStrip
@@ -223,49 +216,33 @@ export function DemoStudent() {
       />
 
       {/* Deadline Rail */}
-      <div className="mt-4">
-        <SectionHeader title={t('deadline')} subtitle="Échéances à venir" />
-        <div className="mt-3 space-y-2">
-          {deadlineItems.map((item) => (
-            <ListRow
-              key={item.id}
-              avatar={<Avatar name={item.title} size="sm" />}
-              title={item.title}
-              secondary={formatDate(item.deadline, true)}
-              status={
-                item.status === 'submitted'
-                  ? <Badge tone="primary">{t('submitted')}</Badge>
-                  : item.status === 'closed'
-                    ? <Badge tone="destructive">{t('closed')}</Badge>
-                    : <Badge tone="secondary">{t('open')}</Badge>
-              }
-            />
-          ))}
-        </div>
-      </div>
+      <DeadlineRail items={deadlineItems} />
 
       {/* Assignments */}
-      <section aria-label={t('assignments')} className="mt-6">
+      <section aria-label={t('assignments')} className="mt-4">
         <div className="flex items-center justify-between gap-3">
           <SectionHeader title={t('assignments')} subtitle={t('deadline')} />
         </div>
 
-        <div className="mt-4 flex flex-col gap-3">
+        <div className="flex flex-col gap-3">
           {rows.map((row) => (
-            <Card
+            <div
               key={row.assignment.id}
-              className="group overflow-hidden rounded-lg border border-border"
+              className={cn(
+                'overflow-hidden rounded-lg border border-border bg-surface transition-colors group animate-slide-up',
+              )}
+              style={{ animationDelay: '50ms' }}
             >
               <div className="grid grid-cols-2 gap-0 px-4 py-4 sm:grid-cols-4 sm:px-6">
                 <div className="min-w-0">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-text-tertiary">
                     {t('topic')}
                   </p>
                   <h3 className="mt-0.5 font-display text-base font-bold text-foreground tracking-tight">
                     {row.assignment.title}
                   </h3>
                   {row.assignment.description && (
-                    <p className="mt-1 text-[11px] text-muted-foreground line-clamp-2">
+                    <p className="mt-1 text-[11px] text-text-tertiary line-clamp-2">
                       {row.assignment.description}
                     </p>
                   )}
@@ -277,10 +254,10 @@ export function DemoStudent() {
                   />
                 </div>
                 <div className="flex flex-col items-end gap-1">
-                  <p className="text-[11px] font-bold text-foreground">
+                  <p className="text-[11px] font-bold text-foreground tabular-nums">
                     {formatDate(row.assignment.deadline, true)}
                   </p>
-                  <span className={cn('text-[10px] font-medium', row.closed ? 'text-destructive' : 'text-muted-foreground')}>
+                  <span className={cn('text-[10px] font-medium', row.closed ? 'text-destructive' : 'text-text-tertiary')}>
                     {row.closed ? t('closed') : timeUntil(row.assignment.deadline)}
                   </span>
                 </div>
@@ -289,12 +266,12 @@ export function DemoStudent() {
                     <Button
                       size="sm"
                       onClick={() => push(`Dépôt pour "${row.assignment.title}" — simulation uniquement.`, 'info')}
-                      className="px-3"
+                      className="px-3 btn-minimal"
                     >
                       <UploadCloud className="h-3.5 w-3.5" aria-hidden /> {t('upload')}
                     </Button>
                   ) : (
-                    <p className="text-[10px] text-muted-foreground">
+                    <p className="text-[10px] text-text-tertiary">
                       {row.closed ? t('deadlinePassed') : t('uploadDisabled')}
                     </p>
                   )}
@@ -302,26 +279,26 @@ export function DemoStudent() {
               </div>
 
               {row.files.length > 0 && (
-                <div className="border-t border-border divide-y divide-border px-4 py-3">
+                <div className="border-t border-border/60 divide-y divide-border/60 px-4 py-3">
                   {row.files.map((file) => (
                     <div key={file.id} className="flex items-center gap-3">
-                      <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-secondary text-[10px] font-bold text-muted-foreground">
+                      <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-surface text-[10px] font-bold text-text-tertiary">
                         {file.file_extension.toUpperCase().slice(0, 2)}
                       </div>
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-semibold text-foreground">{file.file_name}</p>
-                        <p className="text-[10px] text-muted-foreground">{formatBytes(file.file_size)}</p>
+                        <p className="text-[10px] text-text-tertiary">{formatBytes(file.file_size)}</p>
                       </div>
                       <button
                         onClick={() => handlePreview(file)}
-                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-accent/50"
+                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-text-tertiary hover:bg-surface-alt transition-colors"
                         aria-label={`${t('preview')} ${file.file_name}`}
                       >
                         <Eye className="h-4 w-4" aria-hidden />
                       </button>
                       <button
                         onClick={() => handleDownload(file)}
-                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-accent/50"
+                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-text-tertiary hover:bg-surface-alt transition-colors"
                         aria-label={`${t('download')} ${file.file_name}`}
                       >
                         <Download className="h-4 w-4" aria-hidden />
@@ -332,12 +309,12 @@ export function DemoStudent() {
               )}
 
               {row.feedback && (
-                <div className="border-t border-border bg-muted/50 px-4 py-3">
+                <div className="border-t border-border/60 bg-surface-alt px-4 py-3">
                   <div className="flex items-center gap-1.5">
                     <MessageSquare className="h-3.5 w-3.5 text-primary" aria-hidden />
                     <p className="text-[11px] font-bold text-primary">{t('feedback')}</p>
                     {row.feedback.grade !== null && (
-                      <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold text-primary-foreground">
+                      <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary-foreground tabular-nums">
                         {row.feedback.grade} / 20
                       </span>
                     )}
@@ -347,29 +324,29 @@ export function DemoStudent() {
                   )}
                 </div>
               )}
-              <div className="px-4 py-3 flex items-center justify-between gap-3 border-t border-border">
+              <div className="px-4 py-3 flex items-center justify-between gap-3 border-t border-border/60">
                 {row.submission ? (
                   row.canUpload ? (
-                    <Button size="sm" onClick={() => push(`Remplacement — simulation uniquement.`, 'info')}>
+                    <Button size="sm" onClick={() => push(`Remplacement — simulation uniquement.`, 'info')} className="btn-minimal">
                       <RefreshCw className="h-3.5 w-3.5" aria-hidden /> {t('replace')}
                     </Button>
                   ) : (
-                    <p className="text-[10px] text-muted-foreground">{t('deadlinePassed')}</p>
+                    <p className="text-[10px] text-text-tertiary">{t('deadlinePassed')}</p>
                   )
                 ) : row.canUpload ? (
-                  <Button size="sm" onClick={() => push(`Dépôt — simulation uniquement.`, 'info')}>
+                  <Button size="sm" onClick={() => push(`Dépôt — simulation uniquement.`, 'info')} className="btn-minimal">
                     <UploadCloud className="h-3.5 w-3.5" aria-hidden /> {t('upload')}
                   </Button>
                 ) : (
-                  <p className="text-[10px] text-muted-foreground">{t('deadlinePassed')}</p>
+                  <p className="text-[10px] text-text-tertiary">{t('deadlinePassed')}</p>
                 )}
                 {row.submission && (
-                  <span className="flex items-center gap-1 text-[10px] text-muted-foreground">
+                  <span className="flex items-center gap-1 text-[10px] text-text-tertiary">
                     <Clock3 className="h-3 w-3" aria-hidden /> {t('submittedOn')} {formatDate(row.submission.submitted_at, true)}
                   </span>
                 )}
               </div>
-            </Card>
+            </div>
           ))}
         </div>
       </section>
@@ -380,20 +357,20 @@ export function DemoStudent() {
           <div className="flex items-center gap-2">
             <SectionHeader title={t('history')} />
           </div>
-          <Card className="mt-4 divide-y divide-border">
+          <div className="mt-4 rounded-lg border border-border bg-surface divide-y divide-border/60">
             {rows.filter((r) => r.submission).map((row) => (
-              <div key={row.assignment.id} className="flex items-center gap-3 px-4 py-3">
-                <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-secondary text-[10px] font-bold text-muted-foreground">
+              <div key={row.assignment.id} className="flex items-center gap-3 px-4 py-3 hover:bg-surface-alt transition-colors">
+                <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-surface text-[10px] font-bold text-text-tertiary">
                   {row.files[0]?.file_extension.toUpperCase().slice(0, 2)}
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold text-foreground">{row.assignment.title}</p>
-                  <p className="text-[10px] text-muted-foreground">
+                  <p className="text-[10px] text-text-tertiary">
                     {row.files.length} {t('filesLower')} · {formatDate(row.submission?.submitted_at, true)}
                   </p>
                 </div>
                 {row.submission && row.submission.grade !== null && (
-                  <span className="rounded-full bg-warning/10 px-2 py-0.5 text-[10px] font-bold text-warning-foreground">
+                  <span className="rounded-full bg-success/10 px-2 py-0.5 text-[10px] font-bold text-success tabular-nums">
                     {row.submission.grade} / 20
                   </span>
                 )}
@@ -402,23 +379,9 @@ export function DemoStudent() {
                 )}
               </div>
             ))}
-          </Card>
+          </div>
         </section>
       )}
     </div>
-  );
-}
-
-function Badge({ tone, children }: { tone: 'primary' | 'destructive' | 'secondary' | 'success'; children: React.ReactNode }) {
-  const toneMap = {
-    primary: 'bg-primary/10 text-primary-foreground border border-primary/20',
-    destructive: 'bg-destructive/10 text-destructive border border-destructive/20',
-    secondary: 'bg-muted text-muted-foreground border border-border',
-    success: 'bg-success/10 text-success border border-success/20',
-  };
-  return (
-    <span className={`text-[9px] font-bold uppercase tracking-wider px-2 py-1 rounded-md ${toneMap[tone]}`}>
-      {children}
-    </span>
   );
 }

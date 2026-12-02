@@ -11,7 +11,7 @@ import { Link } from 'react-router-dom';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { Button, EmptyState, ErrorState, LoadingState, SectionHeader, Chevron, TallyStrip, StatusPill } from '@/components/ui';
+import { Button, EmptyState, ErrorState, LoadingState, SectionHeader, Chevron, TallyStrip, StatusPill, PageHeader } from '@/components/ui';
 import { formatDate, isOverdue } from '@/lib/constants';
 import type { Assignment, Submission, Profile } from '@/lib/types';
 
@@ -65,25 +65,12 @@ export function TeacherDashboard() {
   const assignmentTitle = (id: string) => assignments.find((a) => a.id === id)?.title ?? '—';
 
   return (
-    <div className="flex flex-col gap-5">
-      {/* Compact page header */}
-      <div className="border-b border-border/60 pb-3 mb-1">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
-          <div className="flex flex-col gap-1">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-              {t('dashboard')}
-            </p>
-            <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">
-              {t('welcome')}, <span>{profile?.display_name}</span>
-            </h1>
-          </div>
-          <div className="flex items-center gap-2">
-            <a href="/dashboard" className="text-sm font-medium text-foreground hover:text-primary transition-colors">
-              {t('goHome')}
-            </a>
-          </div>
-        </div>
-      </div>
+    <div className="flex flex-col gap-6">
+      {/* Page header — editorial */}
+      <PageHeader
+        title={t('dashboard')}
+        subtitle={`${t('welcome')}, ${profile?.display_name}`}
+      />
 
       {/* Tally Strip — compact stat strip */}
       <TallyStrip
@@ -100,7 +87,7 @@ export function TeacherDashboard() {
         <section className="lg:col-span-2">
           <div className="flex items-center justify-between gap-2 border-b border-border/60 pb-2 mb-3">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-text-tertiary">
                 {t('recentActivity')}
               </p>
             </div>
@@ -112,27 +99,27 @@ export function TeacherDashboard() {
           </div>
 
           {recent.length === 0 ? (
-            <div className="rounded-lg border border-border/60 bg-secondary/40 p-4 text-center">
+            <div className="rounded-lg border border-border/60 bg-surface p-4 text-center">
               <EmptyState title={t('noSubmissions')} text={t('emptyStateText')} />
             </div>
           ) : (
             <ul className="divide-y divide-border/60">
               {recent.map((s) => (
-                <li key={s.id} className="flex items-center gap-3 px-3 py-3.5">
-                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-secondary text-[9px] font-bold text-muted-foreground">
+                <li key={s.id} className="flex items-center gap-3 px-3 py-3.5 hover:bg-surface-alt transition-colors">
+                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface text-[9px] font-bold text-text-tertiary">
                     {studentName(s.student_id).slice(0, 2).toUpperCase()}
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-foreground">
                       {studentName(s.student_id)}
                     </p>
-                    <p className="truncate text-[10px] text-muted-foreground">
+                    <p className="truncate text-[10px] text-text-tertiary">
                       {assignmentTitle(s.assignment_id)}
                     </p>
                   </div>
                   <div className="flex shrink-0 flex-col items-end gap-1">
                     <StatusPill status={s.status as 'submitted' | 'reviewed' | 'late'} />
-                    <span className="inline-flex items-center gap-1 text-[10px] text-muted-foreground">
+                    <span className="inline-flex items-center gap-1 text-[10px] text-text-tertiary">
                       <Clock3 className="h-3 w-3" aria-hidden /> {formatDate(s.submitted_at, true)}
                     </span>
                   </div>
@@ -154,7 +141,7 @@ export function TeacherDashboard() {
           </div>
 
           {assignments.length === 0 ? (
-            <div className="rounded-lg border border-border/60 bg-secondary/40 p-4 text-center">
+            <div className="rounded-lg border border-border/60 bg-surface p-4 text-center">
               <EmptyState title={t('noAssignments')} text={t('emptyStateText')} />
             </div>
           ) : (
@@ -163,7 +150,7 @@ export function TeacherDashboard() {
                 const count = submissions.filter((s) => s.assignment_id === a.id).length;
                 const closed = isOverdue(a.deadline);
                 return (
-                  <li key={a.id} className="flex items-center gap-3 px-3 py-3.5">
+                  <li key={a.id} className="flex items-center gap-3 px-3 py-3.5 hover:bg-surface-alt transition-colors">
                     <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
                       <FileText className="h-4 w-4" aria-hidden />
                     </div>
@@ -171,7 +158,7 @@ export function TeacherDashboard() {
                       <p className="truncate text-sm font-semibold text-foreground">
                         {a.title}
                       </p>
-                      <p className="text-[10px] text-muted-foreground">
+                      <p className="text-[10px] text-text-tertiary tabular-nums">
                         {count}/{students.length} {t('submittedLower')} · {formatDate(a.deadline, true)}
                       </p>
                     </div>
@@ -191,7 +178,7 @@ export function TeacherDashboard() {
           </Button>
         </Link>
         <Link to="/assignments">
-          <Button variant="outline">
+          <Button variant="outline" className="btn-minimal">
             <FileText className="h-4 w-4" aria-hidden /> {t('createAssignment')}
           </Button>
         </Link>

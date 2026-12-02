@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { Button, ErrorState, LoadingState, useToasts, Toasts, TallyStrip } from '@/components/ui';
+import { Button, ErrorState, LoadingState, useToasts, Toasts, TallyStrip, PageHeader } from '@/components/ui';
 import { formatBytes, formatDate } from '@/lib/constants';
 import type { AuditLog, Profile } from '@/lib/types';
 
@@ -65,29 +65,14 @@ export function AdminDashboard() {
   if (error) return <ErrorState message={error} onRetry={() => void load()} />;
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
       <Toasts toasts={toasts} />
 
-      {/* Compact editorial page header */}
-      <div className="border-b border-border pb-3 mb-1">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
-          <div className="flex flex-col gap-1">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-              {t('dashboard')}
-            </p>
-            <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">
-              {t('admin')} · {t('dashboard')}
-            </h1>
-          </div>
-          <div className="flex items-center gap-2">
-            <Link to="/users">
-              <Button size="sm">
-                <Users className="h-3.5 w-3.5" aria-hidden /> {t('users')}
-              </Button>
-            </Link>
-          </div>
-        </div>
-      </div>
+      {/* Page header — editorial */}
+      <PageHeader
+        title={`${t('admin')} · ${t('dashboard')}`}
+        subtitle={t('overview')}
+      />
 
       {/* Tally Strip — compact stat strip, real data only */}
       <TallyStrip
@@ -101,18 +86,18 @@ export function AdminDashboard() {
 
       {/* Role distribution — compact elegant strip */}
       <section className="flex flex-col gap-2">
-        <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+        <p className="text-[10px] font-bold uppercase tracking-wider text-text-tertiary">
           {t('usersByRole')}
         </p>
         <div className="flex gap-2">
           {roles.map((role) => (
             <div
               key={role}
-              className="flex items-center gap-2 rounded-lg border border-border bg-secondary/40 px-3 py-2"
+              className="flex items-center gap-2 rounded-lg border border-border/60 bg-surface px-3 py-2 hover:bg-surface-alt transition-colors"
             >
               <UserCircle className="h-4 w-4 text-primary" aria-hidden />
               <span className="text-sm font-medium text-foreground">{t(role as 'admin' | 'teacher' | 'student')}</span>
-              <span className="font-display text-sm font-extrabold text-accent-foreground tabular-nums">
+              <span className="font-display text-sm font-extrabold text-foreground tabular-nums">
                 {byRole(role)}
               </span>
             </div>
@@ -122,15 +107,15 @@ export function AdminDashboard() {
 
       {/* Recent activity — editorial timeline */}
       <section className="flex flex-col gap-3">
-        <div className="flex items-center justify-between gap-2 border-b border-border pb-2">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+        <div className="flex items-center justify-between gap-2 border-b border-border/60 pb-2">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-text-tertiary">
             {t('recentActivity')}
           </p>
         </div>
 
         {audit.length === 0 ? (
-          <div className="rounded-lg border border-border bg-secondary/30 p-4 text-center">
-            <p className="text-[10px] text-muted-foreground">{t('emptyStateText')}</p>
+          <div className="rounded-lg border border-border/60 bg-surface p-4 text-center">
+            <p className="text-[10px] text-text-tertiary">{t('emptyStateText')}</p>
           </div>
         ) : (
           <ul className="relative space-y-2">
@@ -144,11 +129,11 @@ export function AdminDashboard() {
                   aria-hidden
                 />
                 <div className="flex items-end gap-2">
-                  <span className="shrink-0 text-[9px] font-bold text-muted-foreground whitespace-nowrap">
+                  <span className="shrink-0 text-[9px] font-bold text-text-tertiary whitespace-nowrap">
                     {formatDate(log.created_at, true)}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                    <p className="text-[10px] uppercase tracking-wider text-text-tertiary">
                       {log.action}
                     </p>
                     <p className="truncate text-sm font-semibold text-foreground">
@@ -163,9 +148,9 @@ export function AdminDashboard() {
       </section>
 
       {/* Bottom actions — create assignment only; audit is in the sidebar */}
-      <div className="mt-3 flex items-center gap-2 pt-3 border-t border-border">
+      <div className="mt-3 flex items-center gap-2 pt-3 border-t border-border/60">
         <Link to="/assignments">
-          <Button variant="outline" size="sm">
+          <Button variant="outline" size="sm" className="btn-minimal">
             <FileText className="h-3.5 w-3.5" aria-hidden /> {t('createAssignment')}
           </Button>
         </Link>

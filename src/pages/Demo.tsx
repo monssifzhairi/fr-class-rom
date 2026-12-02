@@ -10,7 +10,6 @@ interface DemoRole {
   label: string;
   description: string;
   icon: React.ReactNode;
-  accent: string;
 }
 
 const ROLES: DemoRole[] = [
@@ -19,21 +18,18 @@ const ROLES: DemoRole[] = [
     label: 'Élève',
     description: 'Tableau de bord élève — exposés, dépôts, corrections',
     icon: <User className="h-5 w-5" aria-hidden />,
-    accent: 'bg-primary/10 text-primary',
   },
   {
     id: 'teacher',
     label: 'Enseignant',
     description: 'Tableau de bord enseignant — soumissions, notes, exposés',
     icon: <GraduationCap className="h-5 w-5" aria-hidden />,
-    accent: 'bg-primary/10 text-primary',
   },
   {
     id: 'admin',
     label: 'Administrateur',
     description: 'Tableau de bord admin — utilisateurs, classe, audit',
     icon: <ShieldCheck className="h-5 w-5" aria-hidden />,
-    accent: 'bg-primary/10 text-primary',
   },
 ];
 
@@ -48,38 +44,40 @@ export function Demo() {
   };
 
   return (
-    <div className="min-h-dvh bg-background text-foreground flex flex-col">
+    <div className="bg-surface min-h-dvh text-foreground flex flex-col">
       {/* Demo banner — clearly labeled */}
-      <div className="border-b border-border/60 bg-background/80 backdrop-blur-md sticky top-0 z-40">
+      <div className="border-b border-border/60 bg-surface/80 backdrop-blur-md sticky top-0 z-40">
         <div className="mx-auto max-w-7xl px-4 py-3 sm:px-6 lg:px-8">
           <div className="flex items-center gap-2 rounded-lg border border-warning/30 bg-warning/5 px-3 py-2">
             <ShieldCheck className="h-4 w-4 text-warning-foreground" aria-hidden />
-            <span className="text-xs font-bold text-warning-foreground uppercase tracking-wider">
+            <span className="text-[10px] font-bold text-warning-foreground uppercase tracking-wider">
               DEMO PRÉVIEW — DONNÉES LOCALES SIMULÉES
             </span>
           </div>
         </div>
       </div>
 
-      <div className="flex-1 flex flex-col items-center justify-center px-4">
+      <div className="flex-1 flex flex-col items-center justify-start px-6 py-12 sm:py-16">
         <div className="w-full max-w-2xl">
           <div className="text-center mb-10">
-            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/25 mx-auto mb-4">
-              <Play className="h-8 w-8" aria-hidden />
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm shadow-primary/20 mx-auto mb-4">
+              <span className="text-[10px] font-display font-black tracking-tighter">
+                M
+              </span>
             </div>
-            <h1 className="font-display text-4xl font-extrabold tracking-tight text-foreground mb-2">
+            <h1 className="font-display text-3xl font-extrabold tracking-tight text-foreground mb-2 sm:text-4xl">
               MONSSIF CLASSROOM
             </h1>
-            <p className="text-[10px] font-medium tracking-[0.15em] text-muted-foreground uppercase mb-6">
-              MONSSIF // DIGITAL LAB
+            <p className="text-[10px] font-medium tracking-[0.15em] text-text-tertiary uppercase mb-6">
+              monssif // atelier
             </p>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm text-text-secondary">
               Prévisualisez l’interface redessinée. Aucune donnée n’est envoyée à Supabase.
             </p>
           </div>
 
           <div className="space-y-3">
-            <p className="text-xs font-bold uppercase tracking-wider text-primary mb-4">
+            <p className="text-[9px] font-bold uppercase tracking-widest text-text-tertiary mb-4">
               Choisir un rôle
             </p>
             <div className="grid gap-3">
@@ -88,25 +86,25 @@ export function Demo() {
                   key={role.id}
                   onClick={() => setSelectedRole(role.id)}
                   className={cn(
-                    'flex items-center gap-4 rounded-xl border px-4 py-4 text-left transition-colors',
+                    'flex items-center gap-4 rounded-lg border px-4 py-4 text-left transition-colors',
                     selectedRole === role.id
                       ? 'border-primary bg-primary/10 text-primary-foreground'
-                      : 'border-border text-muted-foreground hover:bg-accent/50 hover:text-foreground',
+                      : 'border-border/60 text-text-tertiary hover:bg-surface-alt hover:text-foreground',
                   )}
                 >
-                  <div className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-lg', role.accent)}>
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border/60 bg-surface">
                     {role.icon}
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="font-semibold text-foreground">{role.label}</p>
-                    <p className="text-[10px] text-muted-foreground">{role.description}</p>
+                    <p className="text-[10px] text-text-tertiary">{role.description}</p>
                   </div>
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
                       setSelectedRole(role.id);
                     }}
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-accent/50"
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-text-tertiary hover:bg-surface-alt transition-colors"
                     aria-label={`Entrer démo ${role.label}`}
                   >
                     <Play className="h-4 w-4" aria-hidden />
@@ -119,13 +117,13 @@ export function Demo() {
           <div className="mt-8 flex items-center justify-between gap-3">
             <button
               onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
-              className="flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
+              className="flex items-center gap-2 rounded-lg border border-border/60 px-3 py-2 text-[10px] font-semibold text-text-tertiary hover:text-foreground transition-colors"
               title="Basculer le thème"
             >
               {theme === 'dark' ? <Sun className="h-4 w-4" aria-hidden /> : <Moon className="h-4 w-4" aria-hidden />}
               <span>Thème : {theme === 'dark' ? 'Sombre' : 'Clair'}</span>
             </button>
-            <p className="text-[10px] text-muted-foreground/60">
+            <p className="text-[10px] text-text-tertiary/60">
               Read-only · Aucune écriture en base
             </p>
           </div>
@@ -134,7 +132,7 @@ export function Demo() {
             <Button
               onClick={enterDemo}
               disabled={!selectedRole}
-              className="w-full"
+              className="w-full btn-primary-soft"
             >
               {selectedRole ? `Entrer en démo — ${ROLES.find((r) => r.id === selectedRole)?.label}` : 'Sélectionnez un rôle'}
             </Button>

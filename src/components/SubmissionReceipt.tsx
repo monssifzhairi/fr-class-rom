@@ -32,14 +32,14 @@ export function SubmissionReceipt({
   return (
     <div className={cn('max-w-md mx-auto', className)}>
       <div className="flex flex-col gap-4">
-        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-success text-success-foreground shadow-lg shadow-success/25">
-          <CheckCircle2 className="h-7 w-7" aria-hidden />
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-success text-success-foreground border border-success/20">
+          <CheckCircle2 className="h-6 w-6" aria-hidden />
         </div>
 
-        <div className="border border-border/60 rounded-xl bg-card p-6">
+        <div className="border border-border/60 rounded-lg bg-surface p-6">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 flex-1">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-text-tertiary">
                 {t('uploadSuccess')}
               </p>
               <h3 className="mt-0.5 font-display text-lg font-bold tracking-tight text-foreground">
@@ -49,26 +49,26 @@ export function SubmissionReceipt({
           </div>
 
           <div className="mt-4 border-t border-border/60 pt-4">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-2">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-text-tertiary mb-2">
               {t('files')} ({files.length})
             </p>
             <ul className="flex flex-col gap-1.5">
               {files.map((file, i) => (
-                <li key={i} className="flex items-center gap-2.5 rounded-lg border border-border/60 bg-secondary/40 px-3 py-2">
-                  <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-secondary text-[10px] font-bold text-muted-foreground">
+                <li key={i} className="flex items-center gap-2.5 rounded-lg border border-border/60 bg-surface-alt px-3 py-2">
+                  <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-surface border border-border/60 text-[10px] font-bold text-text-tertiary">
                     {file.extension?.toUpperCase() ?? 'FILE'}
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-foreground">
                       {file.name}
                     </p>
-                    <p className="text-[10px] text-muted-foreground tabular-nums">
+                    <p className="text-[10px] text-text-tertiary tabular-nums">
                       {formatBytes(file.size)}
                     </p>
                   </div>
                 </li>
               ))}
-              <li className="flex items-center justify-between gap-2.5 rounded-lg border border-border/60 bg-secondary/30 px-3 py-2">
+              <li className="flex items-center justify-between gap-2.5 rounded-lg border border-border/60 bg-surface-alt px-3 py-2">
                 <span className="text-sm font-semibold text-foreground tabular-nums">
                   {t('storageUsed')}
                 </span>
@@ -80,14 +80,14 @@ export function SubmissionReceipt({
           </div>
 
           <div className="mt-4 border-t border-border/60 pt-4 flex items-center gap-3">
-            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-secondary text-[10px] font-bold text-muted-foreground">
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface border border-border/60 text-[10px] font-bold text-text-tertiary">
               <Clock3 className="h-3.5 w-3.5" aria-hidden />
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-xs font-semibold text-foreground">
                 {t('submittedOn')}
               </p>
-              <p className="text-[10px] text-muted-foreground tabular-nums">
+              <p className="text-[10px] text-text-tertiary tabular-nums">
                 {formatDate(submittedAt, true)}
               </p>
             </div>
@@ -96,11 +96,11 @@ export function SubmissionReceipt({
 
         <div className="flex flex-col sm:flex-row gap-2 mt-2">
           {onDownloadAll && files.length > 0 && (
-            <Button onClick={onDownloadAll} className="flex-1">
+            <Button onClick={onDownloadAll} className="flex-1 btn-primary-soft">
               <Download className="h-4 w-4" aria-hidden /> {t('downloadZip')}
             </Button>
           )}
-          <Button variant="outline" onClick={onDone} className="flex-1">
+          <Button variant="outline" className="btn-minimal" flex-1 onClick={onDone}>
             {t('close')}
           </Button>
         </div>

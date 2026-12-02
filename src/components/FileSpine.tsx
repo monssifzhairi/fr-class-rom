@@ -40,7 +40,7 @@ export function FileSpine({ items, className }: FileSpineProps) {
         <div
           key={item.id}
           className={cn(
-            'flex items-center gap-3 px-3 py-2.5 rounded-lg border border-border/60 bg-secondary/40',
+            'flex items-center gap-3 px-3 py-2.5 rounded-lg border border-border/60 bg-surface hover:bg-surface-alt transition-colors',
             item.status === 'error' && 'border-destructive/20 bg-destructive/5',
           )}
         >
@@ -65,16 +65,16 @@ export function FileSpine({ items, className }: FileSpineProps) {
             <p className="truncate text-sm font-semibold text-foreground">
               {item.name}
             </p>
-            <p className="text-[10px] text-muted-foreground tabular-nums">
+            <p className="text-[10px] text-text-tertiary tabular-nums">
               {formatBytes(item.size)}
             </p>
           </div>
           {item.status === 'uploading' && item.progress !== undefined && (
             <div className="shrink-0 w-24">
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-secondary">
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-alt">
                 <div className="h-full rounded-full bg-primary transition-all duration-300" style={{ width: `${item.progress}%` }} />
               </div>
-              <p className="text-[10px] text-muted-foreground tabular-nums mt-0.5">{item.progress}%</p>
+              <p className="text-[10px] text-text-tertiary tabular-nums mt-0.5">{item.progress}%</p>
             </div>
           )}
           {item.status === 'error' && item.error && (
@@ -87,7 +87,7 @@ export function FileSpine({ items, className }: FileSpineProps) {
               {item.onPreview && item.status === 'done' && (
                 <button
                   onClick={() => item.onPreview!(item.id)}
-                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-accent/50 hover:text-foreground"
+                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-text-tertiary hover:bg-surface-alt hover:text-foreground transition-colors"
                   aria-label={`${t('preview')} ${item.name}`}
                 >
                   <Eye className="h-3.5 w-3.5" aria-hidden />
@@ -96,7 +96,7 @@ export function FileSpine({ items, className }: FileSpineProps) {
               {item.onDownload && item.status === 'done' && (
                 <button
                   onClick={() => item.onDownload!(item.id)}
-                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-accent/50 hover:text-foreground"
+                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-text-tertiary hover:bg-surface-alt hover:text-foreground transition-colors"
                   aria-label={`${t('download')} ${item.name}`}
                 >
                   <Download className="h-3.5 w-3.5" aria-hidden />
@@ -105,7 +105,7 @@ export function FileSpine({ items, className }: FileSpineProps) {
               {item.removable && item.onRemove && item.status !== 'done' && item.status !== 'uploading' && (
                 <button
                   onClick={() => item.onRemove!(item.id)}
-                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-text-tertiary hover:bg-destructive/5 hover:text-destructive transition-colors"
                   aria-label={`Retirer ${item.name}`}
                 >
                   <X className="h-3.5 w-3.5" aria-hidden />
@@ -124,7 +124,7 @@ function FileIcon({ extension, mimeType, size = 'md' }: { extension?: string | n
   const sizes = { sm: 'h-7 w-7', md: 'h-9 w-9', lg: 'h-11 w-11' };
   const iconSizes = { sm: 'h-3.5 w-3.5', md: 'h-4 w-4', lg: 'h-5 w-5' };
 
-  let bg = 'bg-secondary text-muted-foreground';
+  let bg = 'bg-surface-alt text-text-tertiary border border-border/60';
   let icon: ReactNode = null;
 
   if (ext === 'pdf') {
@@ -143,14 +143,14 @@ function FileIcon({ extension, mimeType, size = 'md' }: { extension?: string | n
     bg = 'bg-accent/10 text-accent-foreground border border-accent/20';
     icon = <FileVideo className={iconSizes[size]} aria-hidden />;
   } else if (ext === 'txt') {
-    bg = 'bg-secondary text-muted-foreground';
+    bg = 'bg-surface-alt text-text-tertiary border border-border/60';
     icon = <FileText className={iconSizes[size]} aria-hidden />;
   } else {
     icon = <File className={iconSizes[size]} aria-hidden />;
   }
 
   return (
-    <div className={cn('flex shrink-0 items-center justify-center rounded-2xl', sizes[size], bg)}>
+    <div className={cn('flex shrink-0 items-center justify-center rounded-lg', sizes[size], bg)}>
       {icon}
     </div>
   );

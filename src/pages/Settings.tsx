@@ -4,7 +4,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useTheme, type ColorIdentity, type Theme } from '@/contexts/ThemeContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { supabase } from '@/lib/supabase';
-import { Button, Card, CardHeader, CardTitle, Input, useToasts, Toasts } from '@/components/ui';
+import { Button, Input, useToasts, Toasts, PageHeader } from '@/components/ui';
 import { cn } from '@/lib/utils';
 
 type ThemeCard = {
@@ -100,51 +100,50 @@ export function Settings() {
   };
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
       <Toasts toasts={toasts} />
 
-      <div>
-        <h1 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-          {t('settings')}
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">{t('accountSettings')}</p>
-      </div>
+      {/* Page header — editorial */}
+      <PageHeader
+        title={t('settings')}
+        subtitle={t('accountSettings')}
+      />
 
       <div className="grid gap-4 lg:grid-cols-2">
         {/* Account */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
+        <div className="rounded-lg border border-border bg-surface">
+          <div className="border-b border-border/60 pb-3 px-5 pt-4">
+            <h2 className="flex items-center gap-2 text-sm font-bold text-foreground">
               <User className="h-4 w-4 text-primary" aria-hidden /> {t('account')}
-            </CardTitle>
-          </CardHeader>
+            </h2>
+          </div>
           <form onSubmit={handleSaveProfile} className="flex flex-col gap-3 px-5 pb-5">
-            <div className="flex items-center gap-3 rounded-xl bg-secondary p-3">
+            <div className="flex items-center gap-3 rounded-lg border border-border/60 bg-surface-alt p-3">
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground text-sm font-bold">
                 {(profile?.display_name ?? '?').slice(0, 2).toUpperCase()}
               </div>
               <div className="min-w-0">
                 <p className="font-display text-base font-bold text-foreground tracking-tight">{profile?.display_name}</p>
-                <p className="text-[11px] text-muted-foreground uppercase tracking-wider">
+                <p className="text-[11px] text-text-tertiary uppercase tracking-wider">
                   @{profile?.username} · {t(profile?.role as 'admin' | 'teacher' | 'student')}
                 </p>
               </div>
             </div>
-            <Input label={t('displayName')} value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
-            <Input label={t('username')} value={profile?.username ?? ''} disabled hint={t('usernameCannotChange')} />
-            <Button type="submit" loading={savingProfile} className="self-start">
+            <Input label={t('displayName')} value={displayName} onChange={(e) => setDisplayName(e.target.value)} className="input-hair" />
+            <Input label={t('username')} value={profile?.username ?? ''} disabled hint={t('usernameCannotChange')} className="input-hair" />
+            <Button type="submit" loading={savingProfile} className="self-start btn-primary-soft">
               <Save className="h-3.5 w-3.5" aria-hidden /> {t('save')}
             </Button>
           </form>
-        </Card>
+        </div>
 
         {/* Security */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
+        <div className="rounded-lg border border-border bg-surface">
+          <div className="border-b border-border/60 pb-3 px-5 pt-4">
+            <h2 className="flex items-center gap-2 text-sm font-bold text-foreground">
               <Lock className="h-4 w-4 text-primary" aria-hidden /> {t('security')}
-            </CardTitle>
-          </CardHeader>
+            </h2>
+          </div>
           <form onSubmit={handleChangePassword} className="flex flex-col gap-3 px-5 pb-5">
             <div className="relative">
               <Input
@@ -154,12 +153,12 @@ export function Settings() {
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder={t('newPasswordPlaceholder')}
                 autoComplete="new-password"
-                className="pe-10"
+                className="pe-10 input-hair"
               />
               <button
                 type="button"
                 onClick={() => setShow((v) => !v)}
-                className="absolute pe-3 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-accent/50"
+                className="absolute pe-3 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-text-tertiary hover:text-foreground hover:bg-surface-alt transition-colors"
                 aria-label={show ? t('hidePassword') : t('showPassword')}
               >
                 {show ? <EyeOff className="h-4 w-4" aria-hidden /> : <Eye className="h-4 w-4" aria-hidden />}
@@ -172,25 +171,26 @@ export function Settings() {
               onChange={(e) => setConfirm(e.target.value)}
               placeholder={t('newPasswordPlaceholder')}
               autoComplete="new-password"
+              className="input-hair"
             />
             {error && (
-              <p className="flex items-center gap-1.5 rounded-xl bg-destructive/5 p-2.5 text-sm font-medium text-destructive" role="alert">
+              <p className="flex items-center gap-1.5 rounded-lg border border-destructive/20 bg-destructive/5 p-2.5 text-sm font-medium text-destructive" role="alert">
                 <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden /> {error}
               </p>
             )}
-            <Button type="submit" loading={changing} className="self-start">
+            <Button type="submit" loading={changing} className="self-start btn-primary-soft">
               <Lock className="h-3.5 w-3.5" aria-hidden /> {t('changePassword')}
             </Button>
           </form>
-        </Card>
+        </div>
 
         {/* Appearance */}
-        <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
+        <div className="lg:col-span-2 rounded-lg border border-border bg-surface">
+          <div className="border-b border-border/60 pb-3 px-5 pt-4">
+            <h2 className="flex items-center gap-2 text-sm font-bold text-foreground">
               <Palette className="h-4 w-4 text-primary" aria-hidden /> {t('preferences')}
-            </CardTitle>
-          </CardHeader>
+            </h2>
+          </div>
           <div className="grid gap-4 px-5 pb-5 sm:grid-cols-2">
             <div>
               <p className="mb-2 text-sm font-semibold text-foreground">{t('colorIdentity')}</p>
@@ -201,10 +201,10 @@ export function Settings() {
                     onClick={() => setColorIdentity(card.id)}
                     aria-pressed={colorIdentity === card.id}
                     className={cn(
-                      'flex items-center gap-3 rounded-xl border-2 p-3 transition-colors',
+                      'flex items-center gap-3 rounded-lg border-2 p-3 transition-colors',
                       colorIdentity === card.id
-                        ? `border-${card.accent.replace('#', '')} bg-${card.accent.replace('#', '')}/10 text-foreground`
-                        : 'border-border text-muted-foreground hover:bg-accent/50',
+                        ? 'border-accent-champagne bg-surface-alt text-foreground'
+                        : 'border-border/60 text-text-tertiary hover:bg-surface-alt',
                     )}
                   >
                     <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border/60 bg-background">
@@ -212,7 +212,7 @@ export function Settings() {
                     </div>
                     <div>
                       <p className="font-semibold text-foreground">{card.name}</p>
-                      <p className="text-[10px] text-muted-foreground">{card.description}</p>
+                      <p className="text-[10px] text-text-tertiary">{card.description}</p>
                     </div>
                     {colorIdentity === card.id && (
                       <div className="h-5 w-5 shrink-0 rounded-full bg-primary text-primary-foreground">
@@ -232,10 +232,10 @@ export function Settings() {
                     onClick={() => setTheme(opt.value)}
                     aria-pressed={theme === opt.value}
                     className={cn(
-                      'flex flex-col items-center gap-1.5 rounded-xl border-2 px-3 py-2.5 text-xs font-semibold transition-colors',
+                      'flex flex-col items-center gap-1.5 rounded-lg border-2 px-3 py-2.5 text-xs font-semibold transition-colors',
                       theme === opt.value
-                        ? 'border-primary bg-primary/10 text-primary'
-                        : 'border-border text-muted-foreground hover:bg-accent/50',
+                        ? 'border-accent-champagne bg-surface-alt text-primary'
+                        : 'border-border/60 text-text-tertiary hover:bg-surface-alt',
                     )}
                   >
                     {opt.icon}
@@ -245,7 +245,7 @@ export function Settings() {
               </div>
             </div>
           </div>
-        </Card>
+        </div>
       </div>
     </div>
   );

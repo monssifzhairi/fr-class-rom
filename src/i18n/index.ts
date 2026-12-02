@@ -49,6 +49,7 @@ export const translations = {
     confirmPassword: 'Confirmer le mot de passe',
     currentPassword: 'Mot de passe actuel',
     theme: 'Thème',
+    apparence: 'Apparence',
     colorIdentity: 'Identité visuelle',
     appearanceMode: 'Mode d\'apparence',
     light: 'Clair',

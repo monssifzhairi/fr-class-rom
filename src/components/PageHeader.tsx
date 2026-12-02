@@ -15,7 +15,7 @@ interface PageHeaderProps {
 /**
  * PageHeader — editorial page header.
  * Consistent pattern: title, optional subtitle, optional action, optional back link.
- * Replaces oversized hero sections across all pages.
+ * Uses Inter Tight condensed display for the title, small caps kicker above.
  */
 export function PageHeader({
   title,
@@ -41,26 +41,28 @@ export function PageHeader({
   return (
     <div
       className={cn(
-        'flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 border-b border-border/60 pb-4 mb-6',
+        'flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-border/60 pb-6 mb-8',
         className,
       )}
     >
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-1.5">
         {showBack && backLink && (
           <button
             onClick={handleBack}
-            className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground hover:text-primary transition-colors"
+            className="flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-widest text-tertiary hover:text-accent-champagne transition-colors"
             aria-label={t('back')}
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
             {t('back')}
           </button>
         )}
-        <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+        <p className="text-[9px] font-bold uppercase tracking-widest text-text-tertiary">
           {title.split(' · ')[0]}
         </p>
-        <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">{title}</h1>
-        {subtitle && <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>}
+        <h1 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+          {title}
+        </h1>
+        {subtitle && <p className="mt-1.5 text-sm text-muted-foreground">{subtitle}</p>}
       </div>
       {action && <div className="flex items-center gap-2">{action}</div>}
     </div>

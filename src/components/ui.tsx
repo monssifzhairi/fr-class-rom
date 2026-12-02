@@ -217,8 +217,8 @@ export function Input({ label, error, hint, className, ...props }: InputProps) {
       <ShadcnInput
         id={inputId}
         className={cn(
-          'h-10 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50',
-          error && 'border-destructive focus-visible:ring-destructive',
+          'h-10 w-full rounded-lg border border-border/60 bg-surface px-3 py-1.5 text-sm text-foreground transition-colors placeholder:text-text-tertiary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50',
+          error && 'border-destructive/20 bg-destructive/5 focus-visible:ring-destructive',
         )}
         {...props}
       />
@@ -304,7 +304,7 @@ export function Textarea({
       )}
       <ShadcnTextarea
         id={inputId}
-        className="flex min-h-[80px] w-full rounded-xl border border-input bg-background px-3 py-2 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+        className="flex min-h-[80px] w-full rounded-lg border border-border/60 bg-surface px-3 py-2 text-sm text-foreground transition-colors placeholder:text-text-tertiary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
         {...props}
       />
     </div>
@@ -351,7 +351,7 @@ export function Select({
         required={required}
         name={name}
       >
-        <SelectTrigger className="h-10 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50">
+        <SelectTrigger className="h-10 w-full rounded-lg border border-border/60 bg-surface px-3 py-2 text-sm text-foreground transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50">
           <SelectValue placeholder="" />
         </SelectTrigger>
         <SelectContent className="p-2">

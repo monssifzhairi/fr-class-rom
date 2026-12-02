@@ -1,4 +1,4 @@
-import { useState, useEffect, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 
 import { NavLink, useNavigate } from 'react-router-dom';
 import {
@@ -9,11 +9,10 @@ import {
   Settings,
   LogOut,
   Menu,
-  X,
   Sun,
   Moon,
   MonitorSmartphone,
-  GraduationCap,
+  ChevronRight,
   ClipboardCheck,
   ScrollText,
 } from 'lucide-react';
@@ -34,17 +33,19 @@ export type { NavItem };
 
 function Logo({ compact = false }: { compact?: boolean }) {
   return (
-    <div className="flex items-center gap-2.5">
+    <div className="flex items-center gap-2.5 px-3 py-3 min-w-0">
       <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm shadow-primary/20">
-        <GraduationCap className="h-5 w-5" aria-hidden />
+        <span className="text-[10px] font-display font-black tracking-tighter">
+          M
+        </span>
       </div>
       {!compact && (
-        <div className="min-w-0">
-          <p className="font-display text-sm font-bold leading-tight tracking-tight text-foreground">
-            MONSSIF
+        <div className="min-w-0 truncate">
+          <p className="font-display text-xs font-bold leading-tight tracking-tight text-foreground uppercase tracking-widest">
+            monssif
           </p>
-          <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-primary">
-            Classroom
+          <p className="text-[8px] font-bold uppercase tracking-[0.25em] text-primary">
+            atelier
           </p>
         </div>
       )}
@@ -54,24 +55,11 @@ function Logo({ compact = false }: { compact?: boolean }) {
 
 export function Layout({ children }: { children: ReactNode }) {
   const { profile, signOut } = useAuth();
-  const { theme, setTheme, resolvedTheme } = useTheme();
+  const { theme, setTheme, resolvedTheme, colorIdentity, setColorIdentity } = useTheme();
   const { t } = useLanguage();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [showInstall, setShowInstall] = useState(false);
-  type InstallPromptEvent = Event & { detail: { prompt: () => Promise<void> } };
-  const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent['detail'] | null>(null);
-
-  useEffect(() => {
-    const handler = (e: InstallPromptEvent) => {
-      e.preventDefault();
-      setInstallPrompt(e.detail);
-      const timer = setTimeout(() => setShowInstall(true), 5000);
-      return () => clearTimeout(timer);
-    };
-    window.addEventListener('beforeinstallprompt', handler as unknown as EventListener);
-    return () => window.removeEventListener('beforeinstallprompt', handler as unknown as EventListener);
-  }, []);
+  const [sidebarExpanded, setSidebarExpanded] = useState(false);
 
   const role = profile?.role ?? 'student';
 
@@ -108,76 +96,104 @@ export function Layout({ children }: { children: ReactNode }) {
         {t('skipToContent')}
       </a>
 
-      {/* Top masthead navigation — editorial, no sidebar */}
-      <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur-md">
-        <div className="mx-auto flex h-20 w-full max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          {/* Brand */}
-          <div className="flex items-center gap-3">
-            <Logo compact />
+      {/* Left sidebar — compact editorial navigation */}
+      <aside
+        className={cn(
+          'fixed inset-y-0 start-0 z-40 border-r border-border/60 bg-background/80 backdrop-blur-md flex flex-col transition-all duration-300',
+          sidebarExpanded ? 'w-64' : 'w-20',
+        )
+      }
+      >
+        <div className="flex flex-col h-full">
+          <div className="flex items-center justify-between">
+            <div
+              onClick={() => setSidebarExpanded(!sidebarExpanded)}
+              className="flex h-14 w-full items-center cursor-pointer"
+              aria-label="Développer le menu"
+            >
+              <Logo compact={!sidebarExpanded} />
+              {sidebarExpanded && (
+                <ChevronRight
+                  className="ml-auto h-4 w-4 text-muted-foreground transition-transform duration-300"
+                  style={{ transform: 'rotate(90deg)' }}
+                  aria-hidden
+                />
+              )}
+            </div>
+            <button
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-foreground hover:bg-accent/50 lg:hidden"
+              onClick={() => setMenuOpen(true)}
+              aria-label={t('toggleMenu')}
+            >
+              <Menu className="h-5 w-5" aria-hidden />
+            </button>
           </div>
 
-          {/* Primary navigation — horizontal, text-only */}
-          <nav className="hidden lg:flex items-center gap-8" aria-label="Navigation principale">
+          <nav className="flex-1 overflow-y-auto space-y-1 px-1 py-4" aria-label="Navigation principale">
             {navItems.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
-                className={({ isActive }) =>
+                className={({ isActive: active }) =>
                   cn(
-                    'text-[11px] font-bold uppercase tracking-wider transition-colors',
-                    isActive
-                      ? 'text-primary underline underline-offset-4 decoration-primary/30 decoration-wavy'
-                      : 'text-muted-foreground hover:text-foreground',
+                    'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors border-transparent',
+                    active
+                      ? 'bg-primary/10 text-primary-foreground border-start-2 border-primary ps-2'
+                      : sidebarExpanded
+                        ? 'text-muted-foreground hover:bg-accent/50 hover:text-foreground'
+                        : 'text-muted-foreground hover:bg-accent/50 hover:text-foreground',
                   )
                 }
               >
-                {item.label}
+                {item.icon}
+                {sidebarExpanded && <span className="whitespace-nowrap truncate">{item.label}</span>}
               </NavLink>
             ))}
           </nav>
 
-          {/* Controls — theme + user */}
-          <div className="flex items-center gap-3">
+          <div className="border-t border-border/60 p-3 space-y-2">
+            <div className="flex items-center justify-between px-2 py-2">
+              <span className="text-[9px] font-bold uppercase tracking-wider text-text-tertiary">
+                {t('apparence')}
+              </span>
+            </div>
             <button
-              onClick={() => setTheme(theme === 'light' ? 'dark' : theme === 'dark' ? 'system' : 'light')}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-foreground hover:bg-accent/50"
+              onClick={() =>
+                setTheme(theme === 'light' ? 'dark' : theme === 'dark' ? 'system' : 'light')
+              }
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-foreground hover:bg-accent/50"
               aria-label={t('toggleTheme')}
               title={`${t('theme')} : ${t(theme as 'light' | 'dark' | 'system')}`}
             >
               {themeIcon}
             </button>
-
-            <div className="flex items-center gap-3 rounded-xl bg-accent/50 p-1">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground text-[10px] font-bold">
-                {profile?.display_name?.slice(0, 2).toUpperCase() ?? '?'}
-              </div>
-              <div className="hidden sm:block min-w-0">
-                <p className="truncate text-sm font-bold text-foreground">{profile?.display_name}</p>
-                <p className="truncate text-[9px] text-muted-foreground uppercase tracking-wider">
-                  @{profile?.username}
-                </p>
-              </div>
-              <button
-                onClick={handleSignOut}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                aria-label={t('logout')}
-                title={t('logout')}
-              >
-                <LogOut className="h-4 w-4" aria-hidden />
-              </button>
-            </div>
+            <button
+              onClick={() => setColorIdentity(colorIdentity === 'graphite' ? 'emerald' : 'graphite')}
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-foreground hover:bg-accent/50"
+              aria-label="Changer l'identité couleur"
+              title={`Identité : ${colorIdentity}`}
+            >
+              {colorIdentity === 'graphite' ? (
+                <div className="h-4 w-4 rounded-full bg-amber-400 shadow" aria-hidden />
+              ) : (
+                <div className="h-4 w-4 rounded-full bg-emerald-500 shadow" aria-hidden />
+              )}
+            </button>
           </div>
 
-          {/* Mobile menu button */}
-          <button
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-foreground hover:bg-accent/50 lg:hidden"
-            onClick={() => setMenuOpen(true)}
-            aria-label={t('toggleMenu')}
-          >
-            <Menu className="h-5 w-5" aria-hidden />
-          </button>
+          <div className="mt-auto pt-4 pb-2">
+            <button
+              onClick={handleSignOut}
+              className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-accent/50 hover:text-destructive transition-colors"
+              aria-label={t('logout')}
+              title={t('logout')}
+            >
+              <LogOut className="h-4 w-4" aria-hidden />
+              {sidebarExpanded && <span className="whitespace-nowrap">{t('logout')}</span>}
+            </button>
+          </div>
         </div>
-      </header>
+      </aside>
 
       {/* Mobile drawer */}
       {menuOpen && (
@@ -187,10 +203,10 @@ export function Layout({ children }: { children: ReactNode }) {
             onClick={() => setMenuOpen(false)}
             aria-label={t('closeMenu')}
           />
-          <aside className="absolute inset-y-0 start-0 w-72 max-w-[85vw] bg-sidebar shadow-2xl animate-slide-up dark:bg-card border-r border-border/60">
+          <aside className="absolute inset-y-0 start-0 w-72 max-w-[85vw] bg-background shadow-2xl animate-slide-up dark:bg-card border-r border-border/60">
             <div className="flex h-full flex-col">
               <div className="ps-4 pe-4 py-5 border-b border-border/60">
-                <Logo />
+                <Logo compact={false} />
               </div>
 
               <nav className="flex-1 space-y-0.5 overflow-y-auto ps-3 pe-3 py-3" aria-label="Navigation principale">
@@ -215,7 +231,7 @@ export function Layout({ children }: { children: ReactNode }) {
               </nav>
 
               <div className="border-t border-border/60 p-4">
-                <div className="flex items-center gap-3 rounded-xl bg-accent/50 p-3">
+                <div className="flex items-center gap-3 rounded-xl bg-accent/50 p-3 mb-4">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground text-xs font-bold">
                     {profile?.display_name?.slice(0, 2).toUpperCase() ?? '?'}
                   </div>
@@ -225,15 +241,16 @@ export function Layout({ children }: { children: ReactNode }) {
                       @{profile?.username}
                     </p>
                   </div>
-                  <button
-                    onClick={handleSignOut}
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                    aria-label={t('logout')}
-                    title={t('logout')}
-                  >
-                    <LogOut className="h-4 w-4" aria-hidden />
-                  </button>
                 </div>
+                <button
+                  onClick={handleSignOut}
+                  className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors"
+                  aria-label={t('logout')}
+                  title={t('logout')}
+                >
+                  <LogOut className="h-4 w-4" aria-hidden />
+                  {t('logout')}
+                </button>
               </div>
             </div>
           </aside>
@@ -241,55 +258,10 @@ export function Layout({ children }: { children: ReactNode }) {
       )}
 
       {/* Content */}
-      <div className="flex min-h-dvh flex-col">
+      <div className={cn('flex min-h-dvh flex-col', sidebarExpanded ? 'ps-64' : 'ps-20')}>
         <main id="main-content" className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8 pb-20">
           {children}
         </main>
-
-        {/* PWA Install Prompt */}
-        {showInstall && (
-          <div className="fixed bottom-[90px] inset-x-1/2 -translate-x-1/2 z-[80] flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2.5 shadow-xl animate-slide-up">
-            <span className="text-sm text-foreground">{t('installPrompt')}</span>
-            <button
-              onClick={() => { if (installPrompt) installPrompt.prompt(); setShowInstall(false); }}
-              className="flex h-8 items-center justify-center rounded-xl px-3 text-sm font-semibold text-primary hover:bg-accent/50"
-            >
-              Installer
-            </button>
-            <button
-              onClick={() => setShowInstall(false)}
-              className="flex h-8 w-8 items-center justify-center rounded-xl text-muted-foreground hover:bg-accent/50"
-            >
-              <X className="h-4 w-4" aria-hidden />
-            </button>
-          </div>
-        )}
-
-        {/* Mobile bottom nav */}
-        <nav
-          className="fixed inset-x-0 bottom-0 z-40 border-t border-border/60 bg-background/95 pb-safe backdrop-blur-md lg:hidden"
-          aria-label="Navigation mobile"
-        >
-          <div className="mx-auto flex max-w-md items-center justify-around px-2">
-            {navItems.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                className={({ isActive }) =>
-                  cn(
-                    'flex flex-col items-center gap-1 rounded-xl px-3 py-2 text-[10px] font-semibold transition-colors',
-                    isActive
-                      ? 'text-primary dark:text-primary'
-                      : 'text-muted-foreground',
-                  )
-                }
-              >
-                {item.icon}
-                <span className="max-w-[64px] truncate">{item.label}</span>
-              </NavLink>
-            ))}
-          </div>
-        </nav>
       </div>
     </div>
   );

@@ -18,7 +18,6 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import {
   Badge,
   Button,
-  Card,
   EmptyState,
   ErrorState,
   Input,
@@ -28,9 +27,11 @@ import {
   Textarea,
   useToasts,
   Toasts,
+  PageHeader,
 } from '@/components/ui';
 import { generateTempPassword } from '@/lib/constants';
 import type { ClassRoom, Profile, UserRole } from '@/lib/types';
+import { cn } from '@/lib/utils';
 
 interface CreatedCredential {
   username: string;
@@ -159,54 +160,64 @@ export function Users() {
   if (error) return <ErrorState message={error} onRetry={() => void load()} />;
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
       <Toasts toasts={toasts} />
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-            {t('users')}
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {users.length} {t('usersLower')}
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="outline" onClick={() => setBulkOpen(true)}>
-            <Upload className="h-3.5 w-3.5" aria-hidden /> {t('bulkImport')}
-          </Button>
-          <Button onClick={() => setCreateOpen(true)}>
-            <UserPlus className="h-3.5 w-3.5" aria-hidden /> {t('createUser')}
-          </Button>
-        </div>
-      </div>
+      {/* Page header — editorial */}
+      <PageHeader
+        title={t('users')}
+        subtitle={`${users.length} ${t('usersLower')}`}
+        action={
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" className="btn-minimal" onClick={() => setBulkOpen(true)}>
+              <Upload className="h-3.5 w-3.5" aria-hidden /> {t('bulkImport')}
+            </Button>
+            <Button onClick={() => setCreateOpen(true)} className="btn-primary-soft">
+              <UserPlus className="h-3.5 w-3.5" aria-hidden /> {t('createUser')}
+            </Button>
+          </div>
+        }
+      />
 
-      <Card className="p-4">
+      {/* Filters */}
+      <div className="rounded-lg border border-border bg-surface p-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute ps-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('search')} className="ps-10" aria-label={t('search')} />
+            <Search className="pointer-events-none absolute ps-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-tertiary" aria-hidden />
+            <Input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder={t('search')}
+              className="ps-10 input-hair"
+              aria-label={t('search')}
+            />
           </div>
-          <Select label={t('role')} value={roleFilter} onChange={(e) => setRoleFilter(e.target.value)} className="sm:w-48" aria-label={t('role')}>
+          <Select
+            label={t('role')}
+            value={roleFilter}
+            onChange={(e) => setRoleFilter(e.target.value)}
+            className="sm:w-48"
+            aria-label={t('role')}
+          >
             <option value="all">{t('all')}</option>
             <option value="admin">{t('admin')}</option>
             <option value="teacher">{t('teacher')}</option>
             <option value="student">{t('student')}</option>
           </Select>
         </div>
-      </Card>
+      </div>
 
       {filtered.length === 0 ? (
-        <Card>
+        <div className="mt-4 rounded-lg border border-border bg-surface p-8 text-center">
           <EmptyState icon={<UsersIcon className="h-6 w-6" aria-hidden />} title={t('noResults')} text={t('emptyStateText')} />
-        </Card>
+        </div>
       ) : (
         <>
-          <Card className="hidden overflow-hidden md:block">
+          <div className="hidden overflow-hidden md:block">
             <div className="overflow-x-auto">
               <table className="w-full text-[11px] text-start">
                 <thead>
-                  <tr className="border-b border-border text-[10px] uppercase tracking-wider text-muted-foreground border-border text-muted-foreground">
+                  <tr className="border-b border-border/60 text-[10px] uppercase tracking-wider text-text-tertiary">
                     <th className="px-4 py-3">{t('name')}</th>
                     <th className="px-4 py-3">{t('username')}</th>
                     <th className="px-4 py-3">{t('role')}</th>
@@ -215,7 +226,7 @@ export function Users() {
                     <th className="px-4 py-3">{t('actions')}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border">
+                <tbody className="divide-y divide-border/60">
                   {filtered.map((u) => (
                     <UserRow
                       key={u.id}
@@ -231,21 +242,24 @@ export function Users() {
                 </tbody>
               </table>
             </div>
-          </Card>
+          </div>
 
-          <div className="flex flex-col gap-2 md:hidden">
+          <div className="flex flex-col gap-3 md:hidden">
             {filtered.map((u) => (
-              <Card key={u.id} className="p-3">
+              <div
+                key={u.id}
+                className="rounded-lg border border-border bg-surface p-3 hover:bg-surface-alt transition-colors"
+              >
                 <div className="flex items-start gap-2">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground text-[9px] font-bold">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface text-[9px] font-bold text-text-tertiary">
                     {u.display_name.slice(0, 2).toUpperCase()}
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-bold text-foreground">{u.display_name}</p>
-                    <p className="text-[10px] text-muted-foreground">@{u.username}</p>
+                    <p className="text-[10px] text-text-tertiary">@{u.username}</p>
                     <div className="mt-1.5 flex flex-wrap gap-1.5">
-                      <Badge className="bg-secondary text-secondary-foreground border border-border">{t(u.role as UserRole)}</Badge>
-                      <Badge className="bg-secondary text-secondary-foreground border border-border">{u.is_active ? t('active') : t('inactive')}</Badge>
+                      <Badge className="bg-surface-alt text-text-tertiary border border-border/60">{t(u.role as UserRole)}</Badge>
+                      <Badge className="bg-surface-alt text-text-tertiary border border-border/60">{u.is_active ? t('active') : t('inactive')}</Badge>
                     </div>
                   </div>
                 </div>
@@ -257,7 +271,7 @@ export function Users() {
                   onDelete={() => setDeleting(u)}
                   onReset={() => { setResetTarget(u); setResetPassword(generateTempPassword()); }}
                 />
-              </Card>
+              </div>
             ))}
           </div>
         </>
@@ -292,11 +306,11 @@ export function Users() {
 
       <Modal open={!!deleting} onClose={() => setDeleting(null)} title={t('confirmDelete')}>
         <div className="flex flex-col gap-3">
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-text-tertiary">
             {t('confirmDeleteText')} « {deleting?.display_name} » (@{deleting?.username}) ?
           </p>
           <div className="flex justify-end gap-2">
-            <Button variant="ghost" onClick={() => setDeleting(null)}>{t('cancel')}</Button>
+            <Button variant="outline" className="btn-minimal" onClick={() => setDeleting(null)}>{t('cancel')}</Button>
             <Button variant="destructive" onClick={() => void handleDelete()}>{t('delete')}</Button>
           </div>
         </div>
@@ -304,7 +318,7 @@ export function Users() {
 
       <Modal open={!!resetTarget} onClose={() => setResetTarget(null)} title={t('resetPassword')}>
         <div className="flex flex-col gap-3">
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-text-tertiary">
             {resetTarget?.display_name} (@{resetTarget?.username})
           </p>
           <Input
@@ -312,9 +326,10 @@ export function Users() {
             value={resetPassword}
             onChange={(e) => setResetPassword(e.target.value)}
             hint={t('tempPasswordHint')}
+            className="input-hair"
           />
           <div className="flex justify-end gap-2">
-            <Button variant="ghost" onClick={() => setResetTarget(null)}>{t('cancel')}</Button>
+            <Button variant="outline" className="btn-minimal" onClick={() => setResetTarget(null)}>{t('cancel')}</Button>
             <Button onClick={() => void handleReset()}>{t('resetPassword')}</Button>
           </div>
         </div>
@@ -323,21 +338,21 @@ export function Users() {
       <Modal open={!!credentials} onClose={() => setCredentials(null)} title={t('tempCredentials')}>
         {credentials && (
           <div className="flex flex-col gap-3">
-            <div className="flex items-center gap-2 rounded-xl border border-warning/30 bg-warning/5 p-3 text-xs text-warning-foreground">
+            <div className="flex items-center gap-2 rounded-lg border border-warning/30 bg-warning/5 p-3 text-xs text-warning-foreground">
               <AlertCircle className="h-4 w-4 shrink-0" aria-hidden />
               <p>{t('credentialsWarning')}</p>
             </div>
             <ul className="flex flex-col gap-2">
               {credentials.map((c) => (
-                <li key={c.username} className="rounded-xl border border-border p-3">
+                <li key={c.username} className="rounded-lg border border-border/60 bg-surface p-3">
                   <p className="font-bold text-foreground">
-                    {c.display_name} <span className="font-normal text-muted-foreground">(@{c.username})</span>
+                    {c.display_name} <span className="font-normal text-text-tertiary">(@{c.username})</span>
                   </p>
                   <div className="mt-2 flex items-center gap-2">
-                    <code className="flex-1 rounded-xl bg-secondary px-3 py-2 text-[11px] font-mono text-muted-foreground">
+                    <code className="flex-1 rounded-lg border border-border/60 bg-surface-alt px-3 py-2 text-[11px] font-mono text-text-tertiary">
                       {c.temp_password}
                     </code>
-                    <Button variant="outline" size="sm" onClick={() => {
+                    <Button variant="outline" size="sm" className="btn-minimal" onClick={() => {
                       void navigator.clipboard.writeText(`${c.username} / ${c.temp_password}`);
                       push(t('copied'));
                     }}>
@@ -347,7 +362,7 @@ export function Users() {
                 </li>
               ))}
             </ul>
-            <Button onClick={() => setCredentials(null)} className="self-end">
+            <Button onClick={() => setCredentials(null)} className="self-end btn-minimal">
               <CheckCircle2 className="h-3.5 w-3.5" aria-hidden /> {t('confirm')}
             </Button>
           </div>
@@ -376,19 +391,19 @@ function UserRow({
 }) {
   const { t } = useLanguage();
   return (
-    <tr className="hover:bg-accent/50">
+    <tr className="hover:bg-surface-alt transition-colors">
       <td className="px-4 py-3">
         <div className="flex items-center gap-2">
-          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground text-[9px] font-bold">
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface text-[9px] font-bold text-text-tertiary">
             {user.display_name.slice(0, 2).toUpperCase()}
           </div>
           <span className="font-semibold text-foreground">{user.display_name}</span>
         </div>
       </td>
-      <td className="px-4 py-3 text-muted-foreground">@{user.username}</td>
-      <td className="px-4 py-3"><Badge className="bg-secondary text-secondary-foreground border border-border">{t(user.role as UserRole)}</Badge></td>
-      <td className="px-4 py-3 text-muted-foreground">{classLabel}</td>
-      <td className="px-4 py-3"><Badge className="bg-secondary text-secondary-foreground border border-border">{user.is_active ? t('active') : t('inactive')}</Badge></td>
+      <td className="px-4 py-3 text-text-tertiary">@{user.username}</td>
+      <td className="px-4 py-3"><Badge className="bg-surface-alt text-text-tertiary border border-border/60">{t(user.role as UserRole)}</Badge></td>
+      <td className="px-4 py-3 text-text-tertiary">{classLabel}</td>
+      <td className="px-4 py-3"><Badge className="bg-surface-alt text-text-tertiary border border-border/60">{user.is_active ? t('active') : t('inactive')}</Badge></td>
       <td className="px-4 py-3">
         <UserActions
           user={user}
@@ -423,9 +438,9 @@ function UserActions({
 }) {
   const { t } = useLanguage();
   const btn =
-    'flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-accent/50';
+    'flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-text-tertiary hover:bg-surface-alt transition-colors';
   return (
-    <div className={compact ? 'flex items-center gap-1' : 'mt-2 flex items-center gap-1 border-t border-border pt-2'}>
+    <div className={compact ? 'flex items-center gap-1' : 'mt-2 flex items-center gap-1 border-t border-border/60 pt-2'}>
       <button onClick={onEdit} className={btn} aria-label={`${t('edit')} ${user.display_name}`} title={t('edit')}>
         <Pencil className="h-3.5 w-3.5" aria-hidden />
       </button>
@@ -449,7 +464,7 @@ function UserActions({
       <button
         onClick={onDelete}
         disabled={isSelf}
-        className={`${btn} hover:bg-destructive/10 hover:text-destructive disabled:cursor-not-allowed disabled:opacity-40`}
+        className={`${btn} hover:bg-destructive/5 hover:text-destructive disabled:cursor-not-allowed disabled:opacity-40`}
         aria-label={`${t('delete')} ${user.display_name}`}
         title={t('delete')}
       >
@@ -510,8 +525,8 @@ function CreateUserForm({
 
   return (
     <div className="flex flex-col gap-3">
-      <Input label={t('username')} value={username} onChange={(e) => setUsername(e.target.value)} placeholder="eleve.dupont" hint={t('usernameRules')} />
-      <Input label={t('displayName')} value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="Dupont Sara" />
+      <Input label={t('username')} value={username} onChange={(e) => setUsername(e.target.value)} placeholder="eleve.dupont" hint={t('usernameRules')} className="input-hair" />
+      <Input label={t('displayName')} value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="Dupont Sara" className="input-hair" />
       <div className="grid gap-3 sm:grid-cols-2">
         <Select label={t('role')} value={role} onChange={(e) => setRole(e.target.value as UserRole)}>
           <option value="student">{t('student')}</option>
@@ -531,15 +546,16 @@ function CreateUserForm({
         onChange={(e) => setTempPassword(e.target.value)}
         placeholder={t('generate') + '…'}
         hint={t('tempPasswordHint')}
+        className="input-hair"
       />
       {error && (
-        <p className="rounded-xl bg-destructive/5 p-2.5 text-sm text-destructive" role="alert">
+        <p className="rounded-lg border border-destructive/20 bg-destructive/5 p-2.5 text-sm text-destructive" role="alert">
           {error}
         </p>
       )}
       <div className="flex justify-end gap-2">
-        <Button variant="ghost" onClick={onCancel}>{t('cancel')}</Button>
-        <Button onClick={() => void handleCreate()} loading={saving}>
+        <Button variant="outline" className="btn-minimal" onClick={onCancel}>{t('cancel')}</Button>
+        <Button onClick={() => void handleCreate()} loading={saving} className="btn-primary-soft">
           <UserPlus className="h-3.5 w-3.5" aria-hidden /> {t('createAccount')}
         </Button>
       </div>
@@ -603,14 +619,14 @@ function BulkImportForm({
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-sm text-muted-foreground">{t('bulkHint')}</p>
+      <p className="text-sm text-text-tertiary">{t('bulkHint')}</p>
       <Textarea
         label={t('bulkImport')}
         value={text}
         onChange={(e) => setText(e.target.value)}
         placeholder={'eleve.dupont, Dupont Sara\neleve.martin, Martin Lina'}
         rows={6}
-       
+        className="input-hair"
       />
       <Select label={t('class')} value={classId} onChange={(e) => setClassId(e.target.value)}>
         <option value="">—</option>
@@ -619,13 +635,13 @@ function BulkImportForm({
         ))}
       </Select>
       {error && (
-        <p className="rounded-xl bg-destructive/5 p-2.5 text-sm text-destructive" role="alert">
+        <p className="rounded-lg border border-destructive/20 bg-destructive/5 p-2.5 text-sm text-destructive" role="alert">
           {error}
         </p>
       )}
       <div className="flex justify-end gap-2">
-        <Button variant="ghost" onClick={onCancel}>{t('cancel')}</Button>
-        <Button onClick={() => void handleImport()} loading={saving}>
+        <Button variant="outline" className="btn-minimal" onClick={onCancel}>{t('cancel')}</Button>
+        <Button onClick={() => void handleImport()} loading={saving} className="btn-primary-soft">
           <Upload className="h-3.5 w-3.5" aria-hidden /> {t('importUsers')}
         </Button>
       </div>
@@ -671,7 +687,7 @@ function EditUserForm({
 
   return (
     <div className="flex flex-col gap-3">
-      <Input label={t('displayName')} value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
+      <Input label={t('displayName')} value={displayName} onChange={(e) => setDisplayName(e.target.value)} className="input-hair" />
       <div className="grid gap-3 sm:grid-cols-2">
         <Select label={t('role')} value={role} onChange={(e) => setRole(e.target.value as UserRole)}>
           <option value="student">{t('student')}</option>
@@ -686,13 +702,13 @@ function EditUserForm({
         </Select>
       </div>
       {error && (
-        <p className="rounded-xl bg-destructive/5 p-2.5 text-sm text-destructive" role="alert">
+        <p className="rounded-lg border border-destructive/20 bg-destructive/5 p-2.5 text-sm text-destructive" role="alert">
           {error}
         </p>
       )}
       <div className="flex justify-end gap-2">
-        <Button variant="ghost" onClick={onCancel}>{t('cancel')}</Button>
-        <Button onClick={() => void handleSave()} loading={saving}>
+        <Button variant="outline" className="btn-minimal" onClick={onCancel}>{t('cancel')}</Button>
+        <Button onClick={() => void handleSave()} loading={saving} className="btn-primary-soft">
           {t('save')}
         </Button>
       </div>
