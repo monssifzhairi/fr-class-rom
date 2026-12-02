@@ -23,6 +23,7 @@ export function MonssifIntro({ onFinish, visible, isReady }: MonssifIntroProps) 
     typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const [phase, setPhase] = useState<'entering' | 'ready' | 'exiting' | 'done'>('entering');
+  const [progress, setProgress] = useState(0);
   const progressRef = useRef<number>(0);
   const animationFrameRef = useRef<number>(0);
 
@@ -38,6 +39,7 @@ export function MonssifIntro({ onFinish, visible, isReady }: MonssifIntroProps) 
   useEffect(() => {
     if (!visible || prefersReducedMotion) {
       progressRef.current = 100;
+      setProgress(100);
       return;
     }
 
@@ -54,11 +56,13 @@ export function MonssifIntro({ onFinish, visible, isReady }: MonssifIntroProps) 
       // ease-out cubic
       const ease = 1 - Math.pow(1 - p, 3);
       progressRef.current = start + (target - start) * ease;
+      setProgress(progressRef.current);
 
       if (p < 1) {
         animationFrameRef.current = requestAnimationFrame(step);
       } else {
         progressRef.current = target;
+        setProgress(target);
       }
     };
 
@@ -129,7 +133,7 @@ export function MonssifIntro({ onFinish, visible, isReady }: MonssifIntroProps) 
         <div className="w-64 h-[1px] overflow-hidden">
           <div
             className="cinematic-progress-line h-full"
-            style={{ width: `${progressRef.current}%` }}
+            style={{ width: `${progress}%` }}
           />
         </div>
 

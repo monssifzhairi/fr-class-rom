@@ -59,18 +59,24 @@ export function Layout({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
   const [showInstall, setShowInstall] = useState(false);
-  type InstallPromptEvent = Event & { detail: { prompt: () => Promise<void> } };
-  const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent['detail'] | null>(null);
+  type BeforeInstallPromptEvent = Event & {
+    prompt: () => Promise<void>;
+    userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+  };
+  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
 
   useEffect(() => {
-    const handler = (e: InstallPromptEvent) => {
-      e.preventDefault();
-      setInstallPrompt(e.detail);
-      const timer = setTimeout(() => setShowInstall(true), 5000);
-      return () => clearTimeout(timer);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const handler = (event: Event) => {
+      event.preventDefault();
+      setInstallPrompt(event as BeforeInstallPromptEvent);
+      timer = setTimeout(() => setShowInstall(true), 5000);
     };
-    window.addEventListener('beforeinstallprompt', handler as unknown as EventListener);
-    return () => window.removeEventListener('beforeinstallprompt', handler as unknown as EventListener);
+    window.addEventListener('beforeinstallprompt', handler);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handler);
+      if (timer) clearTimeout(timer);
+    };
   }, []);
 
   const role = profile?.role ?? 'student';
@@ -80,7 +86,7 @@ export function Layout({ children }: { children: ReactNode }) {
     { to: '/assignments', label: t('assignments'), icon: <FileText className="h-5 w-5" aria-hidden />, roles: ['admin', 'teacher', 'student'] as UserRole[] },
     { to: '/submissions', label: t('submissions'), icon: <ClipboardCheck className="h-5 w-5" aria-hidden />, roles: ['admin', 'teacher'] as UserRole[] },
     { to: '/users', label: t('users'), icon: <Users className="h-5 w-5" aria-hidden />, roles: ['admin'] as UserRole[] },
-    { to: '/classes', label: t('classe'), icon: <School className="h-5 w-5" aria-hidden />, roles: ['admin', 'teacher'] as UserRole[] },
+    { to: '/classes', label: t('classe'), icon: <School className="h-5 w-5" aria-hidden />, roles: ['admin'] as UserRole[] },
     { to: '/audit', label: t('audit'), icon: <ScrollText className="h-5 w-5" aria-hidden />, roles: ['admin'] as UserRole[] },
     { to: '/settings', label: t('settings'), icon: <Settings className="h-5 w-5" aria-hidden />, roles: ['admin', 'teacher', 'student'] as UserRole[] },
   ].filter((item) => item.roles.includes(role));
@@ -115,7 +121,7 @@ export function Layout({ children }: { children: ReactNode }) {
               cn(
                 'flex items-center gap-2.5 rounded-xl ps-3 pe-3 py-2 text-sm font-medium transition-colors border-transparent',
                 isActive
-                  ? 'bg-primary/10 text-primary-foreground border-start-2 border-primary ps-2'
+                  ? 'bg-primary/10 text-primary border-start-2 border-primary ps-2'
                   : 'text-muted-foreground hover:bg-accent/50 hover:text-foreground',
               )
             }
@@ -175,6 +181,13 @@ export function Layout({ children }: { children: ReactNode }) {
             aria-label={t('closeMenu')}
           />
           <aside className="absolute inset-y-0 start-0 w-72 max-w-[85vw] bg-sidebar shadow-2xl animate-slide-up dark:bg-card">
+            <button
+              onClick={() => setMenuOpen(false)}
+              className="absolute end-2 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-xl text-muted-foreground hover:bg-accent/50"
+              aria-label={t('closeMenu')}
+            >
+              <X className="h-5 w-5" aria-hidden />
+            </button>
             {sidebarContent}
           </aside>
         </div>
@@ -225,17 +238,21 @@ export function Layout({ children }: { children: ReactNode }) {
 
         {/* PWA Install Prompt */}
         {showInstall && (
-          <div className="fixed bottom-[90px] inset-x-1/2 -translate-x-1/2 z-[80] flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2.5 shadow-xl animate-slide-up">
+          <div className="fixed bottom-[90px] left-1/2 z-[80] flex w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 py-2.5 shadow-xl animate-slide-up">
             <span className="text-sm text-foreground">{t('installPrompt')}</span>
             <button
-              onClick={() => { if (installPrompt) installPrompt.prompt(); setShowInstall(false); }}
-              className="flex h-8 items-center justify-center rounded-xl px-3 text-sm font-semibold text-primary hover:bg-accent/50"
+              onClick={() => {
+                if (installPrompt) void installPrompt.prompt();
+                setShowInstall(false);
+              }}
+              className="flex h-9 items-center justify-center rounded-xl px-3 text-sm font-semibold text-primary hover:bg-accent/50"
             >
               Installer
             </button>
             <button
               onClick={() => setShowInstall(false)}
-              className="flex h-8 w-8 items-center justify-center rounded-xl text-muted-foreground hover:bg-accent/50"
+              className="flex h-9 w-9 items-center justify-center rounded-xl text-muted-foreground hover:bg-accent/50"
+              aria-label={t('close')}
             >
               <X className="h-4 w-4" aria-hidden />
             </button>

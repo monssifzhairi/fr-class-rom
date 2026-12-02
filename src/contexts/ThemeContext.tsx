@@ -63,10 +63,14 @@ export function applyThemeBeforePaint(): void {
 
   try {
     const theme = localStorage.getItem(THEME_STORAGE_KEY);
-    if (theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+    const wantsDark =
+      theme === 'dark' ||
+      ((theme === 'system' || !theme) && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    if (wantsDark) {
       el.classList.add('dark');
       el.style.colorScheme = 'dark';
     } else {
+      el.classList.remove('dark');
       el.style.colorScheme = 'light';
     }
   } catch {

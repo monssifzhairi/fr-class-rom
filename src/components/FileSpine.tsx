@@ -106,7 +106,7 @@ export function FileSpine({ items, className }: FileSpineProps) {
                 <button
                   onClick={() => item.onRemove!(item.id)}
                   className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                  aria-label={`Retirer ${item.name}`}
+                  aria-label={`${t('remove')} ${item.name}`}
                 >
                   <X className="h-3.5 w-3.5" aria-hidden />
                 </button>

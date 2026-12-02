@@ -1,10 +1,12 @@
-import { useState, type FormEvent } from 'react';
-import { User, Lock, Sun, Moon, MonitorSmartphone, Save, Eye, EyeOff, AlertCircle, Palette, CheckCircle2 } from 'lucide-react';
+import { useEffect, useState, type FormEvent } from 'react';
+import { User, Lock, Sun, Moon, MonitorSmartphone, Save, Eye, EyeOff, AlertCircle, Palette, CheckCircle2, ShieldCheck } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTheme, type ColorIdentity, type Theme } from '@/contexts/ThemeContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { supabase } from '@/lib/supabase';
 import { Button, Card, CardHeader, CardTitle, Input, useToasts, Toasts } from '@/components/ui';
+import { ALLOWED_EXTENSIONS, MAX_FILE_SIZE_MB_HARD_CAP } from '@/lib/constants';
+import type { AppSettings } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
 type ThemeCard = {
@@ -54,6 +56,36 @@ export function Settings() {
   const [show, setShow] = useState(false);
   const [changing, setChanging] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const isAdmin = profile?.role === 'admin';
+  const [globalSettings, setGlobalSettings] = useState<AppSettings | null>(null);
+  const [savingGlobal, setSavingGlobal] = useState(false);
+
+  useEffect(() => {
+    if (!isAdmin) return;
+    let cancelled = false;
+    async function loadGlobalSettings() {
+      const { data, error: dbError } = await supabase.from('app_settings').select('*');
+      if (cancelled) return;
+      if (dbError) {
+        push(dbError.message, 'error');
+        return;
+      }
+      const map = Object.fromEntries((data ?? []).map((row) => [row.key, row.value]));
+      setGlobalSettings({
+        max_file_size_mb: Number(map.max_file_size_mb ?? 50),
+        allowed_extensions: Array.isArray(map.allowed_extensions)
+          ? map.allowed_extensions.map(String)
+          : [...ALLOWED_EXTENSIONS],
+        upload_enabled: map.upload_enabled !== false,
+        class_name: String(map.class_name ?? 'Monssif Classroom'),
+      });
+    }
+    void loadGlobalSettings();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAdmin]);
 
   const handleSaveProfile = async (e: FormEvent) => {
     e.preventDefault();
@@ -97,6 +129,52 @@ export function Settings() {
     setNewPassword('');
     setConfirm('');
     push(t('passwordChanged'));
+  };
+
+  const handleSaveGlobalSettings = async () => {
+    if (!globalSettings) return;
+    if (
+      !Number.isFinite(globalSettings.max_file_size_mb) ||
+      globalSettings.max_file_size_mb < 1 ||
+      globalSettings.max_file_size_mb > MAX_FILE_SIZE_MB_HARD_CAP
+    ) {
+      push(t('maxSizeRange'), 'error');
+      return;
+    }
+    if (globalSettings.allowed_extensions.length === 0) {
+      push(t('selectExtension'), 'error');
+      return;
+    }
+    setSavingGlobal(true);
+    const now = new Date().toISOString();
+    const { error: dbError } = await supabase.from('app_settings').upsert(
+      [
+        { key: 'max_file_size_mb', value: globalSettings.max_file_size_mb, updated_at: now },
+        { key: 'allowed_extensions', value: globalSettings.allowed_extensions, updated_at: now },
+        { key: 'upload_enabled', value: globalSettings.upload_enabled, updated_at: now },
+        { key: 'class_name', value: globalSettings.class_name.trim() || 'Monssif Classroom', updated_at: now },
+      ],
+      { onConflict: 'key' },
+    );
+    setSavingGlobal(false);
+    if (dbError) {
+      push(dbError.message, 'error');
+      return;
+    }
+    push(t('settingsSaved'));
+  };
+
+  const toggleGlobalExtension = (ext: string) => {
+    setGlobalSettings((prev) =>
+      prev
+        ? {
+            ...prev,
+            allowed_extensions: prev.allowed_extensions.includes(ext)
+              ? prev.allowed_extensions.filter((e) => e !== ext)
+              : [...prev.allowed_extensions, ext],
+          }
+        : prev,
+    );
   };
 
   return (
@@ -201,9 +279,9 @@ export function Settings() {
                     onClick={() => setColorIdentity(card.id)}
                     aria-pressed={colorIdentity === card.id}
                     className={cn(
-                      'flex items-center gap-3 rounded-xl border-2 p-3 transition-colors',
+                      'flex items-center gap-3 rounded-xl border-2 p-3 text-start transition-colors',
                       colorIdentity === card.id
-                        ? `border-${card.accent.replace('#', '')} bg-${card.accent.replace('#', '')}/10 text-foreground`
+                        ? 'border-primary bg-primary/5 text-foreground'
                         : 'border-border text-muted-foreground hover:bg-accent/50',
                     )}
                   >
@@ -244,7 +322,7 @@ export function Settings() {
                 ))}
               </div>
             </div>
-            <div className="col-span-2">
+            <div className="sm:col-span-2">
               <p className="mb-2 text-sm font-semibold text-foreground">{t('language')}</p>
               <div className="grid grid-cols-2 gap-2">
                 <button
@@ -278,6 +356,82 @@ export function Settings() {
             </div>
           </div>
         </Card>
+
+        {/* Global platform settings — admin only */}
+        {isAdmin && globalSettings && (
+          <Card className="lg:col-span-2">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <ShieldCheck className="h-4 w-4 text-primary" aria-hidden /> {t('globalSettings')}
+              </CardTitle>
+            </CardHeader>
+            <div className="flex flex-col gap-4 px-5 pb-5">
+              <p className="text-xs text-muted-foreground">{t('globalSettingsHint')}</p>
+              <Input
+                label={t('className')}
+                value={globalSettings.class_name}
+                onChange={(e) =>
+                  setGlobalSettings((prev) =>
+                    prev ? { ...prev, class_name: e.target.value } : prev,
+                  )
+                }
+                className="sm:max-w-md"
+              />
+              <label className="flex items-center gap-3 text-sm font-medium text-foreground">
+                <input
+                  type="checkbox"
+                  checked={globalSettings.upload_enabled}
+                  onChange={(e) =>
+                    setGlobalSettings((prev) => (prev ? { ...prev, upload_enabled: e.target.checked } : prev))
+                  }
+                  className="h-5 w-5 rounded border-border accent-primary"
+                />
+                {t('uploadEnabled')}
+              </label>
+              <Input
+                label={t('maxFileSize')}
+                type="number"
+                min={1}
+                max={MAX_FILE_SIZE_MB_HARD_CAP}
+                value={globalSettings.max_file_size_mb}
+                onChange={(e) =>
+                  setGlobalSettings((prev) =>
+                    prev ? { ...prev, max_file_size_mb: Number(e.target.value) } : prev,
+                  )
+                }
+                hint={t('maxFileSizeHint')}
+                className="sm:max-w-xs"
+              />
+              <div>
+                <p className="mb-2 text-sm font-semibold text-foreground">{t('allowedExtensions')}</p>
+                <div className="flex flex-wrap gap-2">
+                  {ALLOWED_EXTENSIONS.map((ext) => {
+                    const selected = globalSettings.allowed_extensions.includes(ext);
+                    return (
+                      <button
+                        key={ext}
+                        type="button"
+                        onClick={() => toggleGlobalExtension(ext)}
+                        aria-pressed={selected}
+                        className={cn(
+                          'rounded-full border px-3 py-1.5 text-xs font-bold uppercase transition-colors',
+                          selected
+                            ? 'border-primary bg-primary text-primary-foreground'
+                            : 'border-border bg-secondary text-secondary-foreground hover:bg-accent/50',
+                        )}
+                      >
+                        .{ext}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+              <Button onClick={() => void handleSaveGlobalSettings()} loading={savingGlobal} className="self-start">
+                <Save className="h-3.5 w-3.5" aria-hidden /> {t('save')}
+              </Button>
+            </div>
+          </Card>
+        )}
       </div>
     </div>
   );

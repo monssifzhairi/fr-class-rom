@@ -2,7 +2,7 @@ export type Lang = 'fr' | 'ar';
 
 export const translations = {
   fr: {
-    tagline: 'One class. All projects. One place.',
+    tagline: 'Une classe. Tous les projets. Un seul endroit.',
     login: 'Se connecter',
     loginTitle: 'Bon retour',
     loginSubtitle: 'Connectez-vous avec votre identifiant de classe.',
@@ -106,7 +106,7 @@ export const translations = {
     descriptionPlaceholder: 'Consignes, plan attendu, sources…',
     description: 'Description',
     selectExtension: 'Sélectionnez au moins un format de fichier.',
-    maxSizeRange: 'La taille max doit être entre 1 et 500 Mo.',
+    maxSizeRange: 'La taille max doit être entre 1 et 200 Mo.',
     assignmentUpdated: 'Exposé mis à jour.',
     assignmentCreated: 'Exposé créé.',
     assignmentActive: 'Exposé actif (les élèves peuvent déposer)',
@@ -248,6 +248,8 @@ export const translations = {
     completed: 'Terminé',
     usernameCannotChange: "L'identifiant ne peut pas être modifié.",
     maxFileSizeHint: 'Limite globale par fichier (Mo). Les exposés peuvent définir une limite propre.',
+    globalSettings: 'Paramètres globaux',
+    globalSettingsHint: 'Ces réglages s’appliquent à toute la classe. La limite par exposé ne peut pas dépasser la limite globale.',
     tempPasswordHint: "L'élève devra changer ce mot de passe à la prochaine connexion.",
   },
   ar: {
@@ -355,7 +357,7 @@ export const translations = {
     descriptionPlaceholder: 'التعليمات، الخطة المتوقعة، المصادر…',
     description: 'الوصف',
     selectExtension: 'يرجى تحديد صيغة ملف واحد على الأقل.',
-    maxSizeRange: 'يجب أن يكون الحد الأقصى بين 1 و 500 ميغا.',
+    maxSizeRange: 'يجب أن يكون الحد الأقصى بين 1 و 200 ميغا.',
     assignmentUpdated: 'تم تحديث العرض.',
     assignmentCreated: 'تم إنشاء العرض.',
     assignmentActive: 'عرض نشط (يمكن للطلاب الإيداع)',
@@ -497,6 +499,8 @@ export const translations = {
     completed: 'مكتمل',
     usernameCannotChange: 'لا يمكن تغيير المعرف.',
     maxFileSizeHint: 'الحد الأقصى لكل ملف (ميغا). يمكن للعروض تحديد حد خاص بها.',
+    globalSettings: 'الإعدادات العامة',
+    globalSettingsHint: 'تُطبّق هذه الإعدادات على القسم كله. لا يمكن أن يتجاوز الحد الخاص بالعرض الحد العام.',
     tempPasswordHint: 'سيضطر التلميذ إلى تغيير كلمة المرور هذه عند الاتصال التالي.',
   },
 } as const;

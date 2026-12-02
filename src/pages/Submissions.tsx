@@ -63,14 +63,29 @@ export function Submissions() {
     setError(null);
     try {
       const classId = profile.class_id ?? '';
-      const [{ data: aData, error: aError }, { data: sData }, { data: stData }] = await Promise.all([
-        supabase.from('assignments').select('*').eq('class_id', classId).order('created_at', { ascending: false }),
-        supabase.from('submissions').select('*').order('submitted_at', { ascending: false }),
-        supabase.from('profiles').select('*').eq('role', 'student').eq('class_id', classId),
-      ]);
+      const seeAllClasses = profile.role === 'admin';
+      let assignmentsQuery = supabase
+        .from('assignments')
+        .select('*')
+        .order('created_at', { ascending: false });
+      let studentsQuery = supabase.from('profiles').select('*').eq('role', 'student');
+      if (!seeAllClasses) {
+        assignmentsQuery = assignmentsQuery.eq('class_id', classId);
+        studentsQuery = studentsQuery.eq('class_id', classId);
+      }
+      const [{ data: aData, error: aError }, { data: sData }, { data: stData }] =
+        await Promise.all([
+          assignmentsQuery,
+          supabase.from('submissions').select('*').order('submitted_at', { ascending: false }),
+          studentsQuery,
+        ]);
       if (aError) throw new Error(aError.message);
-      const subs = (sData ?? []) as Submission[];
-      setAssignments((aData ?? []) as Assignment[]);
+      const classAssignments = (aData ?? []) as Assignment[];
+      const classAssignmentIds = new Set(classAssignments.map((a) => a.id));
+      const subs = ((sData ?? []) as Submission[]).filter((s) =>
+        classAssignmentIds.has(s.assignment_id),
+      );
+      setAssignments(classAssignments);
       setSubmissions(subs);
       setStudents((stData ?? []) as Profile[]);
       const ids = subs.map((s) => s.id);
@@ -111,6 +126,7 @@ export function Submissions() {
     const q = search.trim().toLowerCase();
     return submissions.filter((s) => {
       if (assignmentFilter !== 'all' && s.assignment_id !== assignmentFilter) return false;
+      if (filter === 'missing') return false;
       if (filter === 'submitted' && s.status !== 'submitted') return false;
       if (filter === 'reviewed' && s.status !== 'reviewed') return false;
       if (filter === 'late' && s.status !== 'late') return false;
@@ -125,7 +141,11 @@ export function Submissions() {
 
   const missingRows = useMemo(() => {
     const rows: { student: Profile; assignment: Assignment }[] = [];
-    const targetAssignments = assignmentFilter === 'all' ? assignments : assignments.filter((a) => a.id === assignmentFilter);
+    const targetAssignments = (
+      assignmentFilter === 'all'
+        ? assignments
+        : assignments.filter((a) => a.id === assignmentFilter)
+    ).filter((a) => a.is_active);
     for (const a of targetAssignments) {
       const submittedIds = new Set(submissions.filter((s) => s.assignment_id === a.id).map((s) => s.student_id));
       for (const st of students) {
@@ -369,7 +389,7 @@ export function Submissions() {
           </div>
 
           {/* Missing */}
-          {filter !== 'reviewed' && missingRows.length > 0 && (
+          {(filter === 'all' || filter === 'missing') && missingRows.length > 0 && (
             <Card>
               <div className="flex items-center gap-2 px-5 pt-4 pb-2">
                 <Users className="h-4 w-4 text-destructive" aria-hidden />

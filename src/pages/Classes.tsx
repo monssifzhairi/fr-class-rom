@@ -129,7 +129,7 @@ export function Classes() {
                   </div>
                   <div className="flex items-end justify-end gap-2">
                     <p className="text-[10px] font-bold text-foreground">{memberCount}</p>
-                    <span className="text-[10px] text-muted-foreground">{t('filesLower')}</span>
+                    <span className="text-[10px] text-muted-foreground">{t('usersLower')}</span>
                   </div>
                 </div>
                 <div className="border-t border-border px-5 py-4">
