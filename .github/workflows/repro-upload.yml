@@ -19,7 +19,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Reproduction et publication du résultat
+        if: always()
         run: |
+          set +e
           OUT=upload-repro-results.txt
           SB="https://fkqvcrrhfffhizsvmlex.supabase.co"
           UID_TEST="11111111-2222-3333-4444-555555555555"
